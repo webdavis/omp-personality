@@ -1,3 +1,7 @@
 export function matchesModel(glob: string, model: string): boolean {
-  return new RegExp(`^${glob.replaceAll("*", ".*")}$`).test(model);
+  const pattern = glob
+    .split("*")
+    .map((literal) => literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join(".*");
+  return new RegExp(`^${pattern}$`).test(model);
 }

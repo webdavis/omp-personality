@@ -55,3 +55,11 @@ test("is the user's personality whose models match the current model, when nothi
 
   expect(active).toEqual(claude);
 });
+
+test("takes a model glob's characters other than * as they are", () => {
+  const gpt = { ...aPersonality("gpt", "user"), models: ["openai/gpt-5.1"] };
+
+  const active = activePersonalityOf({ choice: undefined, personalities: [...CATALOG, gpt], model: "openai/gpt-501" });
+
+  expect(active).toBeUndefined();
+});
