@@ -43,3 +43,15 @@ test("is none, over any default, when the session turned personalities off", () 
 
   expect(active).toBeUndefined();
 });
+
+test("is the user's personality whose models match the current model, when nothing else is chosen", () => {
+  const claude = { ...aPersonality("claude", "user"), models: ["anthropic/claude-*"] };
+
+  const active = activePersonalityOf({
+    choice: undefined,
+    personalities: [...CATALOG, claude],
+    model: "anthropic/claude-opus-4-5",
+  });
+
+  expect(active).toEqual(claude);
+});
