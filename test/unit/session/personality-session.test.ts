@@ -4,6 +4,7 @@ import { ActiveStatusSpy } from "../../helpers/active-status-spy.ts";
 import { CatalogLoaderStub } from "../../helpers/catalog-loader-stub.ts";
 import { ChoiceLogSpy } from "../../helpers/choice-log-spy.ts";
 import { NoticesSpy } from "../../helpers/notices-spy.ts";
+import { aPersonality } from "../../helpers/personalities.ts";
 import { SessionSettingsSpy } from "../../helpers/session-settings-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
@@ -79,6 +80,18 @@ test("finds the file to edit a personality in, for the session's project", async
 
   expect(path).toBe("/user/terse.md");
   expect(catalog.messages).toEqual(["/repo", { editablePathOf: ["/repo", "terse"] }]);
+});
+
+test("reloads the catalog of the session's project, so an edited personality applies from then on", async () => {
+  const { sut, catalog } = makeSUT();
+  await sut.start("/repo");
+  sut.choose("terse");
+  catalog.catalog = { personalities: [{ ...aPersonality("terse"), text: "The edited terse." }], problems: [] };
+
+  await sut.reload();
+
+  expect(catalog.messages).toEqual(["/repo", "/repo"]);
+  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The edited terse.");
 });
 
 test("records each choice it makes in the session", async () => {
