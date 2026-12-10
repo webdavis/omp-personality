@@ -83,6 +83,17 @@ test("shows the personality chosen with /personality on omp's status line, short
   expect([whole, omp.status]).toEqual(["<accent>personality: terse</accent>", "<accent>p: terse</accent>"]);
 });
 
+test("puts the personality picked in omp's selector in omp's prompt when /personality names none", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  omp.selected = "terse";
+
+  await omp.runCommand("personality");
+  const result = (await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT })) as { systemPrompt: string[] };
+
+  expect(result.systemPrompt[0]).toContain("The terse personality.");
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();

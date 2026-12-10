@@ -8,6 +8,7 @@ export class OmpSpy {
   entries: Entry[] = [];
   agentKind: "main" | "sub" = "main";
   cwd = "/repo";
+  selected: string | undefined;
   private readonly handlers = new Map<string, Handler>();
   private readonly commands = new Map<string, CommandOptions>();
 
@@ -44,6 +45,7 @@ export class OmpSpy {
         setStatus: (_key: string, text: string | undefined) => {
           this.status = text;
         },
+        select: async () => this.selected,
         theme: {
           fg: (color: string, text: string) => `<${color}>${text}</${color}>`,
           fgSgr: (color: string) => `<${color}>`,
