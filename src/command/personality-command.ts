@@ -52,7 +52,8 @@ export class PersonalityCommand {
 
   private async edit(name: string): Promise<void> {
     const path = await this.personalities.editablePathOf(name);
-    await this.editor.open(path);
+    const opened = await this.editor.open(path);
+    if ("problem" in opened) return this.notices.warn(opened.problem);
     await this.personalities.reload();
     this.notices.info(`omp-personality: closed ${path}. Changes to ${name} apply from your next message.`);
   }

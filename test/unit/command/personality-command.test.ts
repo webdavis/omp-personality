@@ -146,6 +146,18 @@ test("opens the personality's file in the editor, and reloads the personalities 
   ]);
 });
 
+test("names the problem, and reloads nothing, when the editor could not open the file", async () => {
+  const { sut, personalities, editor, notices } = makeSUT();
+  editor.opened = { problem: "omp-personality: set $VISUAL or $EDITOR to the editor to open personalities in." };
+
+  await sut.run("edit terse");
+
+  expect(personalities.messages).toEqual([{ editablePathOf: "terse" }, { open: "/user/terse.md" }]);
+  expect(notices.messages).toEqual([
+    { warn: "omp-personality: set $VISUAL or $EDITOR to the editor to open personalities in." },
+  ]);
+});
+
 function makeSUT() {
   const personalities = new PersonalitiesSpy();
   const notices = new NoticesSpy();
