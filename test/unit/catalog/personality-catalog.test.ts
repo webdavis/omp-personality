@@ -14,7 +14,13 @@ test("loads the personalities in the folders for the project, the project's firs
 
   const catalog = await sut.load("/repo");
 
-  expect(files.messages).toEqual([[{ path: "/repo/.omp/personalities", source: "project" }]]);
+  expect(files.messages).toEqual([
+    [
+      { path: "/repo/.omp/personalities", source: "project" },
+      { path: "/agent/personalities", source: "user" },
+      { path: "/package/personalities", source: "bundled" },
+    ],
+  ]);
   expect(catalog).toEqual({
     personalities: [
       { name: "friendly", text: "User friendly.", path: "/agent/personalities/friendly.md", source: "user" },
@@ -41,6 +47,8 @@ function makeSUT() {
   const files = new PersonalityFilesSpy();
   const sut = new PersonalityCatalog(files, bodyOnly, (cwd) => [
     { path: `${cwd}/.omp/personalities`, source: "project" },
+    { path: "/agent/personalities", source: "user" },
+    { path: "/package/personalities", source: "bundled" },
   ]);
   trackForMemoryLeaks(sut, "PersonalityCatalog");
   trackForMemoryLeaks(files, "PersonalityFilesSpy");
