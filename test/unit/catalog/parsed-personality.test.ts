@@ -30,6 +30,19 @@ test("names a personality after its file when its frontmatter names none", () =>
   });
 });
 
+test("names the file as malformed when its frontmatter cannot be read", () => {
+  const unreadable: Frontmatter = () => {
+    throw new Error("bad indentation of a mapping entry");
+  };
+
+  const parsed = parsedPersonalityOf(A_FILE, unreadable);
+
+  expect(parsed).toEqual({
+    problem:
+      "omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: bad indentation of a mapping entry",
+  });
+});
+
 function holding(fields: Record<string, unknown>, body = "Pragmatic, direct senior engineer."): Frontmatter {
   return () => ({ fields, body });
 }
