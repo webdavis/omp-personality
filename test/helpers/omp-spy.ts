@@ -20,6 +20,7 @@ export class OmpSpy {
   sessionId = "first";
   selected: string | undefined;
   model: { provider: string; id: string } | undefined;
+  themeColors = ["accent", "success"];
   private readonly handlers = new Map<string, Handler>();
   private readonly commands = new Map<string, CommandOptions>();
 
@@ -72,7 +73,10 @@ export class OmpSpy {
         },
         theme: {
           fg: (color: string, text: string) => `<${color}>${text}</${color}>`,
-          fgSgr: (color: string) => `<${color}>`,
+          fgSgr: (color: string) => {
+            if (!this.themeColors.includes(color)) throw new Error(`Unknown theme color: ${color}`);
+            return `<${color}>`;
+          },
         },
       },
     };

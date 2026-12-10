@@ -153,6 +153,21 @@ test("warns about the saved settings it could not use again in the session switc
   ]);
 });
 
+test("warns of a statusColor omp's theme does not have again in the session switched to", async () => {
+  const { omp, settings } = makeSUT();
+  settings.resolved = { ...settings.resolved, status: { showStatus: true, statusColor: "teal" } };
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+  omp.sessionId = "second";
+
+  await omp.emit("session_switch");
+
+  expect(omp.notifications.filter((notice) => notice.includes("teal"))).toEqual([
+    "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.",
+    "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.",
+  ]);
+});
+
 test("shows the personality chosen with /personality on omp's status line, shortened to the room it has", async () => {
   const { omp, room } = makeSUT();
   await omp.emit("session_start");

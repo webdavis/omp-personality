@@ -67,17 +67,13 @@ test("offers the room nothing once the chip is hidden", () => {
   expect(room.offeredChips()).toBeUndefined();
 });
 
-test("draws the chip in accent, and warns once, while omp's theme has no colour by the chosen name", () => {
+test("draws the chip in accent, and warns, while omp's theme has no colour by the chosen name", () => {
   const { sut, surface, notices } = makeSUT();
   surface.unknownColors = ["teal"];
 
   sut.show("terse", { ...SHOWN, statusColor: "teal" });
-  sut.show("friendly", { ...SHOWN, statusColor: "teal" });
 
-  expect(surface.messages).toEqual([
-    { show: { text: "personality: terse", color: "accent" } },
-    { show: { text: "personality: friendly", color: "accent" } },
-  ]);
+  expect(surface.messages).toEqual([{ show: { text: "personality: terse", color: "accent" } }]);
   expect(notices.messages).toEqual([
     { warn: "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent." },
   ]);
