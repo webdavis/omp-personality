@@ -8,6 +8,12 @@ test("keeps the project's personality over a user or bundled one of the same nam
   expect(catalog).toEqual([a("terse", "project")]);
 });
 
+test("keeps the user's personality over a bundled one of the same name", () => {
+  const catalog = catalogOf([a("friendly", "bundled"), a("friendly", "user")]);
+
+  expect(catalog).toEqual([a("friendly", "user")]);
+});
+
 function a(name: string, source: Source): Personality {
   return { name, text: `${name} from ${source}`, path: `/${source}/${name}.md`, source };
 }
