@@ -8,6 +8,7 @@ export interface PersonalityFile {
 
 export interface Personality {
   name: string;
+  description?: string;
   text: string;
   path: string;
   source: Source;

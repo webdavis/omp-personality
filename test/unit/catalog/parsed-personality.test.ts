@@ -30,6 +30,12 @@ test("names a personality after its file when its frontmatter names none", () =>
   });
 });
 
+test("reads a personality's description from its frontmatter", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({ description: "Pragmatic, with replies kept short" }));
+
+  expect(parsed).toMatchObject({ personality: { description: "Pragmatic, with replies kept short" } });
+});
+
 test("keeps the text without the blank lines around it", () => {
   const parsed = parsedPersonalityOf(A_FILE, holding({}, "\nPragmatic, direct senior engineer.\n\n"));
 
