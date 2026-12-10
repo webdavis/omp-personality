@@ -104,7 +104,13 @@ export class PersonalitySession implements Personalities {
 
   systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {
     const active = this.active();
-    return active && withPersonality(systemPrompt, active.text);
+    if (!active) return undefined;
+    const replaced = withPersonality(systemPrompt, active.text);
+    if (!replaced)
+      this.notices.warn(
+        `omp-personality: omp's prompt has no personality to swap, so ${active.name} cannot apply and omp's prompt stays as it is. omp's personality setting is probably none. Set it to default with: omp config set personality default`,
+      );
+    return replaced;
   }
 
   reminder(): string | undefined {

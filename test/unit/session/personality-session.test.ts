@@ -22,6 +22,21 @@ test("puts the chosen personality's text in omp's prompt, from the catalog of th
   ]);
 });
 
+test("leaves omp's prompt to omp, and says how to fix it, when the prompt has no personality to swap", async () => {
+  const { sut, notices } = makeSUT();
+  await sut.start("/repo");
+  sut.choose("terse");
+
+  const prompt = sut.systemPromptFor(["# Engineering\n- Correctness.\n\n⁂ Runtime\n- tools"]);
+
+  expect(prompt).toBeUndefined();
+  expect(notices.messages).toEqual([
+    {
+      warn: "omp-personality: omp's prompt has no personality to swap, so terse cannot apply and omp's prompt stays as it is. omp's personality setting is probably none. Set it to default with: omp config set personality default",
+    },
+  ]);
+});
+
 test("leaves omp's prompt to omp once the session turns personalities off", async () => {
   const { sut } = makeSUT();
   await sut.start("/repo");
