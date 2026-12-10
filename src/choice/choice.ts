@@ -1,6 +1,6 @@
 import { type Personality, SOURCES_FIRST_WINS } from "../catalog/personality.ts";
 import type { Defaults } from "../settings/resolved-settings.ts";
-import { DEFAULT_OF_SCOPE } from "../settings/settings.ts";
+import type { Problem } from "../notices/notice.ts";
 
 export const CHOICE_ENTRY = "omp-personality";
 
@@ -73,12 +73,12 @@ export class Choice {
   }
 }
 
-export function missingDefaultsOf({ personalities, defaults = {} }: Candidates): string[] {
+export function missingDefaultsOf({ personalities, defaults = {} }: Candidates): Problem[] {
   return SOURCES_FIRST_WINS.flatMap((scope) => {
     if (scope === "bundled") return [];
     const name = defaults[scope];
     if (name === undefined || personalities.some((personality) => personality.name === name)) return [];
-    return [`omp-personality: there is no personality named "${name}", so ${DEFAULT_OF_SCOPE[scope]} is skipped.`];
+    return [{ kind: "missing default" as const, name, scope }];
   });
 }
 

@@ -1,7 +1,8 @@
+import type { Problem } from "../notices/notice.ts";
 import type { Frontmatter } from "./frontmatter.ts";
 import type { Personality, PersonalityFile } from "./personality.ts";
 
-export type ParsedPersonality = { personality: Personality } | { problem: string };
+export type ParsedPersonality = { personality: Personality } | { problem: Problem };
 
 export function parsedPersonalityOf(file: PersonalityFile, frontmatter: Frontmatter): ParsedPersonality {
   try {
@@ -14,7 +15,7 @@ export function parsedPersonalityOf(file: PersonalityFile, frontmatter: Frontmat
       personality: { name, description, reminder, models, text: body.trim(), path: file.path, source: file.source },
     };
   } catch (error) {
-    return { problem: `omp-personality: ${file.path} is malformed, so it is skipped: ${(error as Error).message}` };
+    return { problem: { kind: "malformed file", path: file.path, reason: (error as Error).message } };
   }
 }
 

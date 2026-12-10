@@ -216,8 +216,8 @@ test("names each saved default that names no personality, the project's first", 
   const missing = missingDefaultsOf({ personalities: CATALOG, defaults: { user: "pirate", project: "ghost" } });
 
   expect(missing).toEqual([
-    'omp-personality: there is no personality named "ghost", so this project\'s default is skipped.',
-    'omp-personality: there is no personality named "pirate", so your default is skipped.',
+    { kind: "missing default", name: "ghost", scope: "project" },
+    { kind: "missing default", name: "pirate", scope: "user" },
   ]);
 });
 

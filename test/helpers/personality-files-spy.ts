@@ -1,12 +1,13 @@
 import type { PersonalityFile } from "../../src/catalog/personality.ts";
 import type { PersonalityFiles, PersonalityFolder } from "../../src/catalog/personality-files.ts";
+import type { Problem } from "../../src/notices/notice.ts";
 
 export class PersonalityFilesSpy implements PersonalityFiles {
   readonly messages: (readonly PersonalityFolder[] | { copy: [string, string] })[] = [];
   files: PersonalityFile[] = [];
-  problems: string[] = [];
+  problems: Problem[] = [];
 
-  async read(folders: readonly PersonalityFolder[]): Promise<{ files: PersonalityFile[]; problems: string[] }> {
+  async read(folders: readonly PersonalityFolder[]): Promise<{ files: PersonalityFile[]; problems: Problem[] }> {
     this.messages.push(folders);
     return { files: this.files, problems: this.problems };
   }

@@ -1,3 +1,4 @@
+import type { News, Problem } from "./notice.ts";
 import type { Notices } from "./notices.ts";
 
 export class OncePerSessionNotices implements Notices {
@@ -12,13 +13,14 @@ export class OncePerSessionNotices implements Notices {
     this.warned.clear();
   }
 
-  info(message: string): void {
-    this.notices.info(message);
+  info(news: News): void {
+    this.notices.info(news);
   }
 
-  warn(message: string): void {
-    if (this.warned.has(message)) return;
-    this.warned.add(message);
-    this.notices.warn(message);
+  warn(problem: Problem): void {
+    const key = JSON.stringify(problem);
+    if (this.warned.has(key)) return;
+    this.warned.add(key);
+    this.notices.warn(problem);
   }
 }

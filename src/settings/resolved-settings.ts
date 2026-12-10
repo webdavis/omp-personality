@@ -1,3 +1,5 @@
+import type { Expected, Problem } from "../notices/notice.ts";
+
 export const SETTING_NAMES = [
   "default",
   "showStatus",
@@ -34,7 +36,7 @@ export interface ResolvedSettings {
   status: StatusSettings;
   reminders: boolean;
   replyLength: ReplyLengthSettings;
-  notices: string[];
+  problems: Problem[];
 }
 
 interface Scoped<T> {
@@ -43,21 +45,21 @@ interface Scoped<T> {
 }
 
 export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings): ResolvedSettings {
-  const notices: string[] = [];
-  const scoped = <T>(name: SettingName, isValid: (value: unknown) => value is T, mustBe: string): Scoped<T> => {
+  const problems: Problem[] = [];
+  const scoped = <T>(name: SettingName, isValid: (value: unknown) => value is T, expected: Expected): Scoped<T> => {
     const valueIn = ({ stored, from }: StoredSettings): T | undefined => {
       const value = stored[name];
       if (value === undefined || isValid(value)) return value;
-      notices.push(`omp-personality: ${name} in ${from} must be ${mustBe}, so it is skipped.`);
+      problems.push({ kind: "invalid setting", setting: name, from, expected });
     };
     return { user: valueIn(user), project: valueIn(project) };
   };
-  const names = scoped("default", isName, "a personality's name");
-  const showStatus = scoped("showStatus", isBoolean, "true or false");
-  const statusColor = scoped("statusColor", isName, "the name of a colour in omp's theme");
-  const reminders = scoped("reminders", isBoolean, "true or false");
-  const showReplyLength = scoped("showReplyLength", isBoolean, "true or false");
-  const replyLengthOver = scoped("replyLengthOver", isCount, "a whole number above 0");
+  const names = scoped("default", isName, "personality");
+  const showStatus = scoped("showStatus", isBoolean, "boolean");
+  const statusColor = scoped("statusColor", isName, "colour");
+  const reminders = scoped("reminders", isBoolean, "boolean");
+  const showReplyLength = scoped("showReplyLength", isBoolean, "boolean");
+  const replyLengthOver = scoped("replyLengthOver", isCount, "count");
   const defaults: Defaults = {};
   if (names.user !== undefined) defaults.user = names.user;
   if (names.project !== undefined) defaults.project = names.project;
@@ -72,7 +74,7 @@ export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings
       show: showReplyLength.project ?? showReplyLength.user ?? true,
       over: replyLengthOver.project ?? replyLengthOver.user ?? 5,
     },
-    notices,
+    problems,
   };
 }
 

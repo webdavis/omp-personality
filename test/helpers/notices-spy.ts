@@ -1,13 +1,14 @@
+import type { News, Problem } from "../../src/notices/notice.ts";
 import type { Notices } from "../../src/notices/notices.ts";
 
 export class NoticesSpy implements Notices {
-  readonly messages: ({ info: string } | { warn: string })[] = [];
+  readonly messages: ({ info: News } | { warn: Problem })[] = [];
 
-  info(message: string): void {
-    this.messages.push({ info: message });
+  info(news: News): void {
+    this.messages.push({ info: news });
   }
 
-  warn(message: string): void {
-    this.messages.push({ warn: message });
+  warn(problem: Problem): void {
+    this.messages.push({ warn: problem });
   }
 }

@@ -6,52 +6,50 @@ import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 test("passes each warning on once in a session", () => {
   const { sut, notices } = makeSUT();
 
-  sut.warn("omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.");
-  sut.warn("omp-personality: showStatus in omp's plugin settings must be true or false, so it is skipped.");
-  sut.warn("omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.");
+  sut.warn({ kind: "unknown colour", colour: "teal" });
+  sut.warn({ kind: "invalid setting", setting: "showStatus", from: "omp's plugin settings", expected: "boolean" });
+  sut.warn({ kind: "unknown colour", colour: "teal" });
 
   expect(notices.messages).toEqual([
-    { warn: "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent." },
-    { warn: "omp-personality: showStatus in omp's plugin settings must be true or false, so it is skipped." },
+    { warn: { kind: "unknown colour", colour: "teal" } },
+    { warn: { kind: "invalid setting", setting: "showStatus", from: "omp's plugin settings", expected: "boolean" } },
   ]);
 });
 
 test("passes a warning on again once a new session starts", () => {
   const { sut, notices } = makeSUT();
   sut.startSession("first");
-  sut.warn("omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.");
+  sut.warn({ kind: "unknown colour", colour: "teal" });
 
   sut.startSession("second");
-  sut.warn("omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.");
+  sut.warn({ kind: "unknown colour", colour: "teal" });
 
   expect(notices.messages).toEqual([
-    { warn: "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent." },
-    { warn: "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent." },
+    { warn: { kind: "unknown colour", colour: "teal" } },
+    { warn: { kind: "unknown colour", colour: "teal" } },
   ]);
 });
 
 test("keeps a warning to once when the same session starts again", () => {
   const { sut, notices } = makeSUT();
   sut.startSession("first");
-  sut.warn("omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.");
+  sut.warn({ kind: "unknown colour", colour: "teal" });
 
   sut.startSession("first");
-  sut.warn("omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.");
+  sut.warn({ kind: "unknown colour", colour: "teal" });
 
-  expect(notices.messages).toEqual([
-    { warn: "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent." },
-  ]);
+  expect(notices.messages).toEqual([{ warn: { kind: "unknown colour", colour: "teal" } }]);
 });
 
 test("passes every piece of information on", () => {
   const { sut, notices } = makeSUT();
 
-  sut.info("omp-personality: terse applies from your next message.");
-  sut.info("omp-personality: terse applies from your next message.");
+  sut.info({ kind: "applies", name: "terse" });
+  sut.info({ kind: "applies", name: "terse" });
 
   expect(notices.messages).toEqual([
-    { info: "omp-personality: terse applies from your next message." },
-    { info: "omp-personality: terse applies from your next message." },
+    { info: { kind: "applies", name: "terse" } },
+    { info: { kind: "applies", name: "terse" } },
   ]);
 });
 
