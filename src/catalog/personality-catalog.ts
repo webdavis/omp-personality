@@ -22,6 +22,7 @@ export class PersonalityCatalog {
     for (const file of files) {
       const parsed = parsedPersonalityOf(file, this.frontmatter);
       if ("personality" in parsed) personalities.push(parsed.personality);
+      else problems.push(parsed.problem);
     }
     return { personalities: catalogOf(personalities), problems };
   }
