@@ -81,7 +81,7 @@ export class PersonalitySession implements Personalities {
     this.status.show(this.active()?.name, this.statusSettings);
   }
 
-  private active(): Personality | undefined {
+  active(): Personality | undefined {
     return activePersonalityOf({ choice: this.choice, personalities: this.personalities, defaults: this.defaults });
   }
 }

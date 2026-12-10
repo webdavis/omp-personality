@@ -30,6 +30,10 @@ export class PersonalityCommand {
       if (restored) return this.applies(restored);
       return this.notices.warn("omp-personality: no personality was on before, so nothing changes.");
     }
+    if ("show" in input) {
+      const { name, path, text } = this.personalities.active()!;
+      return this.notices.info(`omp-personality: ${name} is in use, from ${path}:\n\n${text}`);
+    }
     if ("problem" in input) return this.notices.warn(input.problem);
     this.personalities.choose(input.name);
     if (input.save) await this.personalities.saveDefault(input.save, input.name);

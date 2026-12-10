@@ -6,9 +6,14 @@ import { aPersonality } from "./personalities.ts";
 export class PersonalitiesSpy implements Personalities {
   readonly messages: object[] = [];
   previous: string | undefined = "terse";
+  inUse: Personality | undefined = aPersonality("terse");
 
   all(): readonly Personality[] {
     return [aPersonality("friendly"), { ...aPersonality("terse"), description: "Pragmatic, with replies kept short" }];
+  }
+
+  active(): Personality | undefined {
+    return this.inUse;
   }
 
   choose(name: string): void {

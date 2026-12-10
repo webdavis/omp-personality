@@ -114,6 +114,17 @@ test("changes nothing when the picker is closed without a pick", async () => {
   expect([personalities.messages, notices.messages]).toEqual([[], []]);
 });
 
+test("shows the name, the file and the text of the personality in use", async () => {
+  const { sut, personalities, notices } = makeSUT();
+
+  await sut.run("show");
+
+  expect(personalities.messages).toEqual([]);
+  expect(notices.messages).toEqual([
+    { info: "omp-personality: terse is in use, from /bundled/terse.md:\n\nThe terse personality." },
+  ]);
+});
+
 function makeSUT() {
   const personalities = new PersonalitiesSpy();
   const notices = new NoticesSpy();

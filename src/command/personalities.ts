@@ -3,6 +3,7 @@ import type { Scope } from "../settings/settings.ts";
 
 export interface Personalities {
   all(): readonly Personality[];
+  active(): Personality | undefined;
   choose(name: string): void;
   off(): void;
   on(): string | undefined;
