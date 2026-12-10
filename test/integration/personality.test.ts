@@ -203,6 +203,17 @@ test("shows the average length of the agent's replies on omp's status line after
   expect(omp.status).toBe("<accent>personality: terse · 4w</accent>");
 });
 
+test("counts no subagent's reply", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+  omp.agentKind = "sub";
+
+  await omp.emit("agent_end", { messages: aConversationEndingWith("Renamed notes.md to todo.md.") });
+
+  expect(omp.status).toBe("<accent>personality: terse</accent>");
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
