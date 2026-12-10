@@ -84,3 +84,16 @@ test("is the user's personality matching the current model over the user's defau
 
   expect(active).toEqual(claude);
 });
+
+test("is the project's default over the user's personality matching the current model", () => {
+  const claude = { ...aPersonality("claude", "user"), models: ["anthropic/claude-*"] };
+
+  const active = activePersonalityOf({
+    choice: undefined,
+    personalities: [...CATALOG, claude],
+    defaults: { project: "terse" },
+    model: "anthropic/claude-opus-4-5",
+  });
+
+  expect(active).toEqual(aPersonality("terse"));
+});
