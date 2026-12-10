@@ -8,12 +8,14 @@ import type { Personalities } from "../command/personalities.ts";
 import type { Notices } from "../notices/notices.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
 import type { Defaults } from "../settings/resolved-settings.ts";
+import type { Scope } from "../settings/settings.ts";
 import type { SessionSettings } from "./session-settings.ts";
 
 export class PersonalitySession implements Personalities {
   private personalities: readonly Personality[] = [];
   private choice: Choice;
   private defaults: Defaults = {};
+  private cwd = "";
 
   constructor(
     private readonly catalog: CatalogLoader,
@@ -23,6 +25,7 @@ export class PersonalitySession implements Personalities {
   ) {}
 
   async start(cwd: string, entries: readonly SessionEntry[] = []): Promise<void> {
+    this.cwd = cwd;
     this.personalities = (await this.catalog.load(cwd)).personalities;
     const settings = await this.settings.resolve(cwd);
     this.defaults = settings.defaults;
@@ -51,6 +54,11 @@ export class PersonalitySession implements Personalities {
 
   private previous(): string | undefined {
     return this.choice && "off" in this.choice ? this.choice.previous : undefined;
+  }
+
+  async saveDefault(scope: Scope, name: string | undefined): Promise<void> {
+    await this.settings.saveDefault(this.cwd, scope, name);
+    this.defaults = { ...this.defaults, [scope]: name };
   }
 
   names(): string[] {

@@ -109,6 +109,16 @@ test("warns about the saved settings it could not use when the session starts", 
   expect(notices.messages).toEqual([{ warn: notice }]);
 });
 
+test("saves a default personality for the scope, and uses it from then on", async () => {
+  const { sut, settings } = makeSUT();
+  await sut.start("/repo");
+
+  await sut.saveDefault("project", "terse");
+
+  expect(settings.messages).toEqual([{ resolve: "/repo" }, { saveDefault: ["/repo", "project", "terse"] }]);
+  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();
