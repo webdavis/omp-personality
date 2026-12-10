@@ -17,6 +17,12 @@ test("reads the settings in the project's .omp/omp-personality.json", async () =
   expect(await sut.read(project)).toEqual({ default: "terse" });
 });
 
+test("reads no settings when the project has no settings file", async () => {
+  const { sut } = makeSUT();
+
+  expect(await sut.read(project)).toEqual({});
+});
+
 function aSettingsFile(settings: object): void {
   mkdirSync(join(project, ".omp"), { recursive: true });
   writeFileSync(file, JSON.stringify(settings));
