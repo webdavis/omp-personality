@@ -42,15 +42,16 @@ test("skips settings it cannot read, naming where they are", async () => {
   });
 });
 
-test("saves a default personality where the scope keeps it", async () => {
+test("saves a default personality where the scope keeps it, for the project it resolved", async () => {
   const { sut, user, project } = makeSUT();
+  await sut.resolve("/repo");
 
-  await sut.saveDefault("/repo", "user", "friendly");
-  await sut.saveDefault("/repo", "project", undefined);
+  await sut.saveDefault("user", "friendly");
+  await sut.saveDefault("project", undefined);
 
   expect([user.messages, project.messages]).toEqual([
-    [{ write: ["/repo", "default", "friendly"] }],
-    [{ write: ["/repo", "default", undefined] }],
+    [{ read: "/repo" }, { write: ["/repo", "default", "friendly"] }],
+    [{ read: "/repo" }, { write: ["/repo", "default", undefined] }],
   ]);
 });
 

@@ -166,7 +166,7 @@ test("chooses a personality and saves it as the scope's default", async () => {
 
   await sut.choose("terse", "project");
 
-  expect(settings.messages).toEqual([{ resolve: "/repo" }, { saveDefault: ["/repo", "project", "terse"] }]);
+  expect(settings.messages).toEqual([{ resolve: "/repo" }, { saveDefault: ["project", "terse"] }]);
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
 });
 

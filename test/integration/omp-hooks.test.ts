@@ -108,7 +108,7 @@ test("saves the personality chosen with --project as the project's default", asy
 
   await omp.runCommand("personality", "terse --project");
 
-  expect(settings.messages).toEqual([{ resolve: "/repo" }, { saveDefault: ["/repo", "project", "terse"] }]);
+  expect(settings.messages).toEqual([{ resolve: "/repo" }, { saveDefault: ["project", "terse"] }]);
   expect(omp.notifications).toEqual([
     "omp-personality: terse applies from your next message, and is now this project's default.",
   ]);

@@ -90,9 +90,9 @@ export class PersonalitySession implements SessionHooks, Personalities {
 
   private async saveThenMake(choice: Choice, save: Scope | undefined, name: string | undefined) {
     if (save) {
-      const problem = await this.settings.saveDefault(this.state.cwd, save, name);
+      const problem = await this.settings.saveDefault(save, name);
       if (problem) return problem;
-      this.state = changed(this.state, { defaults: { ...this.state.defaults, [save]: name } });
+      this.state = changed(this.state, { defaults: this.settings.defaults });
     }
     this.make(choice);
   }
