@@ -2,11 +2,9 @@ import type { Personality } from "../catalog/personality.ts";
 import type { Notices } from "../notices/notices.ts";
 import { commandInputOf } from "./command-input.ts";
 import type { Editor } from "./editor.ts";
-import type { Scope } from "../settings/settings.ts";
+import { DEFAULT_OF_SCOPE } from "../settings/settings.ts";
 import type { Personalities } from "./personalities.ts";
 import type { Picker } from "./picker.ts";
-
-const DEFAULT_OF_SCOPE: Record<Scope, string> = { user: "your default", project: "this project's default" };
 
 export class PersonalityCommand {
   constructor(
