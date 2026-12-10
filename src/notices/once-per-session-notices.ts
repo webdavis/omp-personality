@@ -2,10 +2,13 @@ import type { Notices } from "./notices.ts";
 
 export class OncePerSessionNotices implements Notices {
   private readonly warned = new Set<string>();
+  private session: string | undefined;
 
   constructor(private readonly notices: Notices) {}
 
-  startSession(_session: string): void {
+  startSession(session: string): void {
+    if (session === this.session) return;
+    this.session = session;
     this.warned.clear();
   }
 
