@@ -121,6 +121,15 @@ test("opens the personality's file in the editor with /personality edit, and use
   expect(result.systemPrompt[0]).toContain("The edited terse.");
 });
 
+test("completes /personality with the personalities the session knows", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+
+  const completions = omp.completionsFor("personality", "edit ");
+
+  expect(completions).toEqual(["edit friendly ", "edit terse "]);
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();

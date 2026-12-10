@@ -1,5 +1,8 @@
 type Handler = (event: never, ctx: never) => unknown;
-type CommandOptions = { handler: (args: string, ctx: never) => unknown };
+type CommandOptions = {
+  handler: (args: string, ctx: never) => unknown;
+  getArgumentCompletions?: (prefix: string) => { value: string }[] | null;
+};
 type Entry = { type: string; customType?: string; data?: unknown };
 type CustomFactory<T> = (
   host: { suspend: <R>(run: () => Promise<R>) => Promise<R> },
@@ -36,6 +39,13 @@ export class OmpSpy {
 
   async runCommand(name: string, args = ""): Promise<void> {
     await this.commands.get(name)!.handler(args, this.context() as never);
+  }
+
+  completionsFor(name: string, prefix: string): string[] | undefined {
+    return this.commands
+      .get(name)!
+      .getArgumentCompletions?.(prefix)
+      ?.map(({ value }) => value);
   }
 
   private context() {

@@ -7,6 +7,7 @@ import { ompFrontmatterWith } from "./catalog/omp-frontmatter.ts";
 import { personalityFoldersWith } from "./catalog/omp-personality-folders.ts";
 import { PersonalityCatalog } from "./catalog/personality-catalog.ts";
 import { CHOICE_ENTRY } from "./choice/session-entries.ts";
+import { argumentCompletionsOf } from "./command/argument-completions.ts";
 import { OmpEditor } from "./command/omp-editor.ts";
 import { OmpPicker } from "./command/omp-picker.ts";
 import { PersonalityCommand } from "./command/personality-command.ts";
@@ -52,6 +53,7 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
   });
   omp.registerCommand("personality", {
     description: "Swap omp's personality for this session: /personality <name>, off or on",
+    getArgumentCompletions: (prefix) => argumentCompletionsOf(prefix, session.all()),
     handler: (args, ctx) => {
       current = ctx;
       const editor = new OmpEditor(() => ctx.ui, externalEditor.getEditorCommand, externalEditor.openEditorOnPath);
