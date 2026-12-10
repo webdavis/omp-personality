@@ -21,7 +21,7 @@ export class StatusChip implements ActiveStatus {
   show(name: string | undefined, settings: StatusSettings, replyLength?: number): void {
     this.watchTheRoom();
     this.reshow = () => this.show(name, settings, replyLength);
-    if (name === undefined || !settings.showStatus) {
+    if ((name === undefined && replyLength === undefined) || !settings.showStatus) {
       this.offered = undefined;
       return this.surface.clear();
     }
