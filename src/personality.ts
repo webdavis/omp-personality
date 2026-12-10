@@ -22,7 +22,7 @@ import { Settings } from "./settings/settings.ts";
 import { OmpStatusLineRoom } from "./status/omp-status-line-room.ts";
 import { OmpStatusSurface } from "./status/omp-status-surface.ts";
 import type { Room } from "./status/room.ts";
-import { StatusChip } from "./status/status-chip.ts";
+import { StatusLine } from "./status/status-line.ts";
 
 type Omp = Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry">;
 type ExternalEditor = { getEditorCommand: typeof getEditorCommand; openEditorOnPath: typeof openEditorOnPath };
@@ -39,7 +39,7 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
   const notices = new OmpNotices(() => current!.ui);
   const log = { record: (choice: unknown) => omp.appendEntry(CHOICE_ENTRY, choice) };
   const warnings = new OncePerSessionNotices(notices);
-  const status = new StatusChip(new OmpStatusSurface(() => current!.ui), statusLineRoom, warnings);
+  const status = new StatusLine(new OmpStatusSurface(() => current!.ui), statusLineRoom, warnings);
   const session = new PersonalitySession(catalog, log, settings, warnings, status);
   const start = async (_event: unknown, ctx: ExtensionContext) => {
     if (!isMain(ctx)) return;

@@ -1,13 +1,6 @@
 import type { Personality } from "../catalog/personality.ts";
 import { Choice, type SessionEntry } from "../choice/choice.ts";
-import { withReply } from "../reply-length/reply-lengths.ts";
-import {
-  type Defaults,
-  type ReplyLengthSettings,
-  type ResolvedSettings,
-  resolvedSettingsOf,
-  type StatusSettings,
-} from "../settings/resolved-settings.ts";
+import { type Defaults, type ResolvedSettings, resolvedSettingsOf } from "../settings/resolved-settings.ts";
 
 export interface SessionState {
   readonly cwd: string;
@@ -16,9 +9,6 @@ export interface SessionState {
   readonly defaults: Defaults;
   readonly model: string | undefined;
   readonly reminders: boolean;
-  readonly status: StatusSettings;
-  readonly replyLength: ReplyLengthSettings;
-  readonly replyLengths: readonly number[];
   readonly active: Personality | undefined;
   readonly reminder: string | undefined;
 }
@@ -41,9 +31,6 @@ export function startedState({ cwd, personalities, settings, entries, model }: S
     defaults: settings.defaults,
     model,
     reminders: settings.reminders,
-    status: settings.status,
-    replyLength: settings.replyLength,
-    replyLengths: [],
   });
 }
 
@@ -59,10 +46,6 @@ export const UNSTARTED = startedState({
 
 export function changed(state: SessionState, change: Partial<Inputs>): SessionState {
   return stateOf({ ...state, ...change });
-}
-
-export function replied(state: SessionState, words: number): SessionState {
-  return changed(state, { replyLengths: withReply(state.replyLengths, words, state.replyLength.over) });
 }
 
 function stateOf(inputs: Inputs): SessionState {

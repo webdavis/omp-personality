@@ -167,23 +167,17 @@ test("saves a default personality for the scope, and uses it from then on", asyn
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
 });
 
-test("shows the active personality on the status line as the saved settings say, when the session starts", async () => {
+test("starts the status line with the saved settings and the active personality", async () => {
   const { sut, settings, status } = makeSUT();
-  settings.resolved = {
-    ...settings.resolved,
-    defaults: { user: "friendly" },
-    status: { showStatus: true, statusColor: "success" },
-  };
+  settings.resolved = { ...settings.resolved, defaults: { user: "friendly" } };
 
   await sut.start("/repo");
 
-  expect(status.messages).toEqual([["friendly", { showStatus: true, statusColor: "success" }]]);
+  expect(status.messages).toEqual([{ started: [settings.resolved, "friendly"] }]);
 });
 
-test("shows the active personality on the status line after each change", async () => {
-  const { sut, settings, status } = makeSUT();
-  const shown = { showStatus: true, statusColor: "success" };
-  settings.resolved = { ...settings.resolved, status: shown };
+test("tells the status line the active personality after each change", async () => {
+  const { sut, status } = makeSUT();
   await sut.start("/repo");
 
   sut.choose("terse");
@@ -191,82 +185,32 @@ test("shows the active personality on the status line after each change", async 
   await sut.saveDefault("user", "friendly");
   sut.on();
 
-  expect(status.messages).toEqual([
-    [undefined, shown],
-    ["terse", shown],
-    [undefined, shown],
-    [undefined, shown],
-    ["terse", shown],
+  expect(status.messages.slice(1)).toEqual([
+    { personalityChanged: "terse" },
+    { personalityChanged: undefined },
+    { personalityChanged: undefined },
+    { personalityChanged: "terse" },
   ]);
 });
 
-test("shows the personality a change of model resolves to on the status line", async () => {
-  const { sut, catalog, settings, status } = makeSUT();
-  const shown = { showStatus: true, statusColor: "success" };
-  settings.resolved = { ...settings.resolved, status: shown };
+test("tells the status line the personality a change of model resolves to", async () => {
+  const { sut, catalog, status } = makeSUT();
   catalog.catalog = { personalities: [{ ...aPersonality("gpt"), models: ["*gpt-5*"] }], problems: [] };
   await sut.start("/repo", [], "anthropic/claude-opus-4-5");
 
   sut.useModel("openai/gpt-5");
 
-  expect(status.messages).toEqual([
-    [undefined, shown],
-    ["gpt", shown],
-  ]);
+  expect(status.messages.slice(1)).toEqual([{ personalityChanged: "gpt" }]);
 });
 
-test("shows the average word count of the replies on the status line after each reply", async () => {
+test("tells the status line the word count of each reply", async () => {
   const { sut, status } = makeSUT();
   await sut.start("/repo");
-  sut.choose("terse");
 
   sut.replied("Renamed the file.");
   sut.replied("Done.");
 
-  expect(status.messages.slice(-2).map(([name, , replyLength]) => [name, replyLength])).toEqual([
-    ["terse", 3],
-    ["terse", 2],
-  ]);
-});
-
-test("averages only the last replies the saved settings say", async () => {
-  const { sut, settings, status } = makeSUT();
-  settings.resolved = { ...settings.resolved, replyLength: { show: true, over: 2 } };
-  await sut.start("/repo");
-
-  sut.replied("One two three four five six.");
-  sut.replied("One two.");
-  sut.replied("One two three four.");
-
-  expect(status.messages.at(-1)?.[2]).toBe(3);
-});
-
-test("shows no reply length while the saved settings turn it off", async () => {
-  const { sut, settings, status } = makeSUT();
-  settings.resolved = { ...settings.resolved, replyLength: { show: false, over: 5 } };
-  await sut.start("/repo");
-
-  sut.replied("Renamed the file.");
-
-  expect(status.messages.at(-1)?.[2]).toBeUndefined();
-});
-
-test("forgets the replies of the session before when a session starts", async () => {
-  const { sut, status } = makeSUT();
-  await sut.start("/repo");
-  sut.replied("Renamed the file.");
-
-  await sut.start("/repo");
-
-  expect(status.messages.at(-1)?.[2]).toBeUndefined();
-});
-
-test("shows no personality on the status line for a change of model before the session starts", () => {
-  const { sut, status } = makeSUT();
-
-  sut.useModel("openai/gpt-5");
-
-  expect(status.messages).toEqual([[undefined, { showStatus: true, statusColor: "accent" }, undefined]]);
+  expect(status.messages.slice(1)).toEqual([{ replyCounted: 3 }, { replyCounted: 1 }]);
 });
 
 function makeSUT() {
