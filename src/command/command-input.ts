@@ -26,9 +26,14 @@ export function commandInputOf(args: string, names: readonly string[]): CommandI
     return { problem: `omp-personality: ${input} takes no option.` };
   if (input === "on") return { on: true };
   if (input === "show") return { show: true };
-  if (input.startsWith("edit ")) return { edit: input.slice("edit ".length) };
+  if (input.startsWith("edit ")) return editInputOf(input.slice("edit ".length), names);
   if (names.includes(input)) return { name: input, ...save };
   const choices = `Choose one of: ${[...names, "off", "on"].join(", ")}.`;
   if (input === "") return { problem: `omp-personality: name a personality. ${choices}` };
   return { problem: `omp-personality: there is no personality named "${input}". ${choices}` };
+}
+
+function editInputOf(name: string, names: readonly string[]): CommandInput {
+  if (names.includes(name)) return { edit: name };
+  return { problem: `omp-personality: there is no personality named "${name}". Choose one of: ${names.join(", ")}.` };
 }

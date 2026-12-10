@@ -44,3 +44,9 @@ test.each([
 ])("names the problem with the options in %s and changes nothing", (args, problem) => {
   expect(commandInputOf(args, NAMES)).toEqual({ problem });
 });
+
+test("names the personalities it can edit for a name it does not know", () => {
+  expect(commandInputOf("edit pirate", NAMES)).toEqual({
+    problem: 'omp-personality: there is no personality named "pirate". Choose one of: default, friendly, terse.',
+  });
+});
