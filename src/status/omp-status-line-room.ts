@@ -20,13 +20,18 @@ export class OmpStatusLineRoom implements Room {
   ) {}
 
   watch(offered: () => OfferedChips | undefined, onLayout: (fits: readonly boolean[]) => void): void {
+    let reported = "";
     for (const role of STATUS_LINE_ROLES) {
       const draw = this.painters.painterFor(aStatusLineNode(role));
       if (!draw) continue;
       this.painters.defineRolePainter("status", role, (node, cx) => {
         const chips = offered();
         const fits = chips && fitsOf(chips, (statusRowOf) => draw(node, withStatusRow(cx, statusRowOf)));
-        if (fits) this.afterPaint(() => onLayout(fits));
+        const report = JSON.stringify(fits);
+        if (fits && report !== reported) {
+          reported = report;
+          this.afterPaint(() => onLayout(fits));
+        }
         return draw(node, cx);
       });
     }

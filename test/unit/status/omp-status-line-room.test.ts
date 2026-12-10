@@ -54,6 +54,21 @@ test("reports nothing until it has been offered a chip", () => {
   expect(reports).toEqual([]);
 });
 
+test("reports again only when what fits changes", () => {
+  const { painters, reports, runAfterPaint } = makeSUT({ shown: "p: terse", chips: ["x".repeat(20), "x".repeat(10)] });
+  const statusLine = aStatusLine([A_BRANCH, aSegment("omp.status.status", "p: terse")]);
+
+  painters.draw(statusLine, aPaintContext(30));
+  painters.draw(statusLine, aPaintContext(31));
+  painters.draw(statusLine, aPaintContext(40));
+  runAfterPaint();
+
+  expect(reports).toEqual([
+    [false, true],
+    [true, true],
+  ]);
+});
+
 function makeSUT(offered: OfferedChips | undefined) {
   const painters = new StatusLinePaintersFake();
   const pending: (() => void)[] = [];
