@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { PersonalitySession } from "../../../src/session/personality-session.ts";
+import { ActiveStatusSpy } from "../../helpers/active-status-spy.ts";
 import { CatalogLoaderStub } from "../../helpers/catalog-loader-stub.ts";
 import { ChoiceLogSpy } from "../../helpers/choice-log-spy.ts";
 import { NoticesSpy } from "../../helpers/notices-spy.ts";
@@ -119,16 +120,31 @@ test("saves a default personality for the scope, and uses it from then on", asyn
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
 });
 
+test("shows the active personality on the status line as the saved settings say, when the session starts", async () => {
+  const { sut, settings, status } = makeSUT();
+  settings.resolved = {
+    ...settings.resolved,
+    defaults: { user: "friendly" },
+    status: { showStatus: true, statusColor: "success" },
+  };
+
+  await sut.start("/repo");
+
+  expect(status.messages).toEqual([["friendly", { showStatus: true, statusColor: "success" }]]);
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();
   const settings = new SessionSettingsSpy();
   const notices = new NoticesSpy();
-  const sut = new PersonalitySession(catalog, log, settings, notices);
+  const status = new ActiveStatusSpy();
+  const sut = new PersonalitySession(catalog, log, settings, notices, status);
   trackForMemoryLeaks(sut, "PersonalitySession");
   trackForMemoryLeaks(catalog, "CatalogLoaderStub");
   trackForMemoryLeaks(log, "ChoiceLogSpy");
   trackForMemoryLeaks(settings, "SessionSettingsSpy");
   trackForMemoryLeaks(notices, "NoticesSpy");
-  return { sut, catalog, log, settings, notices };
+  trackForMemoryLeaks(status, "ActiveStatusSpy");
+  return { sut, catalog, log, settings, notices, status };
 }

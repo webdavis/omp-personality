@@ -4,6 +4,7 @@ type Entry = { type: string; customType?: string; data?: unknown };
 
 export class OmpSpy {
   readonly notifications: string[] = [];
+  status: string | undefined;
   entries: Entry[] = [];
   agentKind: "main" | "sub" = "main";
   cwd = "/repo";
@@ -39,6 +40,13 @@ export class OmpSpy {
       ui: {
         notify: (message: string) => {
           this.notifications.push(message);
+        },
+        setStatus: (_key: string, text: string | undefined) => {
+          this.status = text;
+        },
+        theme: {
+          fg: (color: string, text: string) => `<${color}>${text}</${color}>`,
+          fgSgr: (color: string) => `<${color}>`,
         },
       },
     };

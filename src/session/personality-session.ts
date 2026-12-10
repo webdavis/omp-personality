@@ -9,6 +9,7 @@ import type { Notices } from "../notices/notices.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
 import type { Defaults } from "../settings/resolved-settings.ts";
 import type { Scope } from "../settings/settings.ts";
+import type { ActiveStatus } from "./active-status.ts";
 import type { SessionSettings } from "./session-settings.ts";
 
 export class PersonalitySession implements Personalities {
@@ -22,6 +23,7 @@ export class PersonalitySession implements Personalities {
     private readonly log: ChoiceLog,
     private readonly settings: SessionSettings,
     private readonly notices: Notices,
+    private readonly status: ActiveStatus,
   ) {}
 
   async start(cwd: string, entries: readonly SessionEntry[] = []): Promise<void> {
@@ -31,6 +33,7 @@ export class PersonalitySession implements Personalities {
     this.defaults = settings.defaults;
     for (const notice of settings.notices) this.notices.warn(notice);
     this.choice = choiceOf(entries);
+    this.status.show(this.active()?.name, settings.status);
   }
 
   choose(name: string): void {

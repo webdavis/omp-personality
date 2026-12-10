@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { personalityWith } from "../../src/personality.ts";
 import { CatalogLoaderStub } from "../helpers/catalog-loader-stub.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
+import { RoomSpy } from "../helpers/room-spy.ts";
 import { SessionSettingsSpy } from "../helpers/session-settings-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -75,7 +76,7 @@ function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
   const settings = new SessionSettingsSpy();
-  personalityWith(omp as never, { catalog, settings });
+  personalityWith(omp as never, { catalog, settings, statusLineRoom: new RoomSpy() });
   trackForMemoryLeaks(omp, "OmpSpy");
   return { omp, catalog, settings };
 }
