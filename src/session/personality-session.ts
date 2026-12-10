@@ -6,18 +6,21 @@ import type { Notices } from "../notices/notices.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
 import { averageOf, withReply } from "../reply-length/reply-lengths.ts";
 import { wordsIn } from "../reply-length/words.ts";
-import type { Defaults, ReplyLengthSettings, StatusSettings } from "../settings/resolved-settings.ts";
+import { type Defaults, resolvedSettingsOf } from "../settings/resolved-settings.ts";
 import type { Scope } from "../settings/settings.ts";
 import type { ActiveStatus } from "./active-status.ts";
 import type { SessionSettings } from "./session-settings.ts";
+
+const NOTHING_STORED = { stored: {}, from: "" };
+const UNSET = resolvedSettingsOf(NOTHING_STORED, NOTHING_STORED);
 
 export class PersonalitySession implements Personalities {
   private personalities: readonly Personality[] = [];
   private choice = Choice.NONE;
   private defaults: Defaults = {};
-  private statusSettings!: StatusSettings;
+  private statusSettings = UNSET.status;
   private reminders = true;
-  private replyLength!: ReplyLengthSettings;
+  private replyLength = UNSET.replyLength;
   private replyLengths: number[] = [];
   private cwd = "";
   private model: string | undefined;

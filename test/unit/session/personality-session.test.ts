@@ -308,6 +308,14 @@ test("forgets the replies of the session before when a session starts", async ()
   expect(status.messages.at(-1)?.[2]).toBeUndefined();
 });
 
+test("shows no personality on the status line for a change of model before the session starts", () => {
+  const { sut, status } = makeSUT();
+
+  sut.useModel("openai/gpt-5");
+
+  expect(status.messages).toEqual([[undefined, { showStatus: true, statusColor: "accent" }, undefined]]);
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();
