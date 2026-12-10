@@ -3,6 +3,10 @@ import { dirname, join } from "node:path";
 import type { SettingsStore } from "./settings-store.ts";
 
 export class NodeProjectSettings implements SettingsStore {
+  where(cwd: string): string {
+    return fileIn(cwd);
+  }
+
   async read(cwd: string): Promise<Record<string, unknown>> {
     const text = await readFile(fileIn(cwd), "utf8").catch((error: NodeJS.ErrnoException) => {
       if (error.code === "ENOENT") return "{}";

@@ -41,6 +41,12 @@ test("removes a setting written as undefined", async () => {
   expect(await sut.read(project)).toEqual({ showStatus: false });
 });
 
+test("names its file as where the settings come from", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.where("/repo")).toBe("/repo/.omp/omp-personality.json");
+});
+
 function aSettingsFile(settings: object): void {
   mkdirSync(join(project, ".omp"), { recursive: true });
   writeFileSync(file, JSON.stringify(settings));
