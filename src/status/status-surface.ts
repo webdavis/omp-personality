@@ -6,4 +6,5 @@ export interface Chip {
 export interface StatusSurface {
   show(chip: Chip): void;
   clear(): void;
+  knows(color: string): boolean;
 }

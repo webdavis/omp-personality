@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { StatusChip } from "../../../src/status/status-chip.ts";
+import { NoticesSpy } from "../../helpers/notices-spy.ts";
 import { RoomSpy } from "../../helpers/room-spy.ts";
 import { StatusSurfaceSpy } from "../../helpers/status-surface-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
@@ -47,12 +48,30 @@ test("offers the room nothing once the chip is hidden", () => {
   expect(room.offeredChips()).toBeUndefined();
 });
 
+test("draws the chip in accent, and warns once, while omp's theme has no colour by the chosen name", () => {
+  const { sut, surface, notices } = makeSUT();
+  surface.unknownColors = ["teal"];
+
+  sut.show("terse", { ...SHOWN, statusColor: "teal" });
+  sut.show("friendly", { ...SHOWN, statusColor: "teal" });
+
+  expect(surface.messages).toEqual([
+    { show: { text: "personality: terse", color: "accent" } },
+    { show: { text: "personality: friendly", color: "accent" } },
+  ]);
+  expect(notices.messages).toEqual([
+    { warn: "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent." },
+  ]);
+});
+
 function makeSUT() {
   const surface = new StatusSurfaceSpy();
   const room = new RoomSpy();
-  const sut = new StatusChip(surface, room);
+  const notices = new NoticesSpy();
+  const sut = new StatusChip(surface, room, notices);
   trackForMemoryLeaks(sut, "StatusChip");
   trackForMemoryLeaks(surface, "StatusSurfaceSpy");
   trackForMemoryLeaks(room, "RoomSpy");
-  return { sut, surface, room };
+  trackForMemoryLeaks(notices, "NoticesSpy");
+  return { sut, surface, room, notices };
 }
