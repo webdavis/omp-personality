@@ -10,11 +10,14 @@ export function commandInputOf(args: string, names: readonly string[]): CommandI
     .trim()
     .split(/\s+/)
     .filter((word) => word !== "");
-  const flag = words.find((word) => word.startsWith("--"));
-  const input = words.filter((word) => word !== flag).join(" ");
-  const save = flag === undefined ? {} : { save: SCOPE_OF_FLAG[flag]! };
+  const flags = words.filter((word) => word.startsWith("--"));
+  const input = words.filter((word) => !word.startsWith("--")).join(" ");
+  const unknown = flags.find((flag) => !(flag in SCOPE_OF_FLAG));
+  if (unknown) return { problem: `omp-personality: /personality has no option "${unknown}". Use --save or --project.` };
+  if (flags.length > 1) return { problem: "omp-personality: use one of --save or --project, not both." };
+  const save = flags[0] === undefined ? {} : { save: SCOPE_OF_FLAG[flags[0]]! };
   if (input === "off") return { off: true, ...save };
-  if (input === "on") return { on: true };
+  if (input === "on") return flags.length > 0 ? { problem: "omp-personality: on takes no option." } : { on: true };
   if (names.includes(input)) return { name: input, ...save };
   const choices = `Choose one of: ${[...names, "off", "on"].join(", ")}.`;
   if (input === "") return { problem: `omp-personality: name a personality. ${choices}` };
