@@ -18,3 +18,19 @@ test("keeps the user's default and the project's default apart", () => {
 
   expect(settings.defaults).toEqual({ user: "friendly", project: "terse" });
 });
+
+test.each([
+  [7, USER, "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped."],
+  [
+    "",
+    PROJECT,
+    "omp-personality: default in /repo/.omp/omp-personality.json must be a personality's name, so it is skipped.",
+  ],
+])("skips a default of %p in %s, with a notice naming where it is", (value, from, notice) => {
+  const stored = { stored: { default: value }, from };
+  const empty = { stored: {}, from: from === USER ? PROJECT : USER };
+
+  const settings = from === USER ? resolvedSettingsOf(stored, empty) : resolvedSettingsOf(empty, stored);
+
+  expect(settings).toEqual({ defaults: {}, notices: [notice] });
+});

@@ -14,8 +14,16 @@ export interface ResolvedSettings {
 }
 
 export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings): ResolvedSettings {
+  const notices: string[] = [];
+  const nameIn = ({ stored, from }: StoredSettings): string | undefined => {
+    const value = stored.default;
+    if (value === undefined || (typeof value === "string" && value !== "")) return value;
+    notices.push(`omp-personality: default in ${from} must be a personality's name, so it is skipped.`);
+  };
   const defaults: Defaults = {};
-  if (user.stored.default !== undefined) defaults.user = user.stored.default as string;
-  if (project.stored.default !== undefined) defaults.project = project.stored.default as string;
-  return { defaults, notices: [] };
+  const userDefault = nameIn(user);
+  const projectDefault = nameIn(project);
+  if (userDefault !== undefined) defaults.user = userDefault;
+  if (projectDefault !== undefined) defaults.project = projectDefault;
+  return { defaults, notices };
 }
