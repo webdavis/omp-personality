@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { PersonalityCommand } from "../../../src/command/personality-command.ts";
 import { EditorSpy } from "../../helpers/editor-spy.ts";
 import { NoticesSpy } from "../../helpers/notices-spy.ts";
+import { aPersonality } from "../../helpers/personalities.ts";
 import { PersonalitiesSpy } from "../../helpers/personalities-spy.ts";
 import { PickerSpy } from "../../helpers/picker-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
@@ -77,7 +78,7 @@ test.each([
   expect(notices.messages).toEqual([{ info: notice }]);
 });
 
-test("lists the personalities with their descriptions, plus off, in a picker, and chooses the one picked", async () => {
+test("lists the personalities with their descriptions, plus omp's own, in a picker, and chooses the one picked", async () => {
   const { sut, personalities, picker, notices } = makeSUT();
 
   await sut.run(" ");
@@ -86,14 +87,33 @@ test("lists the personalities with their descriptions, plus off, in a picker, an
     [
       "omp-personality: choose a personality for this session",
       [
-        { label: "friendly", description: undefined },
-        { label: "terse", description: "Pragmatic, with replies kept short" },
-        { label: "off", description: "omp's own personality" },
+        { label: "friendly", description: undefined, value: { name: "friendly" } },
+        { label: "terse", description: "Pragmatic, with replies kept short", value: { name: "terse" } },
+        { label: "omp's own personality", value: { off: true } },
       ],
     ],
   ]);
   expect(personalities.messages).toEqual([{ choose: "terse" }]);
   expect(notices.messages).toEqual([{ info: { kind: "applies", name: "terse" } }]);
+});
+
+test.each(["on", "show", "edit", "off"])("chooses a personality named %s from the picker", async (name) => {
+  const { sut, personalities, picker } = makeSUT();
+  personalities.known = [aPersonality(name)];
+  picker.picked = name;
+
+  await sut.run("");
+
+  expect(personalities.messages).toEqual([{ choose: name }]);
+});
+
+test("turns personalities off when omp's own personality is picked", async () => {
+  const { sut, personalities, picker, notices } = makeSUT();
+  picker.picked = "omp's own personality";
+
+  await sut.run("");
+
+  expect([personalities.messages, notices.messages]).toEqual([[{ off: true }], [{ info: { kind: "off" } }]]);
 });
 
 test("changes nothing when the picker is closed without a pick", async () => {
