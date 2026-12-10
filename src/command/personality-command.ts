@@ -1,8 +1,8 @@
 import type { Personality } from "../catalog/personality.ts";
 import { PICKER_TITLE } from "../notices/notice-text.ts";
 import type { Notices } from "../notices/notices.ts";
-import { type CommandInput, commandInputOf } from "./command-input.ts";
 import type { Editor } from "./editor.ts";
+import { type CommandInput, commandInputOf, pickerOptionsOf } from "./grammar.ts";
 import type { Personalities } from "./personalities.ts";
 import type { Picker } from "./picker.ts";
 
@@ -59,13 +59,7 @@ export class PersonalityCommand {
   }
 
   private async pick(): Promise<void> {
-    const options = this.personalities
-      .all()
-      .map(({ name, description }) => ({ label: name, description, value: { name } }));
-    const picked = await this.picker.pick<CommandInput>(PICKER_TITLE, [
-      ...options,
-      { label: "omp's own personality", value: { off: true } },
-    ]);
+    const picked = await this.picker.pick(PICKER_TITLE, pickerOptionsOf(this.personalities.all()));
     if (picked) await this.apply(picked);
   }
 }

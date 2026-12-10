@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { argumentCompletionsOf } from "../../src/command/argument-completions.ts";
+import { argumentCompletionsOf } from "../../src/command/grammar.ts";
 import { aPersonality } from "../helpers/personalities.ts";
 
 const LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST = 5_000;

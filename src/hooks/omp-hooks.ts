@@ -2,7 +2,7 @@ import type { ExtensionAPI, ExtensionContext, ExtensionTheme, ExtensionUIContext
 import type { getEditorCommand, openEditorOnPath } from "@oh-my-pi/pi-coding-agent/utils/external-editor";
 import type { CatalogLoader } from "../catalog/catalog-loader.ts";
 import { CHOICE_ENTRY } from "../choice/choice.ts";
-import { argumentCompletionsOf } from "../command/argument-completions.ts";
+import { argumentCompletionsOf, COMMAND_DESCRIPTION } from "../command/grammar.ts";
 import { OmpEditor } from "../command/omp-editor.ts";
 import { OmpPicker } from "../command/omp-picker.ts";
 import { PersonalityCommand } from "../command/personality-command.ts";
@@ -67,7 +67,7 @@ export function personalityWith(
     }),
   );
   omp.registerCommand("personality", {
-    description: "Swap omp's personality for this session: /personality <name>, off, on, show or edit <name>",
+    description: COMMAND_DESCRIPTION,
     getArgumentCompletions: (prefix) => argumentCompletionsOf(prefix, session.all()),
     handler: (args, ctx) => {
       screen = ctx.ui;
