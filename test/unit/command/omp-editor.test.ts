@@ -24,6 +24,18 @@ test("names the problem and opens nothing when no editor is set", async () => {
   expect(ui.messages).toEqual([]);
 });
 
+test("names the problem when the editor exits with an error", async () => {
+  const { sut, editor } = makeSUT();
+  editor.exitCode = 1;
+
+  const opened = await sut.open("/agent/personalities/terse.md");
+
+  expect(opened).toEqual({
+    problem:
+      "omp-personality: the editor exited with code 1, and /agent/personalities/terse.md keeps whatever it saved.",
+  });
+});
+
 function makeSUT() {
   const ui = new UISpy();
   const editor = { command: "nvim" as string | undefined, exitCode: 0 };
