@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { personalityWith } from "../../src/personality.ts";
 import { CatalogLoaderStub } from "../helpers/catalog-loader-stub.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
+import { SessionSettingsSpy } from "../helpers/session-settings-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
@@ -49,7 +50,8 @@ test.each(["session_start", "session_switch", "session_branch", "session_tree"])
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
-  personalityWith(omp as never, catalog);
+  const settings = new SessionSettingsSpy();
+  personalityWith(omp as never, { catalog, settings });
   trackForMemoryLeaks(omp, "OmpSpy");
-  return { omp, catalog };
+  return { omp, catalog, settings };
 }

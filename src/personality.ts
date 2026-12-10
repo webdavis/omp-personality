@@ -5,17 +5,31 @@ import { NodePersonalityFiles } from "./catalog/node-personality-files.ts";
 import { ompFrontmatterWith } from "./catalog/omp-frontmatter.ts";
 import { personalityFoldersWith } from "./catalog/omp-personality-folders.ts";
 import { PersonalityCatalog } from "./catalog/personality-catalog.ts";
+import { CHOICE_ENTRY } from "./choice/session-entries.ts";
 import { PersonalityCommand } from "./command/personality-command.ts";
 import { OmpNotices } from "./notices/omp-notices.ts";
 import { PersonalitySession } from "./session/personality-session.ts";
-import { CHOICE_ENTRY } from "./choice/session-entries.ts";
+import type { SessionSettings } from "./session/session-settings.ts";
+import { NodeProjectSettings } from "./settings/node-project-settings.ts";
+import { OmpPluginSettings } from "./settings/omp-plugin-settings.ts";
+import { Settings } from "./settings/settings.ts";
 
 type Omp = Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry">;
 
-export function personalityWith(omp: Omp, catalog: CatalogLoader): void {
-  const session = new PersonalitySession(catalog, { record: (choice) => omp.appendEntry(CHOICE_ENTRY, choice) });
+export interface Ports {
+  catalog: CatalogLoader;
+  settings: SessionSettings;
+}
+
+export function personalityWith(omp: Omp, { catalog, settings }: Ports): void {
+  let current: Pick<ExtensionContext, "ui"> | undefined;
+  const notices = new OmpNotices(() => current!.ui);
+  const log = { record: (choice: unknown) => omp.appendEntry(CHOICE_ENTRY, choice) };
+  const session = new PersonalitySession(catalog, log, settings, notices);
   const start = async (_event: unknown, ctx: ExtensionContext) => {
-    if (isMain(ctx)) await session.start(ctx.cwd, ctx.sessionManager.getBranch());
+    if (!isMain(ctx)) return;
+    current = ctx;
+    await session.start(ctx.cwd, ctx.sessionManager.getBranch());
   };
   omp.on("session_start", start);
   omp.on("session_switch", start);
@@ -27,7 +41,10 @@ export function personalityWith(omp: Omp, catalog: CatalogLoader): void {
   });
   omp.registerCommand("personality", {
     description: "Swap omp's personality for this session: /personality <name>, off or on",
-    handler: (args, ctx) => new PersonalityCommand(session, new OmpNotices(() => ctx.ui)).run(args),
+    handler: (args, ctx) => {
+      current = ctx;
+      return new PersonalityCommand(session, notices).run(args);
+    },
   });
 }
 
@@ -38,12 +55,17 @@ function isMain(ctx: Pick<ExtensionContext, "agent">): boolean {
 export default async function personality(omp: ExtensionAPI): Promise<void> {
   const { parseFrontmatter } = await import("@oh-my-pi/pi-utils");
   const { getConfigDirs } = await import("@oh-my-pi/pi-coding-agent/config");
-  personalityWith(
-    omp,
-    new PersonalityCatalog(
+  const { getPluginSettings } = await import("@oh-my-pi/pi-coding-agent/extensibility/plugins/loader");
+  const { PluginManager } = await import("@oh-my-pi/pi-coding-agent/extensibility/plugins/manager");
+  personalityWith(omp, {
+    catalog: new PersonalityCatalog(
       new NodePersonalityFiles(),
       ompFrontmatterWith(parseFrontmatter),
       personalityFoldersWith(getConfigDirs, join(import.meta.dir, "..", "personalities")),
     ),
-  );
+    settings: new Settings(
+      new OmpPluginSettings(getPluginSettings, (cwd) => new PluginManager(cwd)),
+      new NodeProjectSettings(),
+    ),
+  });
 }

@@ -1,0 +1,17 @@
+import type { ResolvedSettings } from "../../src/settings/resolved-settings.ts";
+import type { Scope } from "../../src/settings/settings.ts";
+import type { SessionSettings } from "../../src/session/session-settings.ts";
+
+export class SessionSettingsSpy implements SessionSettings {
+  readonly messages: object[] = [];
+  resolved: ResolvedSettings = { defaults: {}, notices: [] };
+
+  async resolve(cwd: string): Promise<ResolvedSettings> {
+    this.messages.push({ resolve: cwd });
+    return this.resolved;
+  }
+
+  async saveDefault(cwd: string, scope: Scope, name: string | undefined): Promise<void> {
+    this.messages.push({ saveDefault: [cwd, scope, name] });
+  }
+}

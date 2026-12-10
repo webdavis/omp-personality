@@ -5,19 +5,26 @@ import type { Choice } from "../choice/choice.ts";
 import type { ChoiceLog } from "../choice/choice-log.ts";
 import { choiceOf, type SessionEntry } from "../choice/session-entries.ts";
 import type { Personalities } from "../command/personalities.ts";
+import type { Notices } from "../notices/notices.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
+import type { Defaults } from "../settings/resolved-settings.ts";
+import type { SessionSettings } from "./session-settings.ts";
 
 export class PersonalitySession implements Personalities {
   private personalities: readonly Personality[] = [];
   private choice: Choice;
+  private defaults: Defaults = {};
 
   constructor(
     private readonly catalog: CatalogLoader,
     private readonly log: ChoiceLog,
+    private readonly settings: SessionSettings,
+    private readonly notices: Notices,
   ) {}
 
   async start(cwd: string, entries: readonly SessionEntry[] = []): Promise<void> {
     this.personalities = (await this.catalog.load(cwd)).personalities;
+    this.defaults = (await this.settings.resolve(cwd)).defaults;
     this.choice = choiceOf(entries);
   }
 
@@ -54,6 +61,6 @@ export class PersonalitySession implements Personalities {
   }
 
   private active(): Personality | undefined {
-    return activePersonalityOf({ choice: this.choice, personalities: this.personalities });
+    return activePersonalityOf({ choice: this.choice, personalities: this.personalities, defaults: this.defaults });
   }
 }
