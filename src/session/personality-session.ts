@@ -44,6 +44,7 @@ export class PersonalitySession implements Personalities {
     this.statusSettings = settings.status;
     this.reminders = settings.reminders;
     this.replyLength = settings.replyLength;
+    this.replyLengths = [];
     this.showStatus();
   }
 

@@ -273,6 +273,16 @@ test("shows no reply length while the saved settings turn it off", async () => {
   expect(status.messages.at(-1)?.[2]).toBeUndefined();
 });
 
+test("forgets the replies of the session before when a session starts", async () => {
+  const { sut, status } = makeSUT();
+  await sut.start("/repo");
+  sut.replied("Renamed the file.");
+
+  await sut.start("/repo");
+
+  expect(status.messages.at(-1)?.[2]).toBeUndefined();
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();
