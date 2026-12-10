@@ -124,3 +124,15 @@ test.each([
     expect(settings.replyLength.show).toBe(shown);
   },
 );
+
+test("skips a showReplyLength that is not true or false, falling back to the next one, with a notice naming where it is", () => {
+  const settings = resolvedSettingsOf(
+    { stored: { showReplyLength: false }, from: USER },
+    { stored: { showReplyLength: 1 }, from: PROJECT },
+  );
+
+  expect([settings.replyLength.show, settings.notices]).toEqual([
+    false,
+    ["omp-personality: showReplyLength in /repo/.omp/omp-personality.json must be true or false, so it is skipped."],
+  ]);
+});
