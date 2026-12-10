@@ -29,6 +29,18 @@ test("skips settings it cannot read, naming where they are", async () => {
   });
 });
 
+test("saves a default personality where the scope keeps it", async () => {
+  const { sut, user, project } = makeSUT();
+
+  await sut.saveDefault("/repo", "user", "friendly");
+  await sut.saveDefault("/repo", "project", undefined);
+
+  expect([user.messages, project.messages]).toEqual([
+    [{ write: ["/repo", "default", "friendly"] }],
+    [{ write: ["/repo", "default", undefined] }],
+  ]);
+});
+
 function makeSUT() {
   const user = new SettingsStoreSpy("omp's plugin settings");
   const project = new SettingsStoreSpy("/repo/.omp/omp-personality.json");

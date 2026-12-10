@@ -1,6 +1,8 @@
 import { type ResolvedSettings, resolvedSettingsOf, type StoredSettings } from "./resolved-settings.ts";
 import type { SettingsStore } from "./settings-store.ts";
 
+export type Scope = "user" | "project";
+
 export class Settings {
   constructor(
     private readonly user: SettingsStore,
@@ -19,5 +21,9 @@ export class Settings {
     };
     const settings = resolvedSettingsOf(await storedIn(this.user), await storedIn(this.project));
     return { ...settings, notices: [...unreadable, ...settings.notices] };
+  }
+
+  async saveDefault(cwd: string, scope: Scope, name: string | undefined): Promise<void> {
+    await this[scope].write(cwd, "default", name);
   }
 }
