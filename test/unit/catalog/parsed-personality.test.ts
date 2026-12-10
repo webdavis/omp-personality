@@ -1,0 +1,22 @@
+import { expect, test } from "bun:test";
+import { parsedPersonalityOf } from "../../../src/catalog/parsed-personality.ts";
+import type { Frontmatter } from "../../../src/catalog/frontmatter.ts";
+
+const A_FILE = { path: "/repo/.omp/personalities/short.md", source: "project" as const, text: "the file's text" };
+
+test("reads a personality's name from its frontmatter, and its text from the body", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({ name: "terse" }));
+
+  expect(parsed).toEqual({
+    personality: {
+      name: "terse",
+      text: "Pragmatic, direct senior engineer.",
+      path: "/repo/.omp/personalities/short.md",
+      source: "project",
+    },
+  });
+});
+
+function holding(fields: Record<string, unknown>, body = "Pragmatic, direct senior engineer."): Frontmatter {
+  return () => ({ fields, body });
+}
