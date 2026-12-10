@@ -52,7 +52,9 @@ export class PersonalityCommand {
     const path = await this.personalities.editablePathOf(name);
     const opened = await this.editor.open(path);
     if ("problem" in opened) return this.notices.warn(opened.problem);
-    await this.personalities.reload();
+    const problems = await this.personalities.reload();
+    const problem = problems.find((each) => each.startsWith(`omp-personality: ${path} `));
+    if (problem) return this.notices.warn(problem);
     this.notices.info(`omp-personality: closed ${path}. Changes to ${name} apply from your next message.`);
   }
 

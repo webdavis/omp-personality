@@ -146,6 +146,20 @@ test("opens the personality's file in the editor, and reloads the personalities 
   ]);
 });
 
+test("warns, in place of saying when the changes apply, when the edited file became malformed", async () => {
+  const { sut, personalities, notices } = makeSUT();
+  personalities.problems = [
+    "omp-personality: /user/friendly.md is malformed, so it is skipped: description must be text",
+    "omp-personality: /user/terse.md is malformed, so it is skipped: reminder must be one line",
+  ];
+
+  await sut.run("edit terse");
+
+  expect(notices.messages).toEqual([
+    { warn: "omp-personality: /user/terse.md is malformed, so it is skipped: reminder must be one line" },
+  ]);
+});
+
 test("names the problem, and reloads nothing, when the editor could not open the file", async () => {
   const { sut, personalities, editor, notices } = makeSUT();
   editor.opened = { problem: "omp-personality: set $VISUAL or $EDITOR to the editor to open personalities in." };
