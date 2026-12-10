@@ -1,0 +1,24 @@
+import { expect, test } from "bun:test";
+import { PersonalityCommand } from "../../../src/command/personality-command.ts";
+import { NoticesSpy } from "../../helpers/notices-spy.ts";
+import { PersonalitiesSpy } from "../../helpers/personalities-spy.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("chooses the named personality for the session, and says when it applies", async () => {
+  const { sut, personalities, notices } = makeSUT();
+
+  await sut.run("terse");
+
+  expect(personalities.messages).toEqual([{ choose: "terse" }]);
+  expect(notices.messages).toEqual([{ info: "omp-personality: terse applies from your next message." }]);
+});
+
+function makeSUT() {
+  const personalities = new PersonalitiesSpy();
+  const notices = new NoticesSpy();
+  const sut = new PersonalityCommand(personalities, notices);
+  trackForMemoryLeaks(sut, "PersonalityCommand");
+  trackForMemoryLeaks(personalities, "PersonalitiesSpy");
+  trackForMemoryLeaks(notices, "NoticesSpy");
+  return { sut, personalities, notices };
+}
