@@ -21,6 +21,8 @@ export class OmpPluginSettings implements SettingsStore {
   }
 
   async write(cwd: string, name: string, value: unknown): Promise<void> {
-    await this.manager(cwd).setPluginSetting(PLUGIN, name, value);
+    const manager = this.manager(cwd);
+    if (value === undefined) await manager.deletePluginSetting(PLUGIN, name);
+    else await manager.setPluginSetting(PLUGIN, name, value);
   }
 }

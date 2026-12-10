@@ -18,6 +18,14 @@ test("saves a setting through omp's plugin manager for the project", async () =>
   expect(messages).toEqual([["set", "@webdavis/omp-personality", "default", "terse"]]);
 });
 
+test("deletes a setting written as undefined through omp's plugin manager", async () => {
+  const { sut, messages } = makeSUT();
+
+  await sut.write("/repo", "default", undefined);
+
+  expect(messages).toEqual([["delete", "@webdavis/omp-personality", "default"]]);
+});
+
 function makeSUT() {
   const messages: unknown[][] = [];
   const manager = {
