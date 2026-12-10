@@ -7,7 +7,12 @@ const PROJECT = "/repo/.omp/omp-personality.json";
 test("resolves no defaults with nothing stored", () => {
   const settings = resolvedSettingsOf({ stored: {}, from: USER }, { stored: {}, from: PROJECT });
 
-  expect(settings).toEqual({ defaults: {}, status: { showStatus: true, statusColor: "accent" }, notices: [] });
+  expect(settings).toEqual({
+    defaults: {},
+    status: { showStatus: true, statusColor: "accent" },
+    reminders: true,
+    notices: [],
+  });
 });
 
 test("keeps the user's default and the project's default apart", () => {
@@ -82,4 +87,14 @@ test("skips a statusColor that is no colour's name, with a notice naming where i
       "omp-personality: statusColor in omp's plugin settings must be the name of a colour in omp's theme, so it is skipped.",
     ],
   ]);
+});
+
+test.each([
+  [{}, {}, true],
+  [{ reminders: false }, {}, false],
+  [{ reminders: false }, { reminders: true }, true],
+])("sends reminders as the project's reminders says, else the user's, else does: %p %p", (user, project, sent) => {
+  const settings = resolvedSettingsOf({ stored: user, from: USER }, { stored: project, from: PROJECT });
+
+  expect(settings.reminders).toBe(sent);
 });

@@ -1,4 +1,4 @@
-export const SETTING_NAMES = ["default", "showStatus", "statusColor"] as const;
+export const SETTING_NAMES = ["default", "showStatus", "statusColor", "reminders"] as const;
 
 type SettingName = (typeof SETTING_NAMES)[number];
 
@@ -20,6 +20,7 @@ export interface StatusSettings {
 export interface ResolvedSettings {
   defaults: Defaults;
   status: StatusSettings;
+  reminders: boolean;
   notices: string[];
 }
 
@@ -41,6 +42,7 @@ export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings
   const names = scoped("default", isName, "a personality's name");
   const showStatus = scoped("showStatus", isBoolean, "true or false");
   const statusColor = scoped("statusColor", isName, "the name of a colour in omp's theme");
+  const reminders = scoped("reminders", isBoolean, "true or false");
   const defaults: Defaults = {};
   if (names.user !== undefined) defaults.user = names.user;
   if (names.project !== undefined) defaults.project = names.project;
@@ -50,6 +52,7 @@ export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings
       showStatus: showStatus.project ?? showStatus.user ?? true,
       statusColor: statusColor.project ?? statusColor.user ?? "accent",
     },
+    reminders: reminders.project ?? reminders.user ?? true,
     notices,
   };
 }

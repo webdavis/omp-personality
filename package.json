@@ -43,6 +43,11 @@
         "type": "string",
         "default": "accent",
         "description": "The colour of omp's theme the status chip is drawn in, such as accent, success or warning."
+      },
+      "reminders": {
+        "type": "boolean",
+        "default": true,
+        "description": "Send the active personality's reminder to the agent with each message."
       }
     }
   },
