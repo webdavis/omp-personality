@@ -13,3 +13,10 @@ test.each([
 ])("reads %s", (args, input) => {
   expect(commandInputOf(args, NAMES)).toEqual(input);
 });
+
+test("names the choices for a personality it does not know", () => {
+  expect(commandInputOf("pirate", NAMES)).toEqual({
+    problem:
+      'omp-personality: there is no personality named "pirate". Choose one of: default, friendly, terse, off, on.',
+  });
+});
