@@ -25,4 +25,8 @@ export class PersonalityCatalog implements CatalogLoader {
       problems: [...read.problems, ...parsed.flatMap((each) => ("problem" in each ? [each.problem] : []))],
     };
   }
+
+  async editablePathOf(_cwd: string, personality: Personality): Promise<string> {
+    return personality.path;
+  }
 }

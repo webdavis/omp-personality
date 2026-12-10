@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { PersonalityCatalog } from "../../../src/catalog/personality-catalog.ts";
 import { bodyOnly } from "../../helpers/frontmatter-stub.ts";
 import { PersonalityFilesSpy } from "../../helpers/personality-files-spy.ts";
+import { aPersonality } from "../../helpers/personalities.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 test("loads the personalities in the folders for the project, the project's first", async () => {
@@ -41,6 +42,15 @@ test("names the files it skipped, unreadable or malformed", async () => {
     "omp-personality: /agent/personalities/locked.md cannot be read, so it is skipped: EACCES",
     "omp-personality: /agent/personalities/broken.md is malformed, so it is skipped: unexpected end of the stream",
   ]);
+});
+
+test.each(["project", "user"] as const)("edits a %s personality in its own file", async (source) => {
+  const { sut, files } = makeSUT();
+
+  const path = await sut.editablePathOf("/repo", aPersonality("terse", source));
+
+  expect(path).toBe(`/${source}/terse.md`);
+  expect(files.messages).toEqual([]);
 });
 
 function makeSUT() {
