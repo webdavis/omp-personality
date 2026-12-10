@@ -16,6 +16,18 @@ test("passes each warning on once in a session", () => {
   ]);
 });
 
+test("passes every piece of information on", () => {
+  const { sut, notices } = makeSUT();
+
+  sut.info("omp-personality: terse applies from your next message.");
+  sut.info("omp-personality: terse applies from your next message.");
+
+  expect(notices.messages).toEqual([
+    { info: "omp-personality: terse applies from your next message." },
+    { info: "omp-personality: terse applies from your next message." },
+  ]);
+});
+
 function makeSUT() {
   const notices = new NoticesSpy();
   const sut = new OncePerSessionNotices(notices);
