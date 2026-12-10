@@ -60,6 +60,13 @@ test("names no personality to turn back on when none was active", async () => {
   expect([restored, sut.systemPromptFor(OMP_PROMPT)]).toEqual([undefined, undefined]);
 });
 
+test("names the personalities in the catalog of the session's project", async () => {
+  const { sut } = makeSUT();
+  await sut.start("/repo");
+
+  expect(sut.names()).toEqual(["friendly", "terse"]);
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const sut = new PersonalitySession(catalog);

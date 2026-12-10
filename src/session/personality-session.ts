@@ -32,6 +32,10 @@ export class PersonalitySession {
     return this.choice && "off" in this.choice ? this.choice.previous : undefined;
   }
 
+  names(): string[] {
+    return this.personalities.map(({ name }) => name);
+  }
+
   systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {
     const active = this.active();
     return active && withPersonality(systemPrompt, active.text);
