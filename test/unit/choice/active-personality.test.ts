@@ -124,3 +124,11 @@ test("is the first by name of the catalog's personalities in one scope that matc
 
   expect(active).toEqual(claude);
 });
+
+test("matches no personality to the model while omp has none", () => {
+  const any = { ...aPersonality("any", "user"), models: ["*"] };
+
+  const active = activePersonalityOf({ choice: undefined, personalities: [...CATALOG, any], model: undefined });
+
+  expect(active).toBeUndefined();
+});

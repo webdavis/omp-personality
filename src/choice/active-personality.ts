@@ -20,7 +20,8 @@ export function activePersonalityOf({
   const forModel = (fromProject: boolean) =>
     personalities.find(
       ({ source, models = [] }) =>
-        (source === "project") === fromProject && models.some((glob) => matchesModel(glob, model!)),
+        (source === "project") === fromProject &&
+        models.some((glob) => model !== undefined && matchesModel(glob, model)),
     );
   if (choice && "name" in choice) return named(choice.name);
   if (choice) return undefined;
