@@ -27,6 +27,18 @@ test("leaves omp's prompt to omp once the session turns personalities off", asyn
   expect(sut.systemPromptFor(OMP_PROMPT)).toBeUndefined();
 });
 
+test("turns the last active personality back on, and names it", async () => {
+  const { sut } = makeSUT();
+  await sut.start("/repo");
+  sut.choose("terse");
+  sut.off();
+
+  const restored = sut.on();
+
+  expect(restored).toBe("terse");
+  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const sut = new PersonalitySession(catalog);
