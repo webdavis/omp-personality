@@ -39,3 +39,14 @@ test.each([
 
   expect(completions.map(({ value }) => value)).toEqual(values);
 });
+
+test.each([
+  ["s", ['"show" ', "show "]],
+  ['"s', ['"show" ']],
+  ['"show" ', ['"show" --save ', '"show" --project ']],
+  ["edit s", ["edit show "]],
+])("offers a personality named like a subcommand in quotes, except after edit: %p", (prefix, values) => {
+  const completions = argumentCompletionsOf(prefix, [aPersonality("show")]);
+
+  expect(completions.map(({ value }) => value)).toEqual(values);
+});

@@ -22,14 +22,18 @@ export function argumentCompletionsOf(prefix: string, personalities: readonly Pe
   const typed = prefix.slice(prefix.lastIndexOf(" ") + 1);
   const before = prefix.slice(0, prefix.length - typed.length);
   return candidatesAfter(before.trim(), personalities)
-    .filter(({ label }) => label.startsWith(typed))
+    .filter(({ label }) => label.startsWith(typed) || label.startsWith(`"${typed}`))
     .map((candidate) => ({ value: `${before}${candidate.label} `, ...candidate }));
 }
 
 function candidatesAfter(before: string, personalities: readonly Personality[]): Omit<Completion, "value">[] {
   const named = personalities.map(({ name, description }) => ({ label: name, description }));
-  if (before === "") return [...named, ...SUBCOMMANDS];
+  const quoted = named.map(({ label, description }) => ({
+    label: SUBCOMMANDS.some((subcommand) => subcommand.label === label) ? `"${label}"` : label,
+    description,
+  }));
+  if (before === "") return [...quoted, ...SUBCOMMANDS];
   if (before === "edit") return named;
-  if (before === "off" || named.some(({ label }) => label === before)) return OPTIONS;
+  if (before === "off" || quoted.some(({ label }) => label === before)) return OPTIONS;
   return [];
 }
