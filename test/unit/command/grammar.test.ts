@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { argumentCompletionsOf, commandInputOf } from "../../../src/command/grammar.ts";
+import { argumentCompletionsOf, COMMAND_DESCRIPTION, commandInputOf } from "../../../src/command/grammar.ts";
 import { aPersonality } from "../../helpers/personalities.ts";
 
 const NAMES = ["default", "friendly", "terse"];
@@ -124,4 +124,10 @@ test.each([
   const completions = argumentCompletionsOf(prefix, [aPersonality("show")]);
 
   expect(completions.map(({ value }) => value)).toEqual(values);
+});
+
+test("describes the command with every subcommand it reads", () => {
+  expect(COMMAND_DESCRIPTION).toBe(
+    "Swap omp's personality for this session: /personality <name>, off, on, show or edit <name>",
+  );
 });
