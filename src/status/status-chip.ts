@@ -6,7 +6,8 @@ import type { StatusSurface } from "./status-surface.ts";
 export class StatusChip implements ActiveStatus {
   constructor(private readonly surface: StatusSurface) {}
 
-  show(name: string | undefined, { statusColor }: StatusSettings): void {
-    this.surface.show({ text: chipTextOf(name!, "whole label"), color: statusColor });
+  show(name: string | undefined, { showStatus, statusColor }: StatusSettings): void {
+    if (name === undefined || !showStatus) return this.surface.clear();
+    this.surface.show({ text: chipTextOf(name, "whole label"), color: statusColor });
   }
 }
