@@ -26,6 +26,14 @@ test.each([
   expect(surface.messages).toEqual(["clear"]);
 });
 
+test("shows the average reply length after the personality's name", () => {
+  const { sut, surface } = makeSUT();
+
+  sut.show("terse", SHOWN, 42);
+
+  expect(surface.messages).toEqual([{ show: { text: "personality: terse · 42w", color: "accent" } }]);
+});
+
 test("offers the room every tier, and shortens the chip to the richest tier it has space for", () => {
   const { sut, surface, room } = makeSUT();
   sut.show("terse", SHOWN);

@@ -18,15 +18,15 @@ export class StatusChip implements ActiveStatus {
     private readonly notices: Notices,
   ) {}
 
-  show(name: string | undefined, settings: StatusSettings): void {
+  show(name: string | undefined, settings: StatusSettings, replyLength?: number): void {
     this.watchTheRoom();
-    this.reshow = () => this.show(name, settings);
+    this.reshow = () => this.show(name, settings, replyLength);
     if (name === undefined || !settings.showStatus) {
       this.offered = undefined;
       return this.surface.clear();
     }
-    const chips = TIERS_RICHEST_FIRST.map((tier) => chipTextOf(name, tier, undefined));
-    const text = chipTextOf(name, this.tierWithRoom, undefined);
+    const chips = TIERS_RICHEST_FIRST.map((tier) => chipTextOf(name, tier, replyLength));
+    const text = chipTextOf(name, this.tierWithRoom, replyLength);
     this.offered = { shown: text, chips };
     this.surface.show({ text, color: this.colorOf(settings.statusColor) });
   }
