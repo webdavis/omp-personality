@@ -7,6 +7,7 @@ export type Problem =
   | { kind: "unreadable folder"; path: string; reason: string }
   | { kind: "malformed file"; path: string; reason: string }
   | { kind: "unreadable settings"; from: string; reason: string }
+  | { kind: "unsaved default"; scope: Scope; from: string; reason: string }
   | { kind: "invalid setting"; setting: string; from: string; expected: Expected }
   | { kind: "missing default"; name: string; scope: Scope }
   | { kind: "no personality block"; name: string }

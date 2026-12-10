@@ -19,5 +19,6 @@ export class SettingsStoreSpy implements SettingsStore {
 
   async write(cwd: string, name: string, value: unknown): Promise<void> {
     this.messages.push({ write: [cwd, name, value] });
+    if (this.unreadable) throw this.unreadable;
   }
 }

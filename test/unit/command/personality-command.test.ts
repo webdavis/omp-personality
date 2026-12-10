@@ -62,7 +62,7 @@ test.each([
 
   await sut.run(`terse ${flag}`);
 
-  expect(personalities.messages).toEqual([{ choose: "terse" }, { saveDefault: [scope, "terse"] }]);
+  expect(personalities.messages).toEqual([{ choose: "terse", save: scope }]);
   expect(notices.messages).toEqual([{ info: notice }]);
 });
 
@@ -74,7 +74,7 @@ test.each([
 
   await sut.run(`off ${flag}`);
 
-  expect(personalities.messages).toEqual([{ off: true }, { saveDefault: [scope, undefined] }]);
+  expect(personalities.messages).toEqual([{ off: true, save: scope }]);
   expect(notices.messages).toEqual([{ info: notice }]);
 });
 

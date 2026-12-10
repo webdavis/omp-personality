@@ -1,11 +1,14 @@
 import { expect, test } from "bun:test";
 import { personalityWith } from "../../src/hooks/omp-hooks.ts";
+import type { SessionSettings } from "../../src/session/session-settings.ts";
+import { Settings } from "../../src/settings/settings.ts";
 import { CatalogLoaderStub } from "../helpers/catalog-loader-stub.ts";
 import { ExternalEditorSpy } from "../helpers/external-editor-spy.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
 import { aPersonality } from "../helpers/personalities.ts";
 import { RoomSpy } from "../helpers/room-spy.ts";
 import { SessionSettingsSpy } from "../helpers/session-settings-spy.ts";
+import { SettingsStoreSpy } from "../helpers/settings-store-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 import { UISpy } from "../helpers/ui-spy.ts";
 
@@ -109,6 +112,21 @@ test("saves the personality chosen with --project as the project's default", asy
   expect(omp.notifications).toEqual([
     "omp-personality: terse applies from your next message, and is now this project's default.",
   ]);
+});
+
+test("warns, and leaves the session as it was, when /personality cannot save the project's default", async () => {
+  const project = new SettingsStoreSpy("/repo/.omp/omp-personality.json");
+  project.unreadable = new SyntaxError("JSON Parse error: Unexpected EOF");
+  const { omp } = makeSUTSavingIn(new Settings(new SettingsStoreSpy("omp's plugin settings"), project));
+  await omp.emit("session_start");
+
+  await omp.runCommand("personality", "terse --project");
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect([result, omp.entries]).toEqual([undefined, []]);
+  expect(omp.notifications.at(-1)).toBe(
+    "omp-personality: this project's default cannot be saved in /repo/.omp/omp-personality.json, so nothing changes: JSON Parse error: Unexpected EOF",
+  );
 });
 
 test("warns about saved settings it could not use when the session starts", async () => {
@@ -284,14 +302,18 @@ test("leaves the reply length as it is when the run ends without a reply", async
 });
 
 function makeSUT() {
+  const settings = new SessionSettingsSpy();
+  return { ...makeSUTSavingIn(settings), settings };
+}
+
+function makeSUTSavingIn(settings: SessionSettings) {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
-  const settings = new SessionSettingsSpy();
   const room = new RoomSpy();
   const externalEditor = new ExternalEditorSpy();
   personalityWith(omp as never, { catalog, settings, statusLineRoom: room, externalEditor, noScreen: new UISpy() });
   trackForMemoryLeaks(omp, "OmpSpy");
-  return { omp, catalog, settings, room, externalEditor };
+  return { omp, catalog, room, externalEditor };
 }
 
 function aConversationEndingWith(reply: string) {

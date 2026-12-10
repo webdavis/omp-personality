@@ -24,7 +24,11 @@ export class Settings {
     return { ...settings, problems: [...unreadable, ...settings.problems] };
   }
 
-  async saveDefault(cwd: string, scope: Scope, name: string | undefined): Promise<void> {
-    await this[scope].write(cwd, "default", name);
+  async saveDefault(cwd: string, scope: Scope, name: string | undefined): Promise<Problem | undefined> {
+    const store = this[scope];
+    return store.write(cwd, "default", name).then(
+      () => undefined,
+      (error: Error): Problem => ({ kind: "unsaved default", scope, from: store.where(cwd), reason: error.message }),
+    );
   }
 }

@@ -42,23 +42,18 @@ export class PersonalitySession implements SessionHooks, Personalities {
     return problems;
   }
 
-  choose(name: string): void {
-    this.make(this.state.choice.choose(name));
+  choose(name: string, save?: Scope): Promise<Problem | undefined> {
+    return this.saveThenMake(this.state.choice.choose(name), save, name);
   }
 
-  off(): void {
-    this.make(this.state.choice.off(this.state.active));
+  off(save?: Scope): Promise<Problem | undefined> {
+    return this.saveThenMake(this.state.choice.off(this.state.active), save, undefined);
   }
 
   on(): string | undefined {
     const on = this.state.choice.on();
     if (on) this.make(on);
     return on?.chosen;
-  }
-
-  async saveDefault(scope: Scope, name: string | undefined): Promise<void> {
-    await this.settings.saveDefault(this.state.cwd, scope, name);
-    this.become(changed(this.state, { defaults: { ...this.state.defaults, [scope]: name } }));
   }
 
   all(): readonly Personality[] {
@@ -91,6 +86,15 @@ export class PersonalitySession implements SessionHooks, Personalities {
 
   replied(reply: string): void {
     this.status.replyCounted(wordsIn(reply));
+  }
+
+  private async saveThenMake(choice: Choice, save: Scope | undefined, name: string | undefined) {
+    if (save) {
+      const problem = await this.settings.saveDefault(this.state.cwd, save, name);
+      if (problem) return problem;
+      this.state = changed(this.state, { defaults: { ...this.state.defaults, [save]: name } });
+    }
+    this.make(choice);
   }
 
   private make(choice: Choice): void {

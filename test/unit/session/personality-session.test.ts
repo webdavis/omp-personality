@@ -14,7 +14,7 @@ test("puts the chosen personality's text in omp's prompt, from the catalog of th
   const { sut, catalog } = makeSUT();
   await sut.start("/repo");
 
-  sut.choose("terse");
+  await sut.choose("terse");
 
   expect(catalog.messages).toEqual(["/repo"]);
   expect(sut.systemPromptFor(OMP_PROMPT)).toEqual([
@@ -25,7 +25,7 @@ test("puts the chosen personality's text in omp's prompt, from the catalog of th
 test("leaves omp's prompt to omp, and says how to fix it, when the prompt has no personality to swap", async () => {
   const { sut, notices } = makeSUT();
   await sut.start("/repo");
-  sut.choose("terse");
+  await sut.choose("terse");
 
   const prompt = sut.systemPromptFor(["# Engineering\n- Correctness.\n\n⁂ Runtime\n- tools"]);
 
@@ -36,9 +36,9 @@ test("leaves omp's prompt to omp, and says how to fix it, when the prompt has no
 test("leaves omp's prompt to omp once the session turns personalities off", async () => {
   const { sut } = makeSUT();
   await sut.start("/repo");
-  sut.choose("terse");
+  await sut.choose("terse");
 
-  sut.off();
+  await sut.off();
 
   expect(sut.systemPromptFor(OMP_PROMPT)).toBeUndefined();
 });
@@ -46,8 +46,8 @@ test("leaves omp's prompt to omp once the session turns personalities off", asyn
 test("turns the last active personality back on, and names it", async () => {
   const { sut } = makeSUT();
   await sut.start("/repo");
-  sut.choose("terse");
-  sut.off();
+  await sut.choose("terse");
+  await sut.off();
 
   const restored = sut.on();
 
@@ -84,7 +84,7 @@ test("finds the file to edit a personality in, for the session's project", async
 test("reloads the catalog of the session's project, so an edited personality applies from then on", async () => {
   const { sut, catalog } = makeSUT();
   await sut.start("/repo");
-  sut.choose("terse");
+  await sut.choose("terse");
   catalog.catalog = { personalities: [{ ...aPersonality("terse"), text: "The edited terse." }], problems: [] };
 
   await sut.reload();
@@ -97,8 +97,8 @@ test("records each choice it makes in the session", async () => {
   const { sut, log } = makeSUT();
   await sut.start("/repo");
 
-  sut.choose("terse");
-  sut.off();
+  await sut.choose("terse");
+  await sut.off();
   sut.on();
 
   expect(log.messages).toEqual([{ name: "terse" }, { off: true, previous: "terse" }, { name: "terse" }]);
@@ -160,11 +160,11 @@ test("warns about the saved settings it could not use when the session starts", 
   expect(notices.messages).toEqual([{ warn: problem }]);
 });
 
-test("saves a default personality for the scope, and uses it from then on", async () => {
+test("chooses a personality and saves it as the scope's default", async () => {
   const { sut, settings } = makeSUT();
   await sut.start("/repo");
 
-  await sut.saveDefault("project", "terse");
+  await sut.choose("terse", "project");
 
   expect(settings.messages).toEqual([{ resolve: "/repo" }, { saveDefault: ["/repo", "project", "terse"] }]);
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
@@ -183,9 +183,9 @@ test("tells the status line the active personality after each change", async () 
   const { sut, status } = makeSUT();
   await sut.start("/repo");
 
-  sut.choose("terse");
-  sut.off();
-  await sut.saveDefault("user", "friendly");
+  await sut.choose("terse");
+  await sut.off();
+  await sut.off("user");
   sut.on();
 
   expect(status.messages.slice(1)).toEqual([
@@ -219,7 +219,7 @@ test("tells the status line the word count of each reply", async () => {
 test("tells the status line the personality a reloaded catalog resolves to", async () => {
   const { sut, catalog, status } = makeSUT();
   await sut.start("/repo");
-  sut.choose("terse");
+  await sut.choose("terse");
   catalog.catalog = { personalities: [aPersonality("friendly")], problems: [] };
 
   await sut.reload();

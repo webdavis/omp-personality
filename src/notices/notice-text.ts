@@ -27,6 +27,8 @@ function wordsOf(notice: Problem | News): string {
       return `${notice.path} is malformed, so it is skipped: ${notice.reason}`;
     case "unreadable settings":
       return `${notice.from} cannot be read, so its settings are skipped: ${notice.reason}`;
+    case "unsaved default":
+      return `${DEFAULT_OF_SCOPE[notice.scope]} cannot be saved in ${notice.from}, so nothing changes: ${notice.reason}`;
     case "invalid setting":
       return `${notice.setting} in ${notice.from} must be ${WORDS_FOR[notice.expected]}, so it is skipped.`;
     case "missing default":
