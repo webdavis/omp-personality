@@ -1,5 +1,7 @@
 export const SETTING_NAMES = ["default", "showStatus"] as const;
 
+type SettingName = (typeof SETTING_NAMES)[number];
+
 export interface StoredSettings {
   stored: Record<string, unknown>;
   from: string;
@@ -20,18 +22,33 @@ export interface ResolvedSettings {
   notices: string[];
 }
 
+interface Scoped<T> {
+  user?: T;
+  project?: T;
+}
+
 export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings): ResolvedSettings {
   const notices: string[] = [];
-  const nameIn = ({ stored, from }: StoredSettings): string | undefined => {
-    const value = stored.default;
-    if (value === undefined || (typeof value === "string" && value !== "")) return value;
-    notices.push(`omp-personality: default in ${from} must be a personality's name, so it is skipped.`);
+  const scoped = <T>(name: SettingName, isValid: (value: unknown) => value is T, mustBe: string): Scoped<T> => {
+    const valueIn = ({ stored, from }: StoredSettings): T | undefined => {
+      const value = stored[name];
+      if (value === undefined || isValid(value)) return value;
+      notices.push(`omp-personality: ${name} in ${from} must be ${mustBe}, so it is skipped.`);
+    };
+    return { user: valueIn(user), project: valueIn(project) };
   };
+  const names = scoped("default", isName, "a personality's name");
+  const showStatus = scoped("showStatus", isBoolean, "true or false");
   const defaults: Defaults = {};
-  const userDefault = nameIn(user);
-  const projectDefault = nameIn(project);
-  if (userDefault !== undefined) defaults.user = userDefault;
-  if (projectDefault !== undefined) defaults.project = projectDefault;
-  const showStatus = (project.stored.showStatus ?? user.stored.showStatus ?? true) as boolean;
-  return { defaults, status: { showStatus }, notices };
+  if (names.user !== undefined) defaults.user = names.user;
+  if (names.project !== undefined) defaults.project = names.project;
+  return { defaults, status: { showStatus: showStatus.project ?? showStatus.user ?? true }, notices };
+}
+
+function isName(value: unknown): value is string {
+  return typeof value === "string" && value !== "";
+}
+
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === "boolean";
 }

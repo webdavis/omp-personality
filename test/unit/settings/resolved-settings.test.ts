@@ -47,3 +47,15 @@ test.each([
     expect(settings.status.showStatus).toBe(shown);
   },
 );
+
+test("skips a showStatus that is not true or false, falling back to the next one, with a notice naming where it is", () => {
+  const settings = resolvedSettingsOf(
+    { stored: { showStatus: false }, from: USER },
+    { stored: { showStatus: "no" }, from: PROJECT },
+  );
+
+  expect([settings.status.showStatus, settings.notices]).toEqual([
+    false,
+    ["omp-personality: showStatus in /repo/.omp/omp-personality.json must be true or false, so it is skipped."],
+  ]);
+});
