@@ -1,4 +1,4 @@
-export const SETTING_NAMES = ["default"] as const;
+export const SETTING_NAMES = ["default", "showStatus"] as const;
 
 export interface StoredSettings {
   stored: Record<string, unknown>;
@@ -10,8 +10,13 @@ export interface Defaults {
   project?: string;
 }
 
+export interface StatusSettings {
+  showStatus: boolean;
+}
+
 export interface ResolvedSettings {
   defaults: Defaults;
+  status: StatusSettings;
   notices: string[];
 }
 
@@ -27,5 +32,6 @@ export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings
   const projectDefault = nameIn(project);
   if (userDefault !== undefined) defaults.user = userDefault;
   if (projectDefault !== undefined) defaults.project = projectDefault;
-  return { defaults, notices };
+  const showStatus = (project.stored.showStatus ?? user.stored.showStatus ?? true) as boolean;
+  return { defaults, status: { showStatus }, notices };
 }

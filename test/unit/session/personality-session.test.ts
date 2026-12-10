@@ -91,7 +91,7 @@ test("starts from the latest choice recorded in the session", async () => {
 
 test("starts from the default personality saved for the session's project", async () => {
   const { sut, settings } = makeSUT();
-  settings.resolved = { defaults: { user: "friendly" }, notices: [] };
+  settings.resolved = { ...settings.resolved, defaults: { user: "friendly" } };
 
   await sut.start("/repo");
 
@@ -102,7 +102,7 @@ test("starts from the default personality saved for the session's project", asyn
 test("warns about the saved settings it could not use when the session starts", async () => {
   const { sut, settings, notices } = makeSUT();
   const notice = "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped.";
-  settings.resolved = { defaults: {}, notices: [notice] };
+  settings.resolved = { ...settings.resolved, notices: [notice] };
 
   await sut.start("/repo");
 

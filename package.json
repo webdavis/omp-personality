@@ -33,6 +33,11 @@
       "default": {
         "type": "string",
         "description": "The personality to use when a session has not chosen one. /personality <name> --save sets it."
+      },
+      "showStatus": {
+        "type": "boolean",
+        "default": true,
+        "description": "Show the active personality on the status line."
       }
     }
   },

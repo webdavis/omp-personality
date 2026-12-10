@@ -7,7 +7,7 @@ const PROJECT = "/repo/.omp/omp-personality.json";
 test("resolves no defaults with nothing stored", () => {
   const settings = resolvedSettingsOf({ stored: {}, from: USER }, { stored: {}, from: PROJECT });
 
-  expect(settings).toEqual({ defaults: {}, notices: [] });
+  expect(settings).toEqual({ defaults: {}, status: { showStatus: true }, notices: [] });
 });
 
 test("keeps the user's default and the project's default apart", () => {
@@ -32,5 +32,18 @@ test.each([
 
   const settings = from === USER ? resolvedSettingsOf(stored, empty) : resolvedSettingsOf(empty, stored);
 
-  expect(settings).toEqual({ defaults: {}, notices: [notice] });
+  expect([settings.defaults, settings.notices]).toEqual([{}, [notice]]);
 });
+
+test.each([
+  [{}, {}, true],
+  [{ showStatus: false }, {}, false],
+  [{ showStatus: false }, { showStatus: true }, true],
+])(
+  "shows the status chip as the project's showStatus says, else the user's, else does: %p %p",
+  (user, project, shown) => {
+    const settings = resolvedSettingsOf({ stored: user, from: USER }, { stored: project, from: PROJECT });
+
+    expect(settings.status.showStatus).toBe(shown);
+  },
+);
