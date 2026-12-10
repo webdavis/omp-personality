@@ -36,6 +36,19 @@ test("finds nothing in a folder that does not exist", async () => {
   expect(read).toEqual({ files: [], problems: [] });
 });
 
+test("skips a file it cannot read, naming it", async () => {
+  const { sut } = makeSUT();
+  const user = aFolder("user", { "friendly.md": "Warm replies." });
+  mkdirSync(join(user, "broken.md"));
+
+  const read = await sut.read([{ path: user, source: "user" }]);
+
+  expect(read).toEqual({
+    files: [{ path: join(user, "friendly.md"), source: "user", text: "Warm replies." }],
+    problems: [`omp-personality: ${join(user, "broken.md")} cannot be read, so it is skipped: EISDIR`],
+  });
+});
+
 function aFolder(name: string, files: Record<string, string>): string {
   const folder = join(scratch, name);
   mkdirSync(folder, { recursive: true });

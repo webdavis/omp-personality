@@ -6,12 +6,17 @@ import type { PersonalityFiles, PersonalityFolder } from "./personality-files.ts
 export class NodePersonalityFiles implements PersonalityFiles {
   async read(folders: readonly PersonalityFolder[]): Promise<{ files: PersonalityFile[]; problems: string[] }> {
     const files: PersonalityFile[] = [];
+    const problems: string[] = [];
     for (const { path, source } of folders)
       for (const name of await markdownNamesIn(path)) {
         const file = join(path, name);
-        files.push({ path: file, source, text: await readFile(file, "utf8") });
+        await readFile(file, "utf8").then(
+          (text) => files.push({ path: file, source, text }),
+          (error: NodeJS.ErrnoException) =>
+            problems.push(`omp-personality: ${file} cannot be read, so it is skipped: ${error.code ?? error.message}`),
+        );
       }
-    return { files, problems: [] };
+    return { files, problems };
   }
 }
 
