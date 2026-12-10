@@ -10,6 +10,14 @@ test("reads what omp has stored for this plugin in the project it is given", asy
   expect([settings, messages]).toEqual([{ default: "terse" }, [["read", "@webdavis/omp-personality", "/repo"]]]);
 });
 
+test("saves a setting through omp's plugin manager for the project", async () => {
+  const { sut, messages } = makeSUT();
+
+  await sut.write("/repo", "default", "terse");
+
+  expect(messages).toEqual([["set", "@webdavis/omp-personality", "default", "terse"]]);
+});
+
 function makeSUT() {
   const messages: unknown[][] = [];
   const manager = {
