@@ -15,7 +15,9 @@ export class PersonalityCommand {
     const input = commandInputOf(args, this.personalities.names());
     if ("off" in input) {
       this.personalities.off();
-      return this.notices.info("omp-personality: off. omp's own personality applies from your next message.");
+      if (input.save) await this.personalities.saveDefault(input.save, undefined);
+      const cleared = input.save ? `, and ${DEFAULT_OF_SCOPE[input.save]} is cleared` : "";
+      return this.notices.info(`omp-personality: off. omp's own personality applies from your next message${cleared}.`);
     }
     if ("on" in input) {
       const restored = this.personalities.on();
