@@ -2,8 +2,13 @@ import type { ExtensionTheme, ExtensionUIContext } from "@oh-my-pi/pi-coding-age
 
 export class UISpy implements Pick<ExtensionUIContext, "notify" | "setStatus"> {
   messages: object[] = [];
-  theme: Pick<ExtensionTheme, "fg"> = {
+  themeColors = ["accent", "success"];
+  theme: Pick<ExtensionTheme, "fg" | "fgSgr"> = {
     fg: (color, text) => `<${color}>${text}</${color}>`,
+    fgSgr: (color) => {
+      if (!this.themeColors.includes(color)) throw new Error(`Unknown theme color: ${color}`);
+      return `<${color}>`;
+    },
   };
 
   notify(message: string, type?: "info" | "warning" | "error"): void {
