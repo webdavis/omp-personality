@@ -88,6 +88,18 @@ test("names the file as malformed when its reminder is more than one line", () =
   });
 });
 
+test.each([
+  ["text", { models: "anthropic/claude-*" }],
+  ["a list holding other than text", { models: ["anthropic/claude-*", 5] }],
+])("names the file as malformed when its models is %s", (_, fields) => {
+  const parsed = parsedPersonalityOf(A_FILE, holding(fields));
+
+  expect(parsed).toEqual({
+    problem:
+      "omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: models must be a list of model ids",
+  });
+});
+
 function holding(fields: Record<string, unknown>, body = "Pragmatic, direct senior engineer."): Frontmatter {
   return () => ({ fields, body });
 }
