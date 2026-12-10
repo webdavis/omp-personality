@@ -15,3 +15,9 @@ test("is none when the session turned personalities off", () => {
 
   expect(active).toBeUndefined();
 });
+
+test("is none when the chosen personality is no longer in the catalog", () => {
+  const active = activePersonalityOf({ choice: { name: "pirate" }, personalities: CATALOG });
+
+  expect(active).toBeUndefined();
+});
