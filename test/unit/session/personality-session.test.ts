@@ -201,6 +201,21 @@ test("shows the active personality on the status line after each change", async 
   ]);
 });
 
+test("shows the personality a change of model resolves to on the status line", async () => {
+  const { sut, catalog, settings, status } = makeSUT();
+  const shown = { showStatus: true, statusColor: "success" };
+  settings.resolved = { ...settings.resolved, status: shown };
+  catalog.catalog = { personalities: [{ ...aPersonality("gpt"), models: ["*gpt-5*"] }], problems: [] };
+  await sut.start("/repo", [], "anthropic/claude-opus-4-5");
+
+  sut.useModel("openai/gpt-5");
+
+  expect(status.messages).toEqual([
+    [undefined, shown],
+    ["gpt", shown],
+  ]);
+});
+
 test("reminds of the active personality's reminder", async () => {
   const { sut, catalog } = makeSUT();
   catalog.catalog = { personalities: [{ ...aPersonality("terse"), reminder: "Keep replies short." }], problems: [] };
