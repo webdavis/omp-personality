@@ -63,6 +63,7 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
     getArgumentCompletions: (prefix) => argumentCompletionsOf(prefix, session.all()),
     handler: (args, ctx) => {
       current = ctx;
+      session.useModel(modelIdOf(ctx));
       const editor = new OmpEditor(() => ctx.ui, externalEditor.getEditorCommand, externalEditor.openEditorOnPath);
       return new PersonalityCommand(session, notices, new OmpPicker(() => ctx.ui), editor).run(args);
     },

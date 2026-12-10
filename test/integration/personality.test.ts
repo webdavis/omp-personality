@@ -157,6 +157,20 @@ test("shows the personality chosen in the session with /personality show", async
   );
 });
 
+test("shows the personality matching the model omp switched to with /personality show", async () => {
+  const { omp, catalog } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("gpt"), models: ["*gpt-5*"] }], problems: [] };
+  omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
+  await omp.emit("session_start");
+  omp.model = { provider: "openai", id: "gpt-5" };
+
+  await omp.runCommand("personality", "show");
+
+  expect(omp.notifications.at(-1)).toBe(
+    "omp-personality: gpt is in use, from /bundled/gpt.md:\n\nThe gpt personality.",
+  );
+});
+
 test("opens the personality's file in the editor with /personality edit, and uses what it says from the next message", async () => {
   const { omp, catalog, externalEditor } = makeSUT();
   await omp.emit("session_start");
