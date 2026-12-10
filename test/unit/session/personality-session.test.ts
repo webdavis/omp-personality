@@ -251,6 +251,18 @@ test("shows the average word count of the replies on the status line after each 
   ]);
 });
 
+test("averages only the last replies the saved settings say", async () => {
+  const { sut, settings, status } = makeSUT();
+  settings.resolved = { ...settings.resolved, replyLength: { show: true, over: 2 } };
+  await sut.start("/repo");
+
+  sut.replied("One two three four five six.");
+  sut.replied("One two.");
+  sut.replied("One two three four.");
+
+  expect(status.messages.at(-1)?.[2]).toBe(3);
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();
