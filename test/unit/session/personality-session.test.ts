@@ -123,6 +123,15 @@ test("starts from the default personality saved for the session's project", asyn
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The friendly personality.");
 });
 
+test("starts from the personality whose models match the model the session starts on", async () => {
+  const { sut, catalog } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("claude"), models: ["anthropic/claude-*"] }], problems: [] };
+
+  await sut.start("/repo", [], "anthropic/claude-opus-4-5");
+
+  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The claude personality.");
+});
+
 test("warns about the saved settings it could not use when the session starts", async () => {
   const { sut, settings, notices } = makeSUT();
   const notice = "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped.";
