@@ -7,10 +7,18 @@ export class NodePersonalityFiles implements PersonalityFiles {
   async read(folders: readonly PersonalityFolder[]): Promise<{ files: PersonalityFile[]; problems: string[] }> {
     const files: PersonalityFile[] = [];
     for (const { path, source } of folders)
-      for (const name of (await readdir(path)).filter((name) => name.endsWith(".md")).sort()) {
+      for (const name of await markdownNamesIn(path)) {
         const file = join(path, name);
         files.push({ path: file, source, text: await readFile(file, "utf8") });
       }
     return { files, problems: [] };
   }
+}
+
+async function markdownNamesIn(folder: string): Promise<string[]> {
+  const names = await readdir(folder).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
+  return names.filter((name) => name.endsWith(".md")).sort();
 }

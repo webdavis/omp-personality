@@ -28,6 +28,14 @@ test("reads every Markdown file in each folder, with the folder's source", async
   });
 });
 
+test("finds nothing in a folder that does not exist", async () => {
+  const { sut } = makeSUT();
+
+  const read = await sut.read([{ path: join(scratch, "no-such-folder"), source: "user" }]);
+
+  expect(read).toEqual({ files: [], problems: [] });
+});
+
 function aFolder(name: string, files: Record<string, string>): string {
   const folder = join(scratch, name);
   mkdirSync(folder, { recursive: true });
