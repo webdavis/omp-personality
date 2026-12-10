@@ -11,6 +11,8 @@ export type CommandInput =
 
 const SCOPE_OF_FLAG: Record<string, Scope> = { "--save": "user", "--project": "project" };
 
+const SUBCOMMANDS = ["off", "on", "show", "edit"];
+
 export function commandInputOf(args: string, names: readonly string[]): CommandInput {
   const words = args
     .trim()
@@ -22,6 +24,8 @@ export function commandInputOf(args: string, names: readonly string[]): CommandI
   if (unknown) return { problem: { kind: "unknown option", option: unknown } };
   if (flags.length > 1) return { problem: { kind: "both scopes" } };
   const save = flags[0] === undefined ? {} : { save: SCOPE_OF_FLAG[flags[0]]! };
+  const quoted = /^"(.*)"$/.exec(input)?.[1];
+  if (quoted !== undefined) return nameInputOf(quoted, names, save);
   if (input === "off") return { off: true, ...save };
   const [subcommand = ""] = input.split(" ");
   if (["on", "show", "edit"].includes(subcommand) && flags.length > 0)
@@ -29,8 +33,13 @@ export function commandInputOf(args: string, names: readonly string[]): CommandI
   if (input === "on") return { on: true };
   if (input === "show") return { show: true };
   if (subcommand === "edit") return editInputOf(input.slice("edit ".length), names);
-  if (names.includes(input)) return { name: input, ...save };
-  return { problem: nameProblemOf(input, [...names, "off", "on"], false) };
+  return nameInputOf(input, names, save);
+}
+
+function nameInputOf(name: string, names: readonly string[], save: { save?: Scope }): CommandInput {
+  if (names.includes(name)) return { name, ...save };
+  const typed = names.map((each) => (SUBCOMMANDS.includes(each) ? `"${each}"` : each));
+  return { problem: nameProblemOf(name, [...typed, "off", "on"], false) };
 }
 
 function editInputOf(name: string, names: readonly string[]): CommandInput {
