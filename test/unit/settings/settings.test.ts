@@ -14,6 +14,21 @@ test("resolves the user's and the project's settings for the project", async () 
   expect([user.messages, project.messages]).toEqual([[{ read: "/repo" }], [{ read: "/repo" }]]);
 });
 
+test("skips settings it cannot read, naming where they are", async () => {
+  const { sut, user, project } = makeSUT();
+  user.stored = { default: "friendly" };
+  project.unreadable = new SyntaxError("JSON Parse error: Unexpected EOF");
+
+  const settings = await sut.resolve("/repo");
+
+  expect(settings).toEqual({
+    defaults: { user: "friendly" },
+    notices: [
+      "omp-personality: /repo/.omp/omp-personality.json cannot be read, so its settings are skipped: JSON Parse error: Unexpected EOF",
+    ],
+  });
+});
+
 function makeSUT() {
   const user = new SettingsStoreSpy("omp's plugin settings");
   const project = new SettingsStoreSpy("/repo/.omp/omp-personality.json");

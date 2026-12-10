@@ -1,4 +1,4 @@
-import { type ResolvedSettings, resolvedSettingsOf } from "./resolved-settings.ts";
+import { type ResolvedSettings, resolvedSettingsOf, type StoredSettings } from "./resolved-settings.ts";
 import type { SettingsStore } from "./settings-store.ts";
 
 export class Settings {
@@ -8,9 +8,16 @@ export class Settings {
   ) {}
 
   async resolve(cwd: string): Promise<ResolvedSettings> {
-    return resolvedSettingsOf(
-      { stored: await this.user.read(cwd), from: this.user.where(cwd) },
-      { stored: await this.project.read(cwd), from: this.project.where(cwd) },
-    );
+    const unreadable: string[] = [];
+    const storedIn = async (store: SettingsStore): Promise<StoredSettings> => {
+      const from = store.where(cwd);
+      const stored = await store.read(cwd).catch((error: Error) => {
+        unreadable.push(`omp-personality: ${from} cannot be read, so its settings are skipped: ${error.message}`);
+        return {};
+      });
+      return { stored, from };
+    };
+    const settings = resolvedSettingsOf(await storedIn(this.user), await storedIn(this.project));
+    return { ...settings, notices: [...unreadable, ...settings.notices] };
   }
 }
