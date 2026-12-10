@@ -59,6 +59,15 @@ test("saves the personality chosen with --project as the project's default", asy
   ]);
 });
 
+test("warns about saved settings it could not use when the session starts", async () => {
+  const { omp, settings } = makeSUT();
+  settings.resolved = { defaults: {}, notices: ["omp-personality: /repo/.omp/omp-personality.json cannot be read."] };
+
+  await omp.emit("session_start");
+
+  expect(omp.notifications).toEqual(["omp-personality: /repo/.omp/omp-personality.json cannot be read."]);
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
