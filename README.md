@@ -57,8 +57,11 @@ names that it knows. Then it does not change the personality. To complete a name
 
 `/personality edit` opens the editor that `$VISUAL` or `$EDITOR` gives. If the personality is in a project folder or in
 your folder, the editor opens that file. If the personality is one of the included personalities, the extension first
-copies it to your folder. Then you change your copy, and the agent uses your copy from that time. Your changes start
-with your next message.
+copies it to your folder. Then you change your copy, and the agent uses your copy from that time. If your folder has a
+copy before you edit, the editor opens that copy.
+
+Your changes start with your next message. If the file has errors after your changes, the extension tells you about the
+errors when the editor closes.
 
 Only the main agent gets the personality. Subagents continue to use the omp personality.
 
@@ -226,6 +229,22 @@ theme does not have, the status line uses `accent`. The extension also tells you
 - The extension finds the personality in the omp instructions from its `# Personality` heading. If the omp `personality`
   setting is `none`, the instructions do not have this part. Then the extension cannot replace the personality. Each
   week, a CI test uses the newest omp version to find a change in omp that moves this heading.
+
+If the extension cannot use an item, it gives you a warning one time in each session. Then the extension continues
+without that item:
+
+| Problem                                                                                                                             | Result                                                                                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension cannot read the file of a personality                                                                                 | The extension ignores the file. If a different folder has a personality with the same name, the extension uses that personality                                     |
+| The file of a personality has a top part that is not correct, or a `description`, `reminder` or `models` that is not correct        | The extension ignores the file, and it can use a personality with the same name from a different folder. The warning gives the name of the file and the error in it |
+| Your default or the default of the project gives a personality that the extension cannot find                                       | The extension ignores that default. It uses the next item in [Which personality is used](#which-personality-is-used)                                                |
+| A setting has a value that is not correct                                                                                           | The default of that setting                                                                                                                                         |
+| `statusColor` gives a color that the omp theme does not have                                                                        | `accent`                                                                                                                                                            |
+| The omp instructions do not have a personality that the extension can replace. For example, the omp `personality` setting is `none` | The omp instructions, with no change. The warning tells you how to correct the omp `personality` setting                                                            |
+
+The extension starts a new session when you continue a session, make a branch of a session, or change to a different
+session. Thus, you see its warnings again. When you move to a different point in the tree of the same session, you do
+not see the warnings again.
 
 ## Work on the extension
 
