@@ -1,6 +1,12 @@
 type Handler = (event: never, ctx: never) => unknown;
 type CommandOptions = { handler: (args: string, ctx: never) => unknown };
 type Entry = { type: string; customType?: string; data?: unknown };
+type CustomFactory<T> = (
+  host: { suspend: <R>(run: () => Promise<R>) => Promise<R> },
+  theme: unknown,
+  keybindings: unknown,
+  done: (result: T) => void,
+) => unknown;
 
 export class OmpSpy {
   readonly notifications: string[] = [];
@@ -46,6 +52,11 @@ export class OmpSpy {
           this.status = text;
         },
         select: async () => this.selected,
+        custom: <T>(factory: CustomFactory<T>): Promise<T> => {
+          const { promise, resolve } = Promise.withResolvers<T>();
+          factory({ suspend: (run) => run() }, undefined, undefined, resolve);
+          return promise;
+        },
         theme: {
           fg: (color: string, text: string) => `<${color}>${text}</${color}>`,
           fgSgr: (color: string) => `<${color}>`,
