@@ -9,7 +9,10 @@ export function parsedPersonalityOf(file: PersonalityFile, frontmatter: Frontmat
     const name = textOf(fields, "name") ?? fileNameOf(file.path);
     const description = textOf(fields, "description");
     const reminder = oneLineOf(fields, "reminder");
-    return { personality: { name, description, reminder, text: body.trim(), path: file.path, source: file.source } };
+    const models = fields.models as string[] | undefined;
+    return {
+      personality: { name, description, reminder, models, text: body.trim(), path: file.path, source: file.source },
+    };
   } catch (error) {
     return { problem: `omp-personality: ${file.path} is malformed, so it is skipped: ${(error as Error).message}` };
   }
