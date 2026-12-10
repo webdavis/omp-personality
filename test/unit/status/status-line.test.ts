@@ -111,6 +111,17 @@ test("offers the room every tier, and shortens the chip to the richest tier it h
   ]);
 });
 
+test("shows the chip again in the tier the room last had space for, since the room reports only a change of space", () => {
+  const { sut, surface, room } = makeSUT();
+  sut.started(SETTINGS, "terse");
+  room.layOut([false, false, true, true]);
+  sut.personalityChanged(undefined);
+
+  sut.personalityChanged("terse");
+
+  expect(surface.messages.at(-1)).toEqual({ show: { text: "p: terse", color: "accent" } });
+});
+
 test("offers the room nothing once the chip is hidden", () => {
   const { sut, room } = makeSUT();
   sut.started(SETTINGS, "terse");
