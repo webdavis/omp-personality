@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { personalityWith } from "../../src/hooks/omp-hooks.ts";
 import type { SessionSettings } from "../../src/session/session-settings.ts";
 import { Settings } from "../../src/settings/settings.ts";
-import { CatalogLoaderStub } from "../helpers/catalog-loader-stub.ts";
+import { PersonalityCatalogStub } from "../helpers/personality-catalog-stub.ts";
 import { ExternalEditorSpy } from "../helpers/external-editor-spy.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
 import { aPersonality } from "../helpers/personalities.ts";
@@ -308,7 +308,7 @@ function makeSUT() {
 
 function makeSUTSavingIn(settings: SessionSettings) {
   const omp = new OmpSpy();
-  const catalog = new CatalogLoaderStub();
+  const catalog = new PersonalityCatalogStub();
   const room = new RoomSpy();
   const externalEditor = new ExternalEditorSpy();
   personalityWith(omp as never, { catalog, settings, statusLineRoom: room, externalEditor, noScreen: new UISpy() });

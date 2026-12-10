@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { PersonalitySession } from "../../../src/session/personality-session.ts";
 import { ActiveStatusSpy } from "../../helpers/active-status-spy.ts";
-import { CatalogLoaderStub } from "../../helpers/catalog-loader-stub.ts";
+import { PersonalityCatalogStub } from "../../helpers/personality-catalog-stub.ts";
 import { ChoiceLogSpy } from "../../helpers/choice-log-spy.ts";
 import { NoticesSpy } from "../../helpers/notices-spy.ts";
 import { aPersonality } from "../../helpers/personalities.ts";
@@ -228,14 +228,14 @@ test("tells the status line the personality a reloaded catalog resolves to", asy
 });
 
 function makeSUT() {
-  const catalog = new CatalogLoaderStub();
+  const catalog = new PersonalityCatalogStub();
   const log = new ChoiceLogSpy();
   const settings = new SessionSettingsSpy();
   const notices = new NoticesSpy();
   const status = new ActiveStatusSpy();
   const sut = new PersonalitySession(catalog, log, settings, notices, status);
   trackForMemoryLeaks(sut, "PersonalitySession");
-  trackForMemoryLeaks(catalog, "CatalogLoaderStub");
+  trackForMemoryLeaks(catalog, "PersonalityCatalogStub");
   trackForMemoryLeaks(log, "ChoiceLogSpy");
   trackForMemoryLeaks(settings, "SessionSettingsSpy");
   trackForMemoryLeaks(notices, "NoticesSpy");

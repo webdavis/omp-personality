@@ -1,6 +1,6 @@
 import type { ExtensionAPI, ExtensionContext, ExtensionTheme, ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
 import type { getEditorCommand, openEditorOnPath } from "@oh-my-pi/pi-coding-agent/utils/external-editor";
-import type { CatalogLoader } from "../catalog/catalog-loader.ts";
+import type { PersonalityCatalog } from "../catalog/personality-catalog.ts";
 import { CHOICE_ENTRY } from "../choice/choice.ts";
 import { argumentCompletionsOf, COMMAND_DESCRIPTION } from "../command/grammar.ts";
 import { OmpEditor } from "../command/omp-editor.ts";
@@ -23,7 +23,7 @@ type Screen = Pick<ExtensionUIContext, "notify" | "setStatus" | "select" | "cust
 };
 
 export interface Ports {
-  catalog: CatalogLoader;
+  catalog: Pick<PersonalityCatalog, "load" | "editablePathOf">;
   settings: SessionSettings;
   statusLineRoom: Room;
   externalEditor: ExternalEditor;
