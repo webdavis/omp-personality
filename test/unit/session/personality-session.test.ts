@@ -17,6 +17,16 @@ test("puts the chosen personality's text in omp's prompt, from the catalog of th
   ]);
 });
 
+test("leaves omp's prompt to omp once the session turns personalities off", async () => {
+  const { sut } = makeSUT();
+  await sut.start("/repo");
+  sut.choose("terse");
+
+  sut.off();
+
+  expect(sut.systemPromptFor(OMP_PROMPT)).toBeUndefined();
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const sut = new PersonalitySession(catalog);

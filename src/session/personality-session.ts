@@ -18,6 +18,10 @@ export class PersonalitySession {
     this.choice = { name };
   }
 
+  off(): void {
+    this.choice = { off: true };
+  }
+
   systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {
     const active = activePersonalityOf({ choice: this.choice, personalities: this.personalities });
     return active && withPersonality(systemPrompt, active.text);
