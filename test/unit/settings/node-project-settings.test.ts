@@ -32,6 +32,15 @@ test("writes a setting into the project's settings file, keeping the others", as
   expect(readFileSync(file, "utf8")).toBe('{\n  "showStatus": false,\n  "default": "terse"\n}\n');
 });
 
+test("removes a setting written as undefined", async () => {
+  const { sut } = makeSUT();
+  aSettingsFile({ showStatus: false, default: "terse" });
+
+  await sut.write(project, "default", undefined);
+
+  expect(await sut.read(project)).toEqual({ showStatus: false });
+});
+
 function aSettingsFile(settings: object): void {
   mkdirSync(join(project, ".omp"), { recursive: true });
   writeFileSync(file, JSON.stringify(settings));
