@@ -1,0 +1,52 @@
+{
+  "name": "@webdavis/omp-personality",
+  "version": "0.0.0",
+  "description": "Keep several personalities for omp's system prompt as Markdown files, and swap the active one mid-session.",
+  "keywords": [
+    "omp",
+    "oh-my-pi",
+    "omp-plugin",
+    "omp-extension",
+    "personality",
+    "system-prompt"
+  ],
+  "license": "MIT",
+  "author": "Stephen A. Davis (https://github.com/webdavis)",
+  "homepage": "https://github.com/webdavis/omp-personality#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webdavis/omp-personality.git"
+  },
+  "bugs": {
+    "url": "https://github.com/webdavis/omp-personality/issues"
+  },
+  "type": "module",
+  "files": [
+    "src",
+    "personalities"
+  ],
+  "omp": {
+    "extensions": [
+      "./src/personality.ts"
+    ]
+  },
+  "scripts": {
+    "setup": "bun install && brew install actionlint zizmor shellcheck shfmt && (gh auth status >/dev/null 2>&1 || gh auth login)",
+    "test": "bun test test/unit test/integration --timeout=50",
+    "typechecker": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:omp": "HOME=\"$(mktemp -d)\" bun test test/omp --pass-with-no-tests",
+    "verify": "bun run test && bun run typechecker && bun run format:check",
+    "workflows:check": "actionlint && GH_TOKEN=$(gh auth token) zizmor .github/workflows",
+    "scripts:check": "shellcheck scripts/*.sh && shfmt -d -i 2 scripts/*.sh"
+  },
+  "devDependencies": {
+    "@babel/parser": "8.1.5",
+    "@oh-my-pi/pi-coding-agent": "19.4.1",
+    "@oh-my-pi/pi-tui": "19.4.1",
+    "@types/bun": "^1.4.5",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2"
+  }
+}

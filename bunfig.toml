@@ -1,0 +1,2 @@
+[test]
+preload = ["./test/omp-data-home.ts", "./test/helpers/track-for-memory-leaks.ts"]

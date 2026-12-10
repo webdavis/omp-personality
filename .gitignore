@@ -1,0 +1,9 @@
+node_modules
+.DS_Store
+
+# Vim keeps a swap file beside each file it has open.
+[._]*.sw[a-p]
+[._]sw[a-p]
+
+# omp writes its skill cache to the data home the contract tests point it at.
+test/fixtures/omp-data-home/omp/skill-descriptions.db*
