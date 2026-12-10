@@ -1,12 +1,14 @@
+import type { Personality } from "../../src/catalog/personality.ts";
 import type { Personalities } from "../../src/command/personalities.ts";
 import type { Scope } from "../../src/settings/settings.ts";
+import { aPersonality } from "./personalities.ts";
 
 export class PersonalitiesSpy implements Personalities {
   readonly messages: object[] = [];
   previous: string | undefined = "terse";
 
-  names(): string[] {
-    return ["friendly", "terse"];
+  all(): readonly Personality[] {
+    return [aPersonality("friendly"), aPersonality("terse")];
   }
 
   choose(name: string): void {

@@ -68,8 +68,8 @@ export class PersonalitySession implements Personalities {
     this.showStatus();
   }
 
-  names(): string[] {
-    return this.personalities.map(({ name }) => name);
+  all(): readonly Personality[] {
+    return this.personalities;
   }
 
   systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {

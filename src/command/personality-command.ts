@@ -12,7 +12,10 @@ export class PersonalityCommand {
   ) {}
 
   async run(args: string): Promise<void> {
-    const input = commandInputOf(args, this.personalities.names());
+    const input = commandInputOf(
+      args,
+      this.personalities.all().map(({ name }) => name),
+    );
     if ("off" in input) {
       this.personalities.off();
       if (input.save) await this.personalities.saveDefault(input.save, undefined);
