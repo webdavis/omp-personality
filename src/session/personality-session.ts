@@ -19,13 +19,17 @@ export class PersonalitySession {
   }
 
   off(): void {
-    this.choice = { off: true, previous: this.active()?.name };
+    this.choice = { off: true, previous: this.previous() ?? this.active()?.name };
   }
 
   on(): string | undefined {
-    const previous = this.choice && "off" in this.choice ? this.choice.previous : undefined;
+    const previous = this.previous();
     if (previous) this.choose(previous);
     return previous;
+  }
+
+  private previous(): string | undefined {
+    return this.choice && "off" in this.choice ? this.choice.previous : undefined;
   }
 
   systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {

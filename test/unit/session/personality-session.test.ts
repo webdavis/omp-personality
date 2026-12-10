@@ -39,6 +39,18 @@ test("turns the last active personality back on, and names it", async () => {
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
 });
 
+test("still turns the last active personality back on after being turned off twice", async () => {
+  const { sut } = makeSUT();
+  await sut.start("/repo");
+  sut.choose("terse");
+  sut.off();
+  sut.off();
+
+  const restored = sut.on();
+
+  expect(restored).toBe("terse");
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const sut = new PersonalitySession(catalog);
