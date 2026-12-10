@@ -10,14 +10,15 @@ uses.
 
 ## Features
 
-| Feature                        | Description                                                                                           |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Change the personality         | `/personality terse` changes how the agent speaks to you. The change starts with your next message    |
-| Off and on                     | `/personality off` makes the agent use the omp personality again. `/personality on` cancels the `off` |
-| A personality for each session | When you continue a session, the agent uses the personality that you selected in that session         |
-| Your personalities             | Write a Markdown file for each personality that you want                                              |
-| Personalities for a project    | Put personalities in the `.omp/personalities` folder of a project, and commit them with the code      |
-| Four included personalities    | `default`, `friendly` and `pragmatic` are the omp personalities. `terse` gives short replies          |
+| Feature                        | Description                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Change the personality         | `/personality terse` changes how the agent speaks to you. The change starts with your next message                        |
+| Off and on                     | `/personality off` makes the agent use the omp personality again. `/personality on` cancels the `off`                     |
+| A personality for each session | When you continue a session, the agent uses the personality that you selected in that session                             |
+| Defaults that you save         | `--save` keeps a personality for all your sessions. `--project` keeps a personality for all persons who work on a project |
+| Your personalities             | Write a Markdown file for each personality that you want                                                                  |
+| Personalities for a project    | Put personalities in the `.omp/personalities` folder of a project, and commit them with the code                          |
+| Four included personalities    | `default`, `friendly` and `pragmatic` are the omp personalities. `terse` gives short replies                              |
 
 ## Install
 
@@ -30,11 +31,15 @@ omp plugin install npm:@webdavis/omp-personality
 
 ## Operation
 
-| Command               | Result                                                           |
-| --------------------- | ---------------------------------------------------------------- |
-| `/personality <name>` | The agent uses that personality until the end of this session    |
-| `/personality off`    | The agent uses the omp personality until the end of this session |
-| `/personality on`     | The agent uses the personality that it used before `off`         |
+| Command                         | Result                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/personality <name>`           | The agent uses that personality until the end of this session                                           |
+| `/personality off`              | The agent uses the omp personality until the end of this session                                        |
+| `/personality on`               | The agent uses the personality that it used before `off`                                                |
+| `/personality <name> --save`    | The agent uses that personality immediately. That personality also becomes your default in all projects |
+| `/personality <name> --project` | The agent uses that personality immediately. That personality also becomes the default of this project  |
+| `/personality off --save`       | The agent uses the omp personality. The command also removes your default                               |
+| `/personality off --project`    | The agent uses the omp personality. The command also removes the default of this project                |
 
 A change starts with your next message. If you type a name that the extension does not know, the extension shows the
 names that it knows. Then it does not change the personality.
@@ -79,6 +84,39 @@ Pragmatic, direct senior engineer.
 Two folders can have a personality with the same name. Then the agent uses the personality from the project folder
 before the personality from your folder. It uses the personality from your folder before the included personality. If
 you use an omp profile, your folder is the agent folder of that profile, not `~/.omp/agent`.
+
+### Which personality is used
+
+The agent uses the first item in this list that gives a personality:
+
+1. The personality that you selected in this session with `/personality <name>`, or `off`
+2. The default of this project, which you save with `--project`
+3. Your default, which you save with `--save`
+4. The omp personality.
+
+## Settings
+
+| Setting   | Function                                                                                 | Default |
+| --------- | ---------------------------------------------------------------------------------------- | ------- |
+| `default` | The personality that the agent uses when you did not select a personality in the session | none    |
+
+You can save a setting in two locations:
+
+| Location                              | Who it is for                                         | How to set it                                                   |
+| ------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
+| The omp plugin settings               | You, in all projects                                  | `omp plugin config set @webdavis/omp-personality default terse` |
+| `<project>/.omp/omp-personality.json` | All persons who work on the project. Commit this file | Edit the file, or use `--project`                               |
+
+This is an example of the project file:
+
+```json
+{
+  "default": "terse"
+}
+```
+
+A value in the project file is more important than the same setting in the omp plugin settings. If a value is not
+correct, the extension does not use it. When the session starts, the extension tells you which file has the value.
 
 ## Limits
 
