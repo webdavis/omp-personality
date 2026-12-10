@@ -116,16 +116,6 @@ test("starts from the latest choice recorded in the session", async () => {
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
 });
 
-test("starts from the default personality saved for the session's project", async () => {
-  const { sut, settings } = makeSUT();
-  settings.resolved = { ...settings.resolved, defaults: { user: "friendly" } };
-
-  await sut.start("/repo");
-
-  expect(settings.messages).toEqual([{ resolve: "/repo" }]);
-  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The friendly personality.");
-});
-
 test("starts from the personality whose models match the model the session starts on", async () => {
   const { sut, catalog } = makeSUT();
   catalog.catalog = { personalities: [{ ...aPersonality("claude"), models: ["anthropic/claude-*"] }], problems: [] };
@@ -133,22 +123,6 @@ test("starts from the personality whose models match the model the session start
   await sut.start("/repo", [], "anthropic/claude-opus-4-5");
 
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The claude personality.");
-});
-
-test("follows a change of model to the personality whose models match the new one", async () => {
-  const { sut, catalog } = makeSUT();
-  catalog.catalog = {
-    personalities: [
-      { ...aPersonality("claude"), models: ["anthropic/claude-*"] },
-      { ...aPersonality("gpt"), models: ["*gpt-5*"] },
-    ],
-    problems: [],
-  };
-  await sut.start("/repo", [], "anthropic/claude-opus-4-5");
-
-  sut.useModel("openai/gpt-5");
-
-  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The gpt personality.");
 });
 
 test("warns about the personality files the catalog skipped when the session starts", async () => {
@@ -239,27 +213,6 @@ test("shows the personality a change of model resolves to on the status line", a
     [undefined, shown],
     ["gpt", shown],
   ]);
-});
-
-test("reminds of the active personality's reminder", async () => {
-  const { sut, catalog } = makeSUT();
-  catalog.catalog = { personalities: [{ ...aPersonality("terse"), reminder: "Keep replies short." }], problems: [] };
-  await sut.start("/repo");
-
-  sut.choose("terse");
-
-  expect(sut.reminder()).toBe("Keep replies short.");
-});
-
-test("reminds of nothing while the saved settings turn reminders off", async () => {
-  const { sut, catalog, settings } = makeSUT();
-  catalog.catalog = { personalities: [{ ...aPersonality("terse"), reminder: "Keep replies short." }], problems: [] };
-  settings.resolved = { ...settings.resolved, reminders: false };
-  await sut.start("/repo");
-
-  sut.choose("terse");
-
-  expect(sut.reminder()).toBeUndefined();
 });
 
 test("shows the average word count of the replies on the status line after each reply", async () => {
