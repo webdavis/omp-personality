@@ -42,6 +42,17 @@ test("says nothing changes when no personality was on before", async () => {
   expect(notices.messages).toEqual([{ warn: "omp-personality: no personality was on before, so nothing changes." }]);
 });
 
+test("names the choices and changes nothing for a personality it does not know", async () => {
+  const { sut, personalities, notices } = makeSUT();
+
+  await sut.run("pirate");
+
+  expect(personalities.messages).toEqual([]);
+  expect(notices.messages).toEqual([
+    { warn: 'omp-personality: there is no personality named "pirate". Choose one of: friendly, terse, off, on.' },
+  ]);
+});
+
 function makeSUT() {
   const personalities = new PersonalitiesSpy();
   const notices = new NoticesSpy();

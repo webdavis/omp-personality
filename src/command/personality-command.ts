@@ -19,7 +19,7 @@ export class PersonalityCommand {
       if (restored) return this.applies(restored);
       return this.notices.warn("omp-personality: no personality was on before, so nothing changes.");
     }
-    if (!("name" in input)) return;
+    if ("problem" in input) return this.notices.warn(input.problem);
     this.personalities.choose(input.name);
     this.applies(input.name);
   }
