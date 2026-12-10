@@ -36,6 +36,15 @@ test("names the problem when the editor exits with an error", async () => {
   });
 });
 
+test("names the problem when omp has no screen to open an editor on", async () => {
+  const { sut, ui } = makeSUT();
+  ui.hasScreen = false;
+
+  const opened = await sut.open("/agent/personalities/terse.md");
+
+  expect(opened).toEqual({ problem: "omp-personality: omp has no screen here to open an editor on." });
+});
+
 function makeSUT() {
   const ui = new UISpy();
   const editor = { command: "nvim" as string | undefined, exitCode: 0 };

@@ -8,6 +8,7 @@ import type {
 export class UISpy implements Pick<ExtensionUIContext, "notify" | "setStatus" | "select" | "custom"> {
   messages: (object | string)[] = [];
   selected: string | undefined = "terse";
+  hasScreen = true;
   themeColors = ["accent", "success"];
   theme: Pick<ExtensionTheme, "fg" | "fgSgr"> = {
     fg: (color, text) => `<${color}>${text}</${color}>`,
@@ -31,6 +32,7 @@ export class UISpy implements Pick<ExtensionUIContext, "notify" | "setStatus" | 
   }
 
   custom<T>(factory: ExtensionCustomFactory<T>): Promise<T> {
+    if (!this.hasScreen) return Promise.resolve(undefined as T);
     this.messages.push("custom");
     const host = {
       requestRender: () => {},
