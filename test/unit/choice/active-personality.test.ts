@@ -9,3 +9,9 @@ test("is the personality chosen for the session", () => {
 
   expect(active).toEqual(aPersonality("terse"));
 });
+
+test("is none when the session turned personalities off", () => {
+  const active = activePersonalityOf({ choice: { off: true, previous: "terse" }, personalities: CATALOG });
+
+  expect(active).toBeUndefined();
+});
