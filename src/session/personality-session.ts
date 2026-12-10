@@ -72,6 +72,13 @@ export class PersonalitySession implements Personalities {
     return this.personalities;
   }
 
+  editablePathOf(name: string): Promise<string> {
+    return this.catalog.editablePathOf(
+      this.cwd,
+      this.personalities.find((personality) => personality.name === name)!,
+    );
+  }
+
   systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {
     const active = this.active();
     return active && withPersonality(systemPrompt, active.text);

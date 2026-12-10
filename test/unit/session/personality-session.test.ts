@@ -71,6 +71,16 @@ test("knows the personalities in the catalog of the session's project", async ()
   expect(sut.all()).toEqual(catalog.catalog.personalities);
 });
 
+test("finds the file to edit a personality in, for the session's project", async () => {
+  const { sut, catalog } = makeSUT();
+  await sut.start("/repo");
+
+  const path = await sut.editablePathOf("terse");
+
+  expect(path).toBe("/user/terse.md");
+  expect(catalog.messages).toEqual(["/repo", { editablePathOf: ["/repo", "terse"] }]);
+});
+
 test("records each choice it makes in the session", async () => {
   const { sut, log } = makeSUT();
   await sut.start("/repo");
