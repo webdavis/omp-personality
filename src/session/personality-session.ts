@@ -3,6 +3,7 @@ import type { Personality } from "../catalog/personality.ts";
 import { activePersonalityOf } from "../choice/active-personality.ts";
 import type { Choice } from "../choice/choice.ts";
 import type { ChoiceLog } from "../choice/choice-log.ts";
+import { choiceOf, type SessionEntry } from "../choice/session-entries.ts";
 import type { Personalities } from "../command/personalities.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
 
@@ -15,8 +16,9 @@ export class PersonalitySession implements Personalities {
     private readonly log: ChoiceLog,
   ) {}
 
-  async start(cwd: string): Promise<void> {
+  async start(cwd: string, entries: readonly SessionEntry[] = []): Promise<void> {
     this.personalities = (await this.catalog.load(cwd)).personalities;
+    this.choice = choiceOf(entries);
   }
 
   choose(name: string): void {

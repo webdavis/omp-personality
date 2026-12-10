@@ -79,6 +79,14 @@ test("records each choice it makes in the session", async () => {
   expect(log.messages).toEqual([{ name: "terse" }, { off: true, previous: "terse" }, { name: "terse" }]);
 });
 
+test("starts from the latest choice recorded in the session", async () => {
+  const { sut } = makeSUT();
+
+  await sut.start("/repo", [{ type: "custom", customType: "omp-personality", data: { name: "terse" } }]);
+
+  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();
