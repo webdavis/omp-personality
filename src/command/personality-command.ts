@@ -10,6 +10,10 @@ export class PersonalityCommand {
 
   async run(args: string): Promise<void> {
     const input = commandInputOf(args, this.personalities.names());
+    if ("off" in input) {
+      this.personalities.off();
+      return this.notices.info("omp-personality: off. omp's own personality applies from your next message.");
+    }
     if (!("name" in input)) return;
     this.personalities.choose(input.name);
     this.notices.info(`omp-personality: ${input.name} applies from your next message.`);

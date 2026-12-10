@@ -13,6 +13,17 @@ test("chooses the named personality for the session, and says when it applies", 
   expect(notices.messages).toEqual([{ info: "omp-personality: terse applies from your next message." }]);
 });
 
+test("turns personalities off for the session, and says omp's own applies", async () => {
+  const { sut, personalities, notices } = makeSUT();
+
+  await sut.run("off");
+
+  expect(personalities.messages).toEqual([{ off: true }]);
+  expect(notices.messages).toEqual([
+    { info: "omp-personality: off. omp's own personality applies from your next message." },
+  ]);
+});
+
 function makeSUT() {
   const personalities = new PersonalitiesSpy();
   const notices = new NoticesSpy();

@@ -10,4 +10,8 @@ export class PersonalitiesSpy implements Personalities {
   choose(name: string): void {
     this.messages.push({ choose: name });
   }
+
+  off(): void {
+    this.messages.push({ off: true });
+  }
 }
