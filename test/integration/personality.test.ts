@@ -86,6 +86,17 @@ test("sends a subagent no reminder", async () => {
   expect(result).toBeUndefined();
 });
 
+test("warns once in a session that omp's prompt has no personality to swap", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  await omp.emit("before_agent_start", { systemPrompt: ["omp's prompt without a personality"] });
+  await omp.emit("before_agent_start", { systemPrompt: ["omp's prompt without a personality"] });
+
+  expect(omp.notifications.filter((notice) => notice.includes("no personality to swap"))).toHaveLength(1);
+});
+
 test.each(["session_start", "session_switch", "session_branch", "session_tree"])(
   "takes up the choice recorded in the session on %s",
   async (event) => {
