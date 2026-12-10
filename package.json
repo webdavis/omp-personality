@@ -53,6 +53,13 @@
         "type": "boolean",
         "default": true,
         "description": "Show the average length of the agent's recent replies on the status line."
+      },
+      "replyLengthOver": {
+        "type": "number",
+        "default": 5,
+        "min": 1,
+        "step": 1,
+        "description": "How many of the agent's recent replies the reply length on the status line averages."
       }
     }
   },

@@ -8,7 +8,7 @@ export class SessionSettingsSpy implements SessionSettings {
     defaults: {},
     status: { showStatus: true, statusColor: "accent" },
     reminders: true,
-    replyLength: { show: true },
+    replyLength: { show: true, over: 5 },
     notices: [],
   };
 

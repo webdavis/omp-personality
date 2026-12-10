@@ -11,7 +11,7 @@ test("resolves no defaults with nothing stored", () => {
     defaults: {},
     status: { showStatus: true, statusColor: "accent" },
     reminders: true,
-    replyLength: { show: true },
+    replyLength: { show: true, over: 5 },
     notices: [],
   });
 });
@@ -136,3 +136,16 @@ test("skips a showReplyLength that is not true or false, falling back to the nex
     ["omp-personality: showReplyLength in /repo/.omp/omp-personality.json must be true or false, so it is skipped."],
   ]);
 });
+
+test.each([
+  [{}, {}, 5],
+  [{ replyLengthOver: 3 }, {}, 3],
+  [{ replyLengthOver: 3 }, { replyLengthOver: 10 }, 10],
+])(
+  "averages the reply length over as many replies as the project's replyLengthOver says, else the user's, else 5: %p %p",
+  (user, project, over) => {
+    const settings = resolvedSettingsOf({ stored: user, from: USER }, { stored: project, from: PROJECT });
+
+    expect(settings.replyLength.over).toBe(over);
+  },
+);
