@@ -2,6 +2,7 @@ import type { Notices } from "../notices/notices.ts";
 import { commandInputOf } from "./command-input.ts";
 import type { Scope } from "../settings/settings.ts";
 import type { Personalities } from "./personalities.ts";
+import type { Picker } from "./picker.ts";
 
 const DEFAULT_OF_SCOPE: Record<Scope, string> = { user: "your default", project: "this project's default" };
 
@@ -9,9 +10,11 @@ export class PersonalityCommand {
   constructor(
     private readonly personalities: Personalities,
     private readonly notices: Notices,
+    private readonly picker: Picker,
   ) {}
 
   async run(args: string): Promise<void> {
+    if (args.trim() === "") return this.run((await this.pick())!);
     const input = commandInputOf(
       args,
       this.personalities.all().map(({ name }) => name),
@@ -35,5 +38,13 @@ export class PersonalityCommand {
 
   private applies(name: string, saved = ""): void {
     this.notices.info(`omp-personality: ${name} applies from your next message${saved}.`);
+  }
+
+  private pick(): Promise<string | undefined> {
+    const options = this.personalities.all().map(({ name, description }) => ({ label: name, description }));
+    return this.picker.pick("omp-personality: choose a personality for this session", [
+      ...options,
+      { label: "off", description: "omp's own personality" },
+    ]);
   }
 }

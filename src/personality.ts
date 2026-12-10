@@ -6,6 +6,7 @@ import { ompFrontmatterWith } from "./catalog/omp-frontmatter.ts";
 import { personalityFoldersWith } from "./catalog/omp-personality-folders.ts";
 import { PersonalityCatalog } from "./catalog/personality-catalog.ts";
 import { CHOICE_ENTRY } from "./choice/session-entries.ts";
+import { OmpPicker } from "./command/omp-picker.ts";
 import { PersonalityCommand } from "./command/personality-command.ts";
 import { OmpNotices } from "./notices/omp-notices.ts";
 import { PersonalitySession } from "./session/personality-session.ts";
@@ -49,7 +50,7 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom }:
     description: "Swap omp's personality for this session: /personality <name>, off or on",
     handler: (args, ctx) => {
       current = ctx;
-      return new PersonalityCommand(session, notices).run(args);
+      return new PersonalityCommand(session, notices, new OmpPicker(() => ctx.ui)).run(args);
     },
   });
 }

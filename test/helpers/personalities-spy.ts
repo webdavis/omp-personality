@@ -8,7 +8,7 @@ export class PersonalitiesSpy implements Personalities {
   previous: string | undefined = "terse";
 
   all(): readonly Personality[] {
-    return [aPersonality("friendly"), aPersonality("terse")];
+    return [aPersonality("friendly"), { ...aPersonality("terse"), description: "Pragmatic, with replies kept short" }];
   }
 
   choose(name: string): void {

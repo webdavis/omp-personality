@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { PersonalityCommand } from "../../../src/command/personality-command.ts";
 import { NoticesSpy } from "../../helpers/notices-spy.ts";
 import { PersonalitiesSpy } from "../../helpers/personalities-spy.ts";
+import { PickerSpy } from "../../helpers/picker-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 test("chooses the named personality for the session, and says when it applies", async () => {
@@ -85,12 +86,33 @@ test.each([
   expect(notices.messages).toEqual([{ info: notice }]);
 });
 
+test("lists the personalities with their descriptions, plus off, in a picker, and chooses the one picked", async () => {
+  const { sut, personalities, picker, notices } = makeSUT();
+
+  await sut.run(" ");
+
+  expect(picker.messages).toEqual([
+    [
+      "omp-personality: choose a personality for this session",
+      [
+        { label: "friendly", description: undefined },
+        { label: "terse", description: "Pragmatic, with replies kept short" },
+        { label: "off", description: "omp's own personality" },
+      ],
+    ],
+  ]);
+  expect(personalities.messages).toEqual([{ choose: "terse" }]);
+  expect(notices.messages).toEqual([{ info: "omp-personality: terse applies from your next message." }]);
+});
+
 function makeSUT() {
   const personalities = new PersonalitiesSpy();
   const notices = new NoticesSpy();
-  const sut = new PersonalityCommand(personalities, notices);
+  const picker = new PickerSpy();
+  const sut = new PersonalityCommand(personalities, notices, picker);
   trackForMemoryLeaks(sut, "PersonalityCommand");
   trackForMemoryLeaks(personalities, "PersonalitiesSpy");
   trackForMemoryLeaks(notices, "NoticesSpy");
-  return { sut, personalities, notices };
+  trackForMemoryLeaks(picker, "PickerSpy");
+  return { sut, personalities, notices, picker };
 }
