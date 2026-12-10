@@ -1,4 +1,132 @@
 # omp-personality
 
-An [omp](https://github.com/can1357/oh-my-pi) extension that keeps several personalities for omp's system prompt and
-swaps the active one mid-session.
+omp-personality is an [omp](https://github.com/can1357/oh-my-pi) extension. With this extension, you can keep many
+personalities for the agent, and you can change from one personality to a different personality during a session.
+
+omp gives instructions to the agent. One part of these instructions tells the agent how to speak to you, and this part
+is the personality. omp has three personalities, and you can select one in the omp settings. With this extension, you
+can write your personalities as Markdown files. You can also use a command to replace the personality that the agent
+uses.
+
+## Features
+
+| Feature                     | Description                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Change the personality      | `/personality terse` changes how the agent speaks to you. The change starts with your next message    |
+| Off and on                  | `/personality off` makes the agent use the omp personality again. `/personality on` cancels the `off` |
+| Your personalities          | Write a Markdown file for each personality that you want                                              |
+| Personalities for a project | Put personalities in the `.omp/personalities` folder of a project, and commit them with the code      |
+| Four included personalities | `default`, `friendly` and `pragmatic` are the omp personalities. `terse` gives short replies          |
+
+## Install
+
+```bash
+omp plugin install npm:@webdavis/omp-personality
+```
+
+> [!NOTE]
+> After you install the extension, start omp again.
+
+## Operation
+
+| Command               | Result                                                           |
+| --------------------- | ---------------------------------------------------------------- |
+| `/personality <name>` | The agent uses that personality until the end of this session    |
+| `/personality off`    | The agent uses the omp personality until the end of this session |
+| `/personality on`     | The agent uses the personality that it used before `off`         |
+
+A change starts with your next message. If you type a name that the extension does not know, the extension shows the
+names that it knows. Then it does not change the personality.
+
+Only the main agent gets the personality. Subagents continue to use the omp personality.
+
+### Write a personality
+
+A personality is a Markdown file. The name of the personality is the name of the file. For example, `terse.md` is the
+personality `terse`. The agent reads all the text in the file as its personality:
+
+```markdown
+Pragmatic, direct senior engineer.
+
+# Tone
+
+- Lead with the answer.
+- Keep replies short.
+```
+
+To use a name that is not the file name, add a `name` to the top of the file:
+
+```markdown
+---
+name: terse
+---
+
+Pragmatic, direct senior engineer.
+```
+
+### Personality folders
+
+| Folder                          | Who it is for                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| `<project>/.omp/personalities/` | All persons who work on the project. Commit this folder with the code           |
+| `~/.omp/agent/personalities/`   | You, in all projects                                                            |
+| In the extension                | The four included personalities: `default`, `friendly`, `pragmatic` and `terse` |
+
+Two folders can have a personality with the same name. Then the agent uses the personality from the project folder
+before the personality from your folder. It uses the personality from your folder before the included personality. If
+you use an omp profile, your folder is the agent folder of that profile, not `~/.omp/agent`.
+
+## Limits
+
+- The extension operates only with omp 19.4 or a newer version.
+- The extension finds the personality in the omp instructions from its `# Personality` heading. If the omp `personality`
+  setting is `none`, the instructions do not have this part. Then the extension cannot replace the personality. Each
+  week, a CI test uses the newest omp version to find a change in omp that moves this heading.
+
+## Work on the extension
+
+### Before you start
+
+After you clone the repository, do this command one time:
+
+```bash
+bun run setup
+```
+
+This command installs the dependencies. It also uses Homebrew to install the linters for the GitHub Actions workflows
+and for the shell scripts. If it is necessary, it also does the authentication with GitHub. Thus, zizmor can use the
+GitHub API, as CI does.
+
+### Commands
+
+```bash
+bun run test               # runs the unit and integration tests, which load nothing from omp
+bun run test:omp           # runs the contract tests, which load omp, with the settings saved in test/fixtures
+bun run typechecker        # runs the TypeScript type-checker on src/ and test/
+bun run format             # formats the files with Prettier
+bun run format:check       # checks the format and changes no file
+bun run verify             # runs the CI checks: the tests, the type-checker and the format check
+bun run workflows:check    # runs actionlint and zizmor on the GitHub Actions workflows
+bun run scripts:check      # runs shellcheck and shfmt on the shell scripts
+```
+
+## Versions
+
+Each merge to `main` publishes a new version to npm. To see the changes in each version, refer to
+[Releases](https://github.com/webdavis/omp-personality/releases).
+
+For automatic version numbers, each `git` commit must obey the
+[Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) style. Thus, write the subject line of each `git`
+commit in one of these formats:
+
+- `type: summary`
+- `type(scope): summary`
+
+The type of the commit sets the next version number. This table shows each commit type and the version number that it
+increases:
+
+| Commit            | Type                                                                                                  | Increases        | Example            |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | ---------------- | ------------------ |
+| A breaking change | A type with `!` after it, for example `feat!`, or a `BREAKING CHANGE:` line in the body of the commit | The major number | `1.4.2` to `2.0.0` |
+| A new feature     | `feat`                                                                                                | The minor number | `1.4.2` to `1.5.0` |
+| All other changes | `fix`, `perf`, `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`                            | The patch number | `1.4.2` to `1.4.3` |
