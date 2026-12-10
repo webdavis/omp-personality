@@ -186,6 +186,17 @@ test("reminds of the active personality's reminder", async () => {
   expect(sut.reminder()).toBe("Keep replies short.");
 });
 
+test("reminds of nothing while the saved settings turn reminders off", async () => {
+  const { sut, catalog, settings } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("terse"), reminder: "Keep replies short." }], problems: [] };
+  settings.resolved = { ...settings.resolved, reminders: false };
+  await sut.start("/repo");
+
+  sut.choose("terse");
+
+  expect(sut.reminder()).toBeUndefined();
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();
