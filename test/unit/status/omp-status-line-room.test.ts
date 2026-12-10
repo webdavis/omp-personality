@@ -11,6 +11,15 @@ import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const A_BRANCH = aSegment("omp.status.git", "feat/a-branch-name");
 
+test("reports which offered chips fit beside the other segments once omp has drawn its status line", () => {
+  const { painters, reports, runAfterPaint } = makeSUT({ shown: "p: terse", chips: ["x".repeat(20), "x".repeat(10)] });
+
+  painters.draw(aStatusLine([A_BRANCH, aSegment("omp.status.status", "p: terse")]), aPaintContext(30));
+  runAfterPaint();
+
+  expect(reports).toEqual([[false, true]]);
+});
+
 test("draws the status line as omp does", () => {
   const { painters } = makeSUT({ shown: "p: terse", chips: ["p: terse"] });
 
