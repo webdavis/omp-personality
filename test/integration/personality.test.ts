@@ -214,6 +214,16 @@ test("counts no subagent's reply", async () => {
   expect(omp.status).toBe("<accent>personality: terse</accent>");
 });
 
+test("counts no reply while omp means to carry on with the run", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  await omp.emit("agent_end", { messages: aConversationEndingWith("Renaming it."), willContinue: true });
+
+  expect(omp.status).toBe("<accent>personality: terse</accent>");
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();

@@ -59,8 +59,8 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
       message: reminder ? { customType: "omp-personality-reminder", content: reminder, display: false } : undefined,
     };
   });
-  omp.on("agent_end", ({ messages }, ctx) => {
-    if (!isMain(ctx)) return;
+  omp.on("agent_end", ({ messages, willContinue }, ctx) => {
+    if (!isMain(ctx) || willContinue) return;
     session.replied(finalReplyOf(messages)!);
   });
   omp.registerCommand("personality", {
