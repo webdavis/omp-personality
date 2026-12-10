@@ -12,3 +12,17 @@ test("is the latest choice recorded in the session's entries", () => {
 
   expect(choiceOf(entries)).toEqual({ off: true, previous: "terse" });
 });
+
+test.each([
+  ["text", "terse"],
+  ["a name that is not text", { name: 7 }],
+  ["off that is not true", { off: "yes" }],
+  ["a previous name that is not text", { off: true, previous: 7 }],
+])("skips a recorded choice holding %s", (_, data) => {
+  const entries = [
+    { type: "custom", customType: CHOICE_ENTRY, data: { name: "terse" } },
+    { type: "custom", customType: CHOICE_ENTRY, data },
+  ];
+
+  expect(choiceOf(entries)).toEqual({ name: "terse" });
+});

@@ -9,5 +9,14 @@ export interface SessionEntry {
 }
 
 export function choiceOf(entries: readonly SessionEntry[]): Choice {
-  return entries.findLast((entry) => entry.type === "custom" && entry.customType === CHOICE_ENTRY)?.data as Choice;
+  return entries.findLast(
+    (entry) => entry.type === "custom" && entry.customType === CHOICE_ENTRY && isChoice(entry.data),
+  )?.data as Choice;
+}
+
+function isChoice(data: unknown): boolean {
+  const { name, off, previous } = (data ?? {}) as Record<string, unknown>;
+  if (typeof data !== "object") return false;
+  if (off === true) return previous === undefined || typeof previous === "string";
+  return typeof name === "string";
 }
