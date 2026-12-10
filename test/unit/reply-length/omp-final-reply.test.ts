@@ -27,3 +27,9 @@ test("reads only the reply's text, leaving out the agent's thinking and tool cal
 
   expect(finalReplyOf(messages as never)).toBe("Renaming it.\nDone.");
 });
+
+test("reads no reply when the agent wrote none", () => {
+  const messages = [{ role: "user", content: "Rename the file." }];
+
+  expect(finalReplyOf(messages as never)).toBeUndefined();
+});
