@@ -20,5 +20,5 @@ export function activePersonalityOf({
   const forModel = () => personalities.find(({ models = [] }) => models.some((glob) => matchesModel(glob, model!)));
   if (choice && "name" in choice) return named(choice.name);
   if (choice) return undefined;
-  return named(defaults.project) ?? named(defaults.user) ?? forModel();
+  return named(defaults.project) ?? forModel() ?? named(defaults.user);
 }

@@ -71,3 +71,16 @@ test("matches * across the slash between a model's provider and its id", () => {
 
   expect(active).toEqual(gpt);
 });
+
+test("is the user's personality matching the current model over the user's default", () => {
+  const claude = { ...aPersonality("claude", "user"), models: ["anthropic/claude-*"] };
+
+  const active = activePersonalityOf({
+    choice: undefined,
+    personalities: [...CATALOG, claude],
+    defaults: { user: "friendly" },
+    model: "anthropic/claude-opus-4-5",
+  });
+
+  expect(active).toEqual(claude);
+});
