@@ -2,9 +2,10 @@ import type { CatalogLoader } from "../catalog/catalog-loader.ts";
 import type { Personality } from "../catalog/personality.ts";
 import { activePersonalityOf } from "../choice/active-personality.ts";
 import type { Choice } from "../choice/choice.ts";
+import type { Personalities } from "../command/personalities.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
 
-export class PersonalitySession {
+export class PersonalitySession implements Personalities {
   private personalities: readonly Personality[] = [];
   private choice: Choice;
 
