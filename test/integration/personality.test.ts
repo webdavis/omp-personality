@@ -26,6 +26,19 @@ test("puts the personality chosen with /personality in omp's prompt from the nex
   expect(omp.notifications).toEqual(["omp-personality: terse applies from your next message."]);
 });
 
+test("reminds the model of the personality's reminder next to each message, out of the transcript", async () => {
+  const { omp, catalog } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("terse"), reminder: "Keep replies short." }], problems: [] };
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(result).toMatchObject({
+    message: { customType: "omp-personality-reminder", content: "Keep replies short.", display: false },
+  });
+});
+
 test("leaves a subagent's prompt to omp", async () => {
   const { omp } = makeSUT();
   await omp.emit("session_start");
