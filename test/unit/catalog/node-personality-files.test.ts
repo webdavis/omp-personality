@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NodePersonalityFiles } from "../../../src/catalog/node-personality-files.ts";
@@ -47,6 +47,17 @@ test("skips a file it cannot read, naming it", async () => {
     files: [{ path: join(user, "friendly.md"), source: "user", text: "Warm replies." }],
     problems: [`omp-personality: ${join(user, "broken.md")} cannot be read, so it is skipped: EISDIR`],
   });
+});
+
+test("copies a file into a folder it makes, keeping the file's name, and names the copy", async () => {
+  const { sut } = makeSUT();
+  const bundled = aFolder("bundled", { "terse.md": "Short replies." });
+  const user = join(scratch, "agent", "personalities");
+
+  const copy = await sut.copy(join(bundled, "terse.md"), user);
+
+  expect(copy).toBe(join(user, "terse.md"));
+  expect(readFileSync(copy, "utf8")).toBe("Short replies.");
 });
 
 function aFolder(name: string, files: Record<string, string>): string {
