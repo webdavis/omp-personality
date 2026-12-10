@@ -1,11 +1,16 @@
 import type { Personality } from "../catalog/personality.ts";
+import type { Defaults } from "../settings/resolved-settings.ts";
 import type { Choice } from "./choice.ts";
 
 export interface Candidates {
   choice: Choice;
   personalities: readonly Personality[];
+  defaults?: Defaults;
 }
 
-export function activePersonalityOf({ choice, personalities }: Candidates): Personality | undefined {
-  return personalities.find((personality) => choice && "name" in choice && personality.name === choice.name);
+export function activePersonalityOf({ choice, personalities, defaults = {} }: Candidates): Personality | undefined {
+  const named = (name: string | undefined) => personalities.find((personality) => personality.name === name);
+  if (choice && "name" in choice) return named(choice.name);
+  if (choice) return undefined;
+  return named(defaults.user);
 }

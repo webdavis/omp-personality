@@ -21,3 +21,9 @@ test("is none when the chosen personality is no longer in the catalog", () => {
 
   expect(active).toBeUndefined();
 });
+
+test("is the user's default when the session chose none", () => {
+  const active = activePersonalityOf({ choice: undefined, personalities: CATALOG, defaults: { user: "friendly" } });
+
+  expect(active).toEqual(aPersonality("friendly"));
+});
