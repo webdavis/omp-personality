@@ -49,6 +49,22 @@ test("skips a file it cannot read, naming it", async () => {
   });
 });
 
+test("skips a folder it cannot read, naming it, and reads the other folders", async () => {
+  const { sut } = makeSUT();
+  const project = join(aFolder("project", { personalities: "not a folder" }), "personalities");
+  const user = aFolder("user", { "friendly.md": "Warm replies." });
+
+  const read = await sut.read([
+    { path: project, source: "project" },
+    { path: user, source: "user" },
+  ]);
+
+  expect(read).toEqual({
+    files: [{ path: join(user, "friendly.md"), source: "user", text: "Warm replies." }],
+    problems: [`omp-personality: ${project} cannot be read, so its personalities are skipped: ENOTDIR`],
+  });
+});
+
 test("copies a file into a folder it makes, keeping the file's name, and names the copy", async () => {
   const { sut } = makeSUT();
   const bundled = aFolder("bundled", { "terse.md": "Short replies." });
