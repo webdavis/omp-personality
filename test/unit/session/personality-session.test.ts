@@ -51,6 +51,15 @@ test("still turns the last active personality back on after being turned off twi
   expect(restored).toBe("terse");
 });
 
+test("names no personality to turn back on when none was active", async () => {
+  const { sut } = makeSUT();
+  await sut.start("/repo");
+
+  const restored = sut.on();
+
+  expect([restored, sut.systemPromptFor(OMP_PROMPT)]).toEqual([undefined, undefined]);
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const sut = new PersonalitySession(catalog);
