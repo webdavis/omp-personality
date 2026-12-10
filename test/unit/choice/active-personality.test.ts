@@ -63,3 +63,11 @@ test("takes a model glob's characters other than * as they are", () => {
 
   expect(active).toBeUndefined();
 });
+
+test("matches * across the slash between a model's provider and its id", () => {
+  const gpt = { ...aPersonality("gpt", "user"), models: ["*gpt-5*"] };
+
+  const active = activePersonalityOf({ choice: undefined, personalities: [...CATALOG, gpt], model: "openai/gpt-5.1" });
+
+  expect(active).toEqual(gpt);
+});
