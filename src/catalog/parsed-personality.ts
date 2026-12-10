@@ -5,5 +5,10 @@ export type ParsedPersonality = { personality: Personality };
 
 export function parsedPersonalityOf(file: PersonalityFile, frontmatter: Frontmatter): ParsedPersonality {
   const { fields, body } = frontmatter(file.text);
-  return { personality: { name: fields.name as string, text: body, path: file.path, source: file.source } };
+  const name = (fields.name as string | undefined) ?? fileNameOf(file.path);
+  return { personality: { name, text: body, path: file.path, source: file.source } };
+}
+
+function fileNameOf(path: string): string {
+  return path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/, "");
 }
