@@ -176,6 +176,16 @@ test("shows the active personality on the status line after each change", async 
   ]);
 });
 
+test("reminds of the active personality's reminder", async () => {
+  const { sut, catalog } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("terse"), reminder: "Keep replies short." }], problems: [] };
+  await sut.start("/repo");
+
+  sut.choose("terse");
+
+  expect(sut.reminder()).toBe("Keep replies short.");
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();

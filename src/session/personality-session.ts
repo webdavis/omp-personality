@@ -88,6 +88,10 @@ export class PersonalitySession implements Personalities {
     return active && withPersonality(systemPrompt, active.text);
   }
 
+  reminder(): string | undefined {
+    return this.active()?.reminder;
+  }
+
   private showStatus(): void {
     this.status.show(this.active()?.name, this.statusSettings);
   }
