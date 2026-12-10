@@ -2,6 +2,7 @@ import type { CatalogLoader } from "../catalog/catalog-loader.ts";
 import type { Personality } from "../catalog/personality.ts";
 import { activePersonalityOf } from "../choice/active-personality.ts";
 import type { Choice } from "../choice/choice.ts";
+import type { ChoiceLog } from "../choice/choice-log.ts";
 import type { Personalities } from "../command/personalities.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
 
@@ -9,18 +10,26 @@ export class PersonalitySession implements Personalities {
   private personalities: readonly Personality[] = [];
   private choice: Choice;
 
-  constructor(private readonly catalog: CatalogLoader) {}
+  constructor(
+    private readonly catalog: CatalogLoader,
+    private readonly log: ChoiceLog,
+  ) {}
 
   async start(cwd: string): Promise<void> {
     this.personalities = (await this.catalog.load(cwd)).personalities;
   }
 
   choose(name: string): void {
-    this.choice = { name };
+    this.make({ name });
   }
 
   off(): void {
-    this.choice = { off: true, previous: this.previous() ?? this.active()?.name };
+    this.make({ off: true, previous: this.previous() ?? this.active()?.name });
+  }
+
+  private make(choice: Choice): void {
+    this.choice = choice;
+    this.log.record(choice);
   }
 
   on(): string | undefined {

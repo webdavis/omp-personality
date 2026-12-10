@@ -1,8 +1,10 @@
 type Handler = (event: never, ctx: never) => unknown;
 type CommandOptions = { handler: (args: string, ctx: never) => unknown };
+type Entry = { type: string; customType?: string; data?: unknown };
 
 export class OmpSpy {
   readonly notifications: string[] = [];
+  entries: Entry[] = [];
   agentKind: "main" | "sub" = "main";
   cwd = "/repo";
   private readonly handlers = new Map<string, Handler>();
@@ -14,6 +16,10 @@ export class OmpSpy {
 
   registerCommand = (name: string, options: CommandOptions): void => {
     this.commands.set(name, options);
+  };
+
+  appendEntry = (customType: string, data?: unknown): void => {
+    this.entries.push({ type: "custom", customType, data });
   };
 
   async emit(event: string, payload: object = {}): Promise<unknown> {
@@ -29,6 +35,7 @@ export class OmpSpy {
       cwd: this.cwd,
       hasUI: true,
       agent: { kind: this.agentKind, id: "Main", name: "main" },
+      sessionManager: { getBranch: () => this.entries },
       ui: {
         notify: (message: string) => {
           this.notifications.push(message);
