@@ -1,0 +1,42 @@
+import { afterEach, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { NodePersonalityFiles } from "../../../src/catalog/node-personality-files.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
+
+afterEach(() => rmSync(scratch, { recursive: true, force: true }));
+
+test("reads every Markdown file in each folder, with the folder's source", async () => {
+  const { sut } = makeSUT();
+  const project = aFolder("project", { "terse.md": "Short replies.", "notes.txt": "not a personality" });
+  const user = aFolder("user", { "friendly.md": "Warm replies." });
+
+  const read = await sut.read([
+    { path: project, source: "project" },
+    { path: user, source: "user" },
+  ]);
+
+  expect(read).toEqual({
+    files: [
+      { path: join(project, "terse.md"), source: "project", text: "Short replies." },
+      { path: join(user, "friendly.md"), source: "user", text: "Warm replies." },
+    ],
+    problems: [],
+  });
+});
+
+function aFolder(name: string, files: Record<string, string>): string {
+  const folder = join(scratch, name);
+  mkdirSync(folder, { recursive: true });
+  for (const [file, text] of Object.entries(files)) writeFileSync(join(folder, file), text);
+  return folder;
+}
+
+function makeSUT() {
+  const sut = new NodePersonalityFiles();
+  trackForMemoryLeaks(sut, "NodePersonalityFiles");
+  return { sut };
+}
