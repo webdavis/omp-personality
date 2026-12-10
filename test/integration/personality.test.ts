@@ -50,6 +50,18 @@ test("leaves a subagent's prompt to omp", async () => {
   expect(result).toBeUndefined();
 });
 
+test("sends a subagent no reminder", async () => {
+  const { omp, catalog } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("terse"), reminder: "Keep replies short." }], problems: [] };
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+  omp.agentKind = "sub";
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: ["omp's prompt without a personality"] });
+
+  expect(result).toBeUndefined();
+});
+
 test.each(["session_start", "session_switch", "session_branch", "session_tree"])(
   "takes up the choice recorded in the session on %s",
   async (event) => {
