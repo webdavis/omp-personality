@@ -112,7 +112,8 @@ export class PersonalitySession implements Personalities {
   }
 
   private showStatus(): void {
-    this.status.show(this.active()?.name, this.statusSettings, averageOf(this.replyLengths));
+    const replyLength = this.replyLength.show ? averageOf(this.replyLengths) : undefined;
+    this.status.show(this.active()?.name, this.statusSettings, replyLength);
   }
 
   active(): Personality | undefined {

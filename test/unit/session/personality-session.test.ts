@@ -263,6 +263,16 @@ test("averages only the last replies the saved settings say", async () => {
   expect(status.messages.at(-1)?.[2]).toBe(3);
 });
 
+test("shows no reply length while the saved settings turn it off", async () => {
+  const { sut, settings, status } = makeSUT();
+  settings.resolved = { ...settings.resolved, replyLength: { show: false, over: 5 } };
+  await sut.start("/repo");
+
+  sut.replied("Renamed the file.");
+
+  expect(status.messages.at(-1)?.[2]).toBeUndefined();
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();
