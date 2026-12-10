@@ -1,11 +1,15 @@
-import { expect, test } from "bun:test";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { afterEach, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import personality from "../../src/personality.ts";
 
 const LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST = 10_000;
 const OMP_PROMPT = ["# Personality\nomp's own personality.\n\n⁂ Runtime"];
+const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
+
+afterEach(() => rmSync(scratch, { recursive: true, force: true }));
 
 test(
   "omp names its model by provider and id, as a personality's models match it",
@@ -56,7 +60,7 @@ async function makeSUT() {
 }
 
 async function aProjectWithPersonalitiesForModels(): Promise<string> {
-  const project = await mkdtemp(join(tmpdir(), "omp-personality-"));
+  const project = join(scratch, "project");
   const folder = join(project, ".omp", "personalities");
   await mkdir(folder, { recursive: true });
   await writeFile(join(folder, "claude.md"), "---\nmodels: [anthropic/claude-*]\n---\nThe claude personality.\n");
