@@ -50,3 +50,9 @@ test("names the personalities it can edit for a name it does not know", () => {
     problem: 'omp-personality: there is no personality named "pirate". Choose one of: default, friendly, terse.',
   });
 });
+
+test("asks which personality to edit when given none", () => {
+  expect(commandInputOf("edit", NAMES)).toEqual({
+    problem: "omp-personality: name a personality to edit. Choose one of: default, friendly, terse.",
+  });
+});
