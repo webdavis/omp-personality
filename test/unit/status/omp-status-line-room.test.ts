@@ -45,6 +45,15 @@ test("reports nothing while omp's status line has no status segment", () => {
   expect(reports).toEqual([]);
 });
 
+test("reports nothing until it has been offered a chip", () => {
+  const { painters, reports, runAfterPaint } = makeSUT(undefined);
+
+  painters.draw(aStatusLine([A_BRANCH, aSegment("omp.status.status", "ctx 5%")]), aPaintContext(30));
+  runAfterPaint();
+
+  expect(reports).toEqual([]);
+});
+
 function makeSUT(offered: OfferedChips | undefined) {
   const painters = new StatusLinePaintersFake();
   const pending: (() => void)[] = [];

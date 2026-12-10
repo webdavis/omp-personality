@@ -24,7 +24,8 @@ export class OmpStatusLineRoom implements Room {
       const draw = this.painters.painterFor(aStatusLineNode(role));
       if (!draw) continue;
       this.painters.defineRolePainter("status", role, (node, cx) => {
-        const fits = fitsOf(offered()!, (statusRowOf) => draw(node, withStatusRow(cx, statusRowOf)));
+        const chips = offered();
+        const fits = chips && fitsOf(chips, (statusRowOf) => draw(node, withStatusRow(cx, statusRowOf)));
         if (fits) this.afterPaint(() => onLayout(fits));
         return draw(node, cx);
       });
