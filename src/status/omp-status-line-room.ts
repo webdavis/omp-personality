@@ -25,15 +25,22 @@ export class OmpStatusLineRoom implements Room {
       if (!draw) continue;
       this.painters.defineRolePainter("status", role, (node, cx) => {
         const fits = fitsOf(offered()!, (statusRowOf) => draw(node, withStatusRow(cx, statusRowOf)));
-        this.afterPaint(() => onLayout(fits));
+        if (fits) this.afterPaint(() => onLayout(fits));
         return draw(node, cx);
       });
     }
   }
 }
 
-function fitsOf({ shown, chips }: OfferedChips, drawWith: (statusRowOf: StatusRowOf) => Block): boolean[] {
-  const without = rowsOf(drawWith(() => undefined));
+function fitsOf({ shown, chips }: OfferedChips, drawWith: (statusRowOf: StatusRowOf) => Block): boolean[] | undefined {
+  let hasStatusSegment = false;
+  const without = rowsOf(
+    drawWith(() => {
+      hasStatusSegment = true;
+      return undefined;
+    }),
+  );
+  if (!hasStatusSegment) return undefined;
   return chips.map((chip) => {
     const cellsOf = (shownRow: string) => visibleWidth(shownRow) - visibleWidth(shown) + visibleWidth(chip);
     return rowsOf(drawWith((shownRow) => " ".repeat(Math.max(1, cellsOf(shownRow))))) !== without;
