@@ -72,11 +72,23 @@ test("warns about saved settings it could not use when the session starts", asyn
   expect(omp.notifications).toEqual(["omp-personality: /repo/.omp/omp-personality.json cannot be read."]);
 });
 
+test("shows the personality chosen with /personality on omp's status line, shortened to the room it has", async () => {
+  const { omp, room } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+  const whole = omp.status;
+
+  room.layOut([false, true, true]);
+
+  expect([whole, omp.status]).toEqual(["<accent>personality: terse</accent>", "<accent>p: terse</accent>"]);
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
   const settings = new SessionSettingsSpy();
-  personalityWith(omp as never, { catalog, settings, statusLineRoom: new RoomSpy() });
+  const room = new RoomSpy();
+  personalityWith(omp as never, { catalog, settings, statusLineRoom: room });
   trackForMemoryLeaks(omp, "OmpSpy");
-  return { omp, catalog, settings };
+  return { omp, catalog, settings, room };
 }
