@@ -11,6 +11,16 @@ test("shows information as an omp info notice", () => {
   expect(ui.messages).toEqual([{ notify: ["omp-personality: terse applies from your next message.", "info"] }]);
 });
 
+test("shows a warning as an omp warning notice", () => {
+  const { sut, ui } = makeSUT();
+
+  sut.warn("omp-personality: no personality was on before, so nothing changes.");
+
+  expect(ui.messages).toEqual([
+    { notify: ["omp-personality: no personality was on before, so nothing changes.", "warning"] },
+  ]);
+});
+
 function makeSUT() {
   const ui = new UISpy();
   const sut = new OmpNotices(() => ui);

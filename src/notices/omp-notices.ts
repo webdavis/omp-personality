@@ -10,5 +10,7 @@ export class OmpNotices implements Notices {
     this.currentUI().notify(message, "info");
   }
 
-  warn(_message: string): void {}
+  warn(message: string): void {
+    this.currentUI().notify(message, "warning");
+  }
 }
