@@ -17,8 +17,12 @@ export function activePersonalityOf({
   model,
 }: Candidates): Personality | undefined {
   const named = (name: string | undefined) => personalities.find((personality) => personality.name === name);
-  const forModel = () => personalities.find(({ models = [] }) => models.some((glob) => matchesModel(glob, model!)));
+  const forModel = (fromProject: boolean) =>
+    personalities.find(
+      ({ source, models = [] }) =>
+        (source === "project") === fromProject && models.some((glob) => matchesModel(glob, model!)),
+    );
   if (choice && "name" in choice) return named(choice.name);
   if (choice) return undefined;
-  return named(defaults.project) ?? forModel() ?? named(defaults.user);
+  return forModel(true) ?? named(defaults.project) ?? forModel(false) ?? named(defaults.user);
 }
