@@ -39,10 +39,12 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
   const notices = new OmpNotices(() => current!.ui);
   const log = { record: (choice: unknown) => omp.appendEntry(CHOICE_ENTRY, choice) };
   const status = new StatusChip(new OmpStatusSurface(() => current!.ui), statusLineRoom, notices);
-  const session = new PersonalitySession(catalog, log, settings, new OncePerSessionNotices(notices), status);
+  const warnings = new OncePerSessionNotices(notices);
+  const session = new PersonalitySession(catalog, log, settings, warnings, status);
   const start = async (_event: unknown, ctx: ExtensionContext) => {
     if (!isMain(ctx)) return;
     current = ctx;
+    warnings.startSession(ctx.sessionManager.getSessionId());
     await session.start(ctx.cwd, ctx.sessionManager.getBranch(), modelIdOf(ctx));
   };
   omp.on("session_start", start);
