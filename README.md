@@ -10,15 +10,16 @@ uses.
 
 ## Features
 
-| Feature                        | Description                                                                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Change the personality         | `/personality terse` changes how the agent speaks to you. The change starts with your next message                        |
-| Off and on                     | `/personality off` makes the agent use the omp personality again. `/personality on` cancels the `off`                     |
-| A personality for each session | When you continue a session, the agent uses the personality that you selected in that session                             |
-| Defaults that you save         | `--save` keeps a personality for all your sessions. `--project` keeps a personality for all persons who work on a project |
-| Your personalities             | Write a Markdown file for each personality that you want                                                                  |
-| Personalities for a project    | Put personalities in the `.omp/personalities` folder of a project, and commit them with the code                          |
-| Four included personalities    | `default`, `friendly` and `pragmatic` are the omp personalities. `terse` gives short replies                              |
+| Feature                        | Description                                                                                                                            |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Change the personality         | `/personality terse` changes how the agent speaks to you. The change starts with your next message                                     |
+| Off and on                     | `/personality off` makes the agent use the omp personality again. `/personality on` cancels the `off`                                  |
+| A personality for each session | When you continue a session, the agent uses the personality that you selected in that session                                          |
+| Defaults that you save         | `--save` keeps a personality for all your sessions. `--project` keeps a personality for all persons who work on a project              |
+| Your personalities             | Write a Markdown file for each personality that you want                                                                               |
+| Personalities for a project    | Put personalities in the `.omp/personalities` folder of a project, and commit them with the code                                       |
+| Four included personalities    | `default`, `friendly` and `pragmatic` are the omp personalities. `terse` gives short replies                                           |
+| Status line                    | The status line at the bottom of the screen shows the personality that the agent uses. If the space is small, the name becomes shorter |
 
 ## Install
 
@@ -94,11 +95,27 @@ The agent uses the first item in this list that gives a personality:
 3. Your default, which you save with `--save`
 4. The omp personality.
 
+### Status line
+
+When the agent uses a personality, the omp status line at the bottom of the screen shows its name. If the status line
+does not have sufficient space, the name becomes shorter:
+
+| Text on the status line | Condition                                |
+| ----------------------- | ---------------------------------------- |
+| `personality: terse`    | There is space for all the text          |
+| `p: terse`              | There is space for the name only         |
+| `p: t`                  | There is space for the first letter only |
+
+When the agent does not use a personality, the status line does not show text. If there is not sufficient space for
+`p: t`, omp does not show the text.
+
 ## Settings
 
-| Setting   | Function                                                                                 | Default |
-| --------- | ---------------------------------------------------------------------------------------- | ------- |
-| `default` | The personality that the agent uses when you did not select a personality in the session | none    |
+| Setting       | Function                                                                                         | Default  |
+| ------------- | ------------------------------------------------------------------------------------------------ | -------- |
+| `default`     | The personality that the agent uses when you did not select a personality in the session         | none     |
+| `showStatus`  | `true` shows the personality on the status line. `false` does not show it                        | `true`   |
+| `statusColor` | The color of the status line, from the omp theme. Examples are `accent`, `success` and `warning` | `accent` |
 
 You can save a setting in two locations:
 
@@ -111,12 +128,15 @@ This is an example of the project file:
 
 ```json
 {
-  "default": "terse"
+  "default": "terse",
+  "showStatus": false
 }
 ```
 
-A value in the project file is more important than the same setting in the omp plugin settings. If a value is not
-correct, the extension does not use it. When the session starts, the extension tells you which file has the value.
+A value in the project file is more important than the same setting in the omp plugin settings. If a setting is not in
+one of these two locations, the extension uses its default. If a value is not correct, the extension does not use it.
+When the session starts, the extension tells you which file has the value. If `statusColor` gives a color that the omp
+theme does not have, the status line uses `accent`. The extension also tells you about this color.
 
 ## Limits
 
