@@ -53,6 +53,18 @@ test("names the choices and changes nothing for a personality it does not know",
   ]);
 });
 
+test.each([
+  ["--save", "user", "omp-personality: terse applies from your next message, and is now your default."],
+  ["--project", "project", "omp-personality: terse applies from your next message, and is now this project's default."],
+])("chooses the personality and saves it as the default with %s", async (flag, scope, notice) => {
+  const { sut, personalities, notices } = makeSUT();
+
+  await sut.run(`terse ${flag}`);
+
+  expect(personalities.messages).toEqual([{ choose: "terse" }, { saveDefault: [scope, "terse"] }]);
+  expect(notices.messages).toEqual([{ info: notice }]);
+});
+
 function makeSUT() {
   const personalities = new PersonalitiesSpy();
   const notices = new NoticesSpy();
