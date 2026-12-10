@@ -27,3 +27,15 @@ test.each([
 
   expect(completions.map(({ value }) => value)).toEqual(labels.map((label) => `edit ${label} `));
 });
+
+test.each([
+  ["terse ", ["terse --save ", "terse --project "]],
+  ["off --p", ["off --project "]],
+  ["terse --save ", []],
+  ["show ", []],
+  ["edit terse ", []],
+])("offers the options that save a default after a personality or off: %p", (prefix, values) => {
+  const completions = argumentCompletionsOf(prefix, PERSONALITIES);
+
+  expect(completions.map(({ value }) => value)).toEqual(values);
+});

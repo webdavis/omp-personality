@@ -13,6 +13,11 @@ const SUBCOMMANDS = [
   { label: "edit", description: "Open a personality in your editor" },
 ];
 
+const OPTIONS = [
+  { label: "--save", description: "Also change your default" },
+  { label: "--project", description: "Also change this project's default" },
+];
+
 export function argumentCompletionsOf(prefix: string, personalities: readonly Personality[]): Completion[] {
   const typed = prefix.slice(prefix.lastIndexOf(" ") + 1);
   const before = prefix.slice(0, prefix.length - typed.length);
@@ -25,5 +30,6 @@ function candidatesAfter(before: string, personalities: readonly Personality[]):
   const named = personalities.map(({ name, description }) => ({ label: name, description }));
   if (before === "") return [...named, ...SUBCOMMANDS];
   if (before === "edit") return named;
+  if (before === "off" || named.some(({ label }) => label === before)) return OPTIONS;
   return [];
 }
