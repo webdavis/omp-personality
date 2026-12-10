@@ -15,8 +15,8 @@ const TEXT_OF_TIER: Record<ChipTier, (name: string, replyLength: number | undefi
   initial: (name) => `p: ${[...name][0]}`,
 };
 
-export function chipTextOf(name: string, tier: ChipTier, replyLength: number | undefined): string {
-  return TEXT_OF_TIER[tier](name, replyLength);
+export function chipTextOf(name: string | undefined, tier: ChipTier, replyLength: number | undefined): string {
+  return name === undefined ? `${replyLength}w` : TEXT_OF_TIER[tier](name, replyLength);
 }
 
 export function tierThatFits(fitsByTier: readonly boolean[]): ChipTier {

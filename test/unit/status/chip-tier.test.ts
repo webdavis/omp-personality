@@ -23,3 +23,10 @@ test.each([
 ] as const)("picks the richest tier that fits: %p gives the %s", (fits, tier) => {
   expect(tierThatFits(fits)).toBe(tier);
 });
+
+test.each(["whole label with reply length", "whole label", "short label", "initial"] as const)(
+  "names only the reply length in the %s while no personality is in use",
+  (tier) => {
+    expect(chipTextOf(undefined, tier, 42)).toBe("42w");
+  },
+);
