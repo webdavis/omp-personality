@@ -12,7 +12,8 @@ export class OmpEditor implements Editor {
   ) {}
 
   async open(path: string): Promise<Opened> {
-    const command = this.editorCommand()!;
+    const command = this.editorCommand();
+    if (!command) return { problem: "omp-personality: set $VISUAL or $EDITOR to the editor to open personalities in." };
     await this.currentUI().custom<number>((host, _theme, _keybindings, done) => {
       void host.suspend(() => this.openOnPath(command, path)).then(done);
       return { render: () => [] };
