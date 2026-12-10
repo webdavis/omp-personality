@@ -158,6 +158,18 @@ test("warns about the personality files the catalog skipped when the session sta
   expect(notices.messages).toEqual([{ warn: problem }]);
 });
 
+test("warns about a saved default that names no personality, and uses none for it", async () => {
+  const { sut, settings, notices } = makeSUT();
+  settings.resolved = { ...settings.resolved, defaults: { user: "pirate" } };
+
+  await sut.start("/repo");
+
+  expect(notices.messages).toEqual([
+    { warn: 'omp-personality: there is no personality named "pirate", so your default is skipped.' },
+  ]);
+  expect(sut.systemPromptFor(OMP_PROMPT)).toBeUndefined();
+});
+
 test("warns about the saved settings it could not use when the session starts", async () => {
   const { sut, settings, notices } = makeSUT();
   const notice = "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped.";

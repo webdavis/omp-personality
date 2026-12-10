@@ -2,6 +2,7 @@ import type { CatalogLoader } from "../catalog/catalog-loader.ts";
 import type { Personality } from "../catalog/personality.ts";
 import { activePersonalityOf } from "../choice/active-personality.ts";
 import type { Choice } from "../choice/choice.ts";
+import { missingDefaultsOf } from "../choice/missing-defaults.ts";
 import type { ChoiceLog } from "../choice/choice-log.ts";
 import { choiceOf, type SessionEntry } from "../choice/session-entries.ts";
 import type { Personalities } from "../command/personalities.ts";
@@ -39,7 +40,8 @@ export class PersonalitySession implements Personalities {
     const problems = await this.reload();
     const settings = await this.settings.resolve(cwd);
     this.defaults = settings.defaults;
-    for (const notice of [...problems, ...settings.notices]) this.notices.warn(notice);
+    const missingDefaults = missingDefaultsOf(this.defaults, this.personalities);
+    for (const notice of [...problems, ...settings.notices, ...missingDefaults]) this.notices.warn(notice);
     this.choice = choiceOf(entries);
     this.statusSettings = settings.status;
     this.reminders = settings.reminders;
