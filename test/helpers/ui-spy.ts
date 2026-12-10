@@ -1,7 +1,8 @@
-import type { ExtensionTheme, ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
+import type { ExtensionTheme, ExtensionUIContext, ExtensionUISelectItem } from "@oh-my-pi/pi-coding-agent";
 
-export class UISpy implements Pick<ExtensionUIContext, "notify" | "setStatus"> {
+export class UISpy implements Pick<ExtensionUIContext, "notify" | "setStatus" | "select"> {
   messages: object[] = [];
+  selected: string | undefined = "terse";
   themeColors = ["accent", "success"];
   theme: Pick<ExtensionTheme, "fg" | "fgSgr"> = {
     fg: (color, text) => `<${color}>${text}</${color}>`,
@@ -17,5 +18,10 @@ export class UISpy implements Pick<ExtensionUIContext, "notify" | "setStatus"> {
 
   setStatus(key: string, text: string | undefined): void {
     this.messages.push({ setStatus: [key, text] });
+  }
+
+  async select(title: string, options: ExtensionUISelectItem[]): Promise<string | undefined> {
+    this.messages.push({ select: [title, options] });
+    return this.selected;
   }
 }
