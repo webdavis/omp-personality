@@ -16,6 +16,20 @@ test("passes each warning on once in a session", () => {
   ]);
 });
 
+test("passes a warning on again once a new session starts", () => {
+  const { sut, notices } = makeSUT();
+  sut.startSession("first");
+  sut.warn("omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.");
+
+  sut.startSession("second");
+  sut.warn("omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.");
+
+  expect(notices.messages).toEqual([
+    { warn: "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent." },
+    { warn: "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent." },
+  ]);
+});
+
 test("passes every piece of information on", () => {
   const { sut, notices } = makeSUT();
 

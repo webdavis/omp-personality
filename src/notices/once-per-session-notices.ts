@@ -5,6 +5,10 @@ export class OncePerSessionNotices implements Notices {
 
   constructor(private readonly notices: Notices) {}
 
+  startSession(_session: string): void {
+    this.warned.clear();
+  }
+
   info(message: string): void {
     this.notices.info(message);
   }
