@@ -28,6 +28,14 @@ test("draws the status line as omp does", () => {
   expect(drawn).toEqual({ rows: ["feat/a-branch-name p: terse"] });
 });
 
+test("reports after omp has drawn, never while it draws", () => {
+  const { painters, reports } = makeSUT({ shown: "p: terse", chips: ["p: terse"] });
+
+  painters.draw(aStatusLine([A_BRANCH, aSegment("omp.status.status", "p: terse")]), aPaintContext(30));
+
+  expect(reports).toEqual([]);
+});
+
 function makeSUT(offered: OfferedChips | undefined) {
   const painters = new StatusLinePaintersFake();
   const pending: (() => void)[] = [];
