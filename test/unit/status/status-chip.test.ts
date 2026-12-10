@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { StatusChip } from "../../../src/status/status-chip.ts";
+import { RoomSpy } from "../../helpers/room-spy.ts";
 import { StatusSurfaceSpy } from "../../helpers/status-surface-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
@@ -24,10 +25,25 @@ test.each([
   expect(surface.messages).toEqual(["clear"]);
 });
 
+test("offers the room every tier, and shortens the chip to the richest tier it has space for", () => {
+  const { sut, surface, room } = makeSUT();
+  sut.show("terse", SHOWN);
+
+  room.layOut([false, true, true]);
+
+  expect(room.offeredChips()).toEqual({ shown: "p: terse", chips: ["personality: terse", "p: terse", "p: t"] });
+  expect(surface.messages).toEqual([
+    { show: { text: "personality: terse", color: "accent" } },
+    { show: { text: "p: terse", color: "accent" } },
+  ]);
+});
+
 function makeSUT() {
   const surface = new StatusSurfaceSpy();
-  const sut = new StatusChip(surface);
+  const room = new RoomSpy();
+  const sut = new StatusChip(surface, room);
   trackForMemoryLeaks(sut, "StatusChip");
   trackForMemoryLeaks(surface, "StatusSurfaceSpy");
-  return { sut, surface };
+  trackForMemoryLeaks(room, "RoomSpy");
+  return { sut, surface, room };
 }
