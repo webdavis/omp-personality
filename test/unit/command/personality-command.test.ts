@@ -125,6 +125,15 @@ test("shows the name, the file and the text of the personality in use", async ()
   ]);
 });
 
+test("says omp's own personality is in use while personalities are off", async () => {
+  const { sut, personalities, notices } = makeSUT();
+  personalities.inUse = undefined;
+
+  await sut.run("show");
+
+  expect(notices.messages).toEqual([{ info: "omp-personality: off. omp's own personality is in use." }]);
+});
+
 function makeSUT() {
   const personalities = new PersonalitiesSpy();
   const notices = new NoticesSpy();

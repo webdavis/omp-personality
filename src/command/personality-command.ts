@@ -1,3 +1,4 @@
+import type { Personality } from "../catalog/personality.ts";
 import type { Notices } from "../notices/notices.ts";
 import { commandInputOf } from "./command-input.ts";
 import type { Scope } from "../settings/settings.ts";
@@ -30,10 +31,7 @@ export class PersonalityCommand {
       if (restored) return this.applies(restored);
       return this.notices.warn("omp-personality: no personality was on before, so nothing changes.");
     }
-    if ("show" in input) {
-      const { name, path, text } = this.personalities.active()!;
-      return this.notices.info(`omp-personality: ${name} is in use, from ${path}:\n\n${text}`);
-    }
+    if ("show" in input) return this.show(this.personalities.active());
     if ("problem" in input) return this.notices.warn(input.problem);
     this.personalities.choose(input.name);
     if (input.save) await this.personalities.saveDefault(input.save, input.name);
@@ -42,6 +40,11 @@ export class PersonalityCommand {
 
   private applies(name: string, saved = ""): void {
     this.notices.info(`omp-personality: ${name} applies from your next message${saved}.`);
+  }
+
+  private show(active: Personality | undefined): void {
+    if (!active) return this.notices.info("omp-personality: off. omp's own personality is in use.");
+    this.notices.info(`omp-personality: ${active.name} is in use, from ${active.path}:\n\n${active.text}`);
   }
 
   private async pick(): Promise<void> {
