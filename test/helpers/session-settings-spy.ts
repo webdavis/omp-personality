@@ -4,7 +4,7 @@ import type { SessionSettings } from "../../src/session/session-settings.ts";
 
 export class SessionSettingsSpy implements SessionSettings {
   readonly messages: object[] = [];
-  resolved: ResolvedSettings = { defaults: {}, status: { showStatus: true }, notices: [] };
+  resolved: ResolvedSettings = { defaults: {}, status: { showStatus: true, statusColor: "accent" }, notices: [] };
 
   async resolve(cwd: string): Promise<ResolvedSettings> {
     this.messages.push({ resolve: cwd });

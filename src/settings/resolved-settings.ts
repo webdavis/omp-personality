@@ -1,4 +1,4 @@
-export const SETTING_NAMES = ["default", "showStatus"] as const;
+export const SETTING_NAMES = ["default", "showStatus", "statusColor"] as const;
 
 type SettingName = (typeof SETTING_NAMES)[number];
 
@@ -14,6 +14,7 @@ export interface Defaults {
 
 export interface StatusSettings {
   showStatus: boolean;
+  statusColor: string;
 }
 
 export interface ResolvedSettings {
@@ -42,7 +43,8 @@ export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings
   const defaults: Defaults = {};
   if (names.user !== undefined) defaults.user = names.user;
   if (names.project !== undefined) defaults.project = names.project;
-  return { defaults, status: { showStatus: showStatus.project ?? showStatus.user ?? true }, notices };
+  const statusColor = (project.stored.statusColor ?? user.stored.statusColor ?? "accent") as string;
+  return { defaults, status: { showStatus: showStatus.project ?? showStatus.user ?? true, statusColor }, notices };
 }
 
 function isName(value: unknown): value is string {

@@ -7,7 +7,7 @@ const PROJECT = "/repo/.omp/omp-personality.json";
 test("resolves no defaults with nothing stored", () => {
   const settings = resolvedSettingsOf({ stored: {}, from: USER }, { stored: {}, from: PROJECT });
 
-  expect(settings).toEqual({ defaults: {}, status: { showStatus: true }, notices: [] });
+  expect(settings).toEqual({ defaults: {}, status: { showStatus: true, statusColor: "accent" }, notices: [] });
 });
 
 test("keeps the user's default and the project's default apart", () => {
@@ -59,3 +59,16 @@ test("skips a showStatus that is not true or false, falling back to the next one
     ["omp-personality: showStatus in /repo/.omp/omp-personality.json must be true or false, so it is skipped."],
   ]);
 });
+
+test.each([
+  [{}, {}, "accent"],
+  [{ statusColor: "success" }, {}, "success"],
+  [{ statusColor: "success" }, { statusColor: "warning" }, "warning"],
+])(
+  "colours the status chip as the project's statusColor says, else the user's, else accent: %p %p",
+  (user, project, color) => {
+    const settings = resolvedSettingsOf({ stored: user, from: USER }, { stored: project, from: PROJECT });
+
+    expect(settings.status.statusColor).toBe(color);
+  },
+);
