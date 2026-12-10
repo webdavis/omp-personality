@@ -9,6 +9,7 @@ export interface PersonalityFile {
 export interface Personality {
   name: string;
   description?: string;
+  reminder?: string;
   text: string;
   path: string;
   source: Source;

@@ -36,6 +36,12 @@ test("reads a personality's description from its frontmatter", () => {
   expect(parsed).toMatchObject({ personality: { description: "Pragmatic, with replies kept short" } });
 });
 
+test("reads a personality's reminder from its frontmatter", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({ reminder: "Keep replies short." }));
+
+  expect(parsed).toMatchObject({ personality: { reminder: "Keep replies short." } });
+});
+
 test("keeps the text without the blank lines around it", () => {
   const parsed = parsedPersonalityOf(A_FILE, holding({}, "\nPragmatic, direct senior engineer.\n\n"));
 
