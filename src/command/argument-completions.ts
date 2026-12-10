@@ -14,8 +14,16 @@ const SUBCOMMANDS = [
 ];
 
 export function argumentCompletionsOf(prefix: string, personalities: readonly Personality[]): Completion[] {
+  const typed = prefix.slice(prefix.lastIndexOf(" ") + 1);
+  const before = prefix.slice(0, prefix.length - typed.length);
+  return candidatesAfter(before.trim(), personalities)
+    .filter(({ label }) => label.startsWith(typed))
+    .map((candidate) => ({ value: `${before}${candidate.label} `, ...candidate }));
+}
+
+function candidatesAfter(before: string, personalities: readonly Personality[]): Omit<Completion, "value">[] {
   const named = personalities.map(({ name, description }) => ({ label: name, description }));
-  return [...named, ...SUBCOMMANDS]
-    .filter(({ label }) => label.startsWith(prefix))
-    .map((candidate) => ({ value: `${candidate.label} `, ...candidate }));
+  if (before === "") return [...named, ...SUBCOMMANDS];
+  if (before === "edit") return named;
+  return [];
 }

@@ -18,3 +18,12 @@ test.each([
 ])("offers the personalities and the subcommands that start with %p", (prefix, completions) => {
   expect(argumentCompletionsOf(prefix, PERSONALITIES)).toEqual(completions);
 });
+
+test.each([
+  ["edit ", ["friendly", "terse"]],
+  ["edit t", ["terse"]],
+])("offers the personalities to edit after %p", (prefix, labels) => {
+  const completions = argumentCompletionsOf(prefix, PERSONALITIES);
+
+  expect(completions.map(({ value }) => value)).toEqual(labels.map((label) => `edit ${label} `));
+});
