@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { Glob } from "bun";
 import { basename, dirname, join, resolve } from "node:path";
-import { readImports } from "../helpers/source-imports.ts";
+import { readImports, type SourceImports } from "../helpers/source-imports.ts";
 
 type Sources = ReadonlyMap<string, string>;
 
@@ -13,6 +13,16 @@ const files = [...new Glob("**/*.ts").scanSync(srcDir)].sort();
 const sources: Sources = new Map(
   await Promise.all(files.map(async (file) => [file, await Bun.file(join(srcDir, file)).text()] as const)),
 );
+
+const importsBySource = new Map<string, SourceImports>();
+function importsOf(source: string): SourceImports {
+  const known = importsBySource.get(source);
+  if (known) return known;
+  const imports = readImports(source);
+  importsBySource.set(source, imports);
+  return imports;
+}
+for (const source of sources.values()) importsOf(source);
 
 function resolveImport(sources: Sources, file: string, specifier: string): string | undefined {
   const path = join(dirname(file), specifier);
@@ -29,7 +39,7 @@ function featureCycles(sources: Sources): string[] {
   for (const [file, source] of sources) {
     const from = featureOf(file);
     if (!from) continue;
-    for (const specifier of readImports(source).specifiers) {
+    for (const specifier of importsOf(source).specifiers) {
       if (!specifier.startsWith(".")) continue;
       const target = resolveImport(sources, file, specifier);
       const to = target && featureOf(target);
@@ -64,7 +74,7 @@ function shellViolations(sources: Sources): string[] {
       ([file]) => !shellFiles.includes(file) && !adapterPrefixes.some((prefix) => basename(file).startsWith(prefix)),
     )
     .flatMap(([file, source]) => {
-      const { specifiers, touchesProcess } = readImports(source);
+      const { specifiers, touchesProcess } = importsOf(source);
       return [
         ...specifiers
           .filter((specifier) => /^(@oh-my-pi\/|node:|bun:|bun$)/.test(specifier))
@@ -76,7 +86,7 @@ function shellViolations(sources: Sources): string[] {
 
 function unreadableImports(sources: Sources): string[] {
   return [...sources].flatMap(([file, source]) => {
-    const { specifiers, computed } = readImports(source);
+    const { specifiers, computed } = importsOf(source);
     return [
       ...specifiers
         .filter((specifier) => specifier.startsWith(".") && !resolveImport(sources, file, specifier))
