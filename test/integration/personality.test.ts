@@ -94,6 +94,18 @@ test("puts the personality picked in omp's selector in omp's prompt when /person
   expect(result.systemPrompt[0]).toContain("The terse personality.");
 });
 
+test("shows the personality chosen in the session with /personality show", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  await omp.runCommand("personality", "show");
+
+  expect(omp.notifications.at(-1)).toBe(
+    "omp-personality: terse is in use, from /bundled/terse.md:\n\nThe terse personality.",
+  );
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
