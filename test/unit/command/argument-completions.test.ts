@@ -1,0 +1,20 @@
+import { expect, test } from "bun:test";
+import { argumentCompletionsOf } from "../../../src/command/argument-completions.ts";
+import { aPersonality } from "../../helpers/personalities.ts";
+
+const PERSONALITIES = [aPersonality("friendly"), { ...aPersonality("terse"), description: "Short replies" }];
+const FRIENDLY = { value: "friendly ", label: "friendly", description: undefined };
+const TERSE = { value: "terse ", label: "terse", description: "Short replies" };
+const OFF = { value: "off ", label: "off", description: "Go back to omp's own personality" };
+const ON = { value: "on ", label: "on", description: "Turn the personality used before off back on" };
+const SHOW = { value: "show ", label: "show", description: "Show the personality in use" };
+const EDIT = { value: "edit ", label: "edit", description: "Open a personality in your editor" };
+
+test.each([
+  ["", [FRIENDLY, TERSE, OFF, ON, SHOW, EDIT]],
+  ["t", [TERSE]],
+  ["o", [OFF, ON]],
+  ["pirate", []],
+])("offers the personalities and the subcommands that start with %p", (prefix, completions) => {
+  expect(argumentCompletionsOf(prefix, PERSONALITIES)).toEqual(completions);
+});
