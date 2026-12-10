@@ -21,6 +21,21 @@ test(
   LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST,
 );
 
+test(
+  "omp hands each message the model switched to since the one before",
+  async () => {
+    const { omp, use } = await makeSUT();
+    use("anthropic", "claude-opus-4-5");
+    await omp.emit({ type: "session_start" });
+
+    use("openai", "gpt-5");
+    const result = await omp.emitBeforeAgentStart("Rename the file.", undefined, OMP_PROMPT);
+
+    expect(result?.systemPrompt?.[0]).toBe("# Personality\nThe gpt personality.\n\n⁂ Runtime");
+  },
+  LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST,
+);
+
 async function makeSUT() {
   const { ExtensionRunner } = await import("@oh-my-pi/pi-coding-agent/extensibility/extensions/runner");
   const { ExtensionRuntime, loadExtensionFromFactory } =
@@ -34,7 +49,7 @@ async function makeSUT() {
   const omp = new ExtensionRunner([extension], runtime, project, SessionManager.inMemory(project), {} as never);
   let model = getBundledModel("anthropic", "claude-opus-4-5");
   omp.initialize({} as never, { getModel: () => model } as never);
-  const use = (provider: "anthropic", id: string) => {
+  const use = (provider: "anthropic" | "openai", id: string) => {
     model = getBundledModel(provider, id);
   };
   return { omp, use };
