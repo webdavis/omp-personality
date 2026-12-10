@@ -26,7 +26,9 @@ export class PersonalityCatalog implements CatalogLoader {
     };
   }
 
-  async editablePathOf(_cwd: string, personality: Personality): Promise<string> {
-    return personality.path;
+  async editablePathOf(cwd: string, personality: Personality): Promise<string> {
+    if (personality.source !== "bundled") return personality.path;
+    const user = this.foldersOf(cwd).find(({ source }) => source === "user")!;
+    return this.files.copy(personality.path, user.path);
   }
 }

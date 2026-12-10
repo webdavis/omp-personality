@@ -53,6 +53,15 @@ test.each(["project", "user"] as const)("edits a %s personality in its own file"
   expect(files.messages).toEqual([]);
 });
 
+test("copies a bundled personality into the user's folder, and edits the copy", async () => {
+  const { sut, files } = makeSUT();
+
+  const path = await sut.editablePathOf("/repo", aPersonality("terse", "bundled"));
+
+  expect(path).toBe("/agent/personalities/terse.md");
+  expect(files.messages).toEqual([{ copy: ["/bundled/terse.md", "/agent/personalities"] }]);
+});
+
 function makeSUT() {
   const files = new PersonalityFilesSpy();
   const sut = new PersonalityCatalog(files, bodyOnly, (cwd) => [
