@@ -18,6 +18,7 @@ export class OmpSpy {
   agentKind: "main" | "sub" = "main";
   cwd = "/repo";
   selected: string | undefined;
+  model: { provider: string; id: string } | undefined;
   private readonly handlers = new Map<string, Handler>();
   private readonly commands = new Map<string, CommandOptions>();
 
@@ -52,6 +53,7 @@ export class OmpSpy {
     return {
       cwd: this.cwd,
       hasUI: true,
+      model: this.model,
       agent: { kind: this.agentKind, id: "Main", name: "main" },
       sessionManager: { getBranch: () => this.entries },
       ui: {

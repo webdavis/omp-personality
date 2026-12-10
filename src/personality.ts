@@ -41,7 +41,7 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
   const start = async (_event: unknown, ctx: ExtensionContext) => {
     if (!isMain(ctx)) return;
     current = ctx;
-    await session.start(ctx.cwd, ctx.sessionManager.getBranch());
+    await session.start(ctx.cwd, ctx.sessionManager.getBranch(), modelIdOf(ctx));
   };
   omp.on("session_start", start);
   omp.on("session_switch", start);
@@ -66,6 +66,10 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
       return new PersonalityCommand(session, notices, new OmpPicker(() => ctx.ui), editor).run(args);
     },
   });
+}
+
+function modelIdOf({ model }: Pick<ExtensionContext, "model">): string | undefined {
+  return model && `${model.provider}/${model.id}`;
 }
 
 function isMain(ctx: Pick<ExtensionContext, "agent">): boolean {

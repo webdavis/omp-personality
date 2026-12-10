@@ -39,6 +39,17 @@ test("reminds the model of the personality's reminder next to each message, out 
   });
 });
 
+test("puts the personality whose models match omp's model in omp's prompt", async () => {
+  const { omp, catalog } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("claude"), models: ["anthropic/claude-*"] }], problems: [] };
+  omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
+  await omp.emit("session_start");
+
+  const result = (await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT })) as { systemPrompt: string[] };
+
+  expect(result.systemPrompt[0]).toContain("The claude personality.");
+});
+
 test("leaves a subagent's prompt to omp", async () => {
   const { omp } = makeSUT();
   await omp.emit("session_start");
