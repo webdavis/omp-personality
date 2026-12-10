@@ -6,7 +6,7 @@ import { NodePersonalityFiles } from "./catalog/node-personality-files.ts";
 import { ompFrontmatterWith } from "./catalog/omp-frontmatter.ts";
 import { personalityFoldersWith } from "./catalog/omp-personality-folders.ts";
 import { PersonalityCatalog } from "./catalog/personality-catalog.ts";
-import { CHOICE_ENTRY } from "./choice/session-entries.ts";
+import { CHOICE_ENTRY } from "./choice/choice.ts";
 import { argumentCompletionsOf } from "./command/argument-completions.ts";
 import { OmpEditor } from "./command/omp-editor.ts";
 import { OmpPicker } from "./command/omp-picker.ts";

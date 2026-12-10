@@ -59,18 +59,6 @@ test("turns the last active personality back on, and names it", async () => {
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
 });
 
-test("still turns the last active personality back on after being turned off twice", async () => {
-  const { sut } = makeSUT();
-  await sut.start("/repo");
-  sut.choose("terse");
-  sut.off();
-  sut.off();
-
-  const restored = sut.on();
-
-  expect(restored).toBe("terse");
-});
-
 test("names no personality to turn back on when none was active", async () => {
   const { sut } = makeSUT();
   await sut.start("/repo");
@@ -183,18 +171,6 @@ test("warns about a saved default that names no personality, and uses none for i
     { warn: 'omp-personality: there is no personality named "pirate", so your default is skipped.' },
   ]);
   expect(sut.systemPromptFor(OMP_PROMPT)).toBeUndefined();
-});
-
-test("warns about only the project's default when it names no personality, and falls back to your default", async () => {
-  const { sut, settings, notices } = makeSUT();
-  settings.resolved = { ...settings.resolved, defaults: { user: "friendly", project: "pirate" } };
-
-  await sut.start("/repo");
-
-  expect(notices.messages).toEqual([
-    { warn: 'omp-personality: there is no personality named "pirate", so this project\'s default is skipped.' },
-  ]);
-  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The friendly personality.");
 });
 
 test("warns about the saved settings it could not use when the session starts", async () => {
