@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { catalogOf } from "../../../src/catalog/catalog.ts";
 import { activePersonalityOf } from "../../../src/choice/active-personality.ts";
 import { aPersonality } from "../../helpers/personalities.ts";
 
@@ -106,6 +107,19 @@ test("is the project's personality matching the current model over the project's
     personalities: [...CATALOG, claude],
     defaults: { project: "terse" },
     model: "anthropic/claude-opus-4-5",
+  });
+
+  expect(active).toEqual(claude);
+});
+
+test("is the first by name of the catalog's personalities in one scope that match the current model", () => {
+  const sonnet = { ...aPersonality("sonnet", "user"), models: ["anthropic/*"] };
+  const claude = { ...aPersonality("claude", "user"), models: ["anthropic/claude-*"] };
+
+  const active = activePersonalityOf({
+    choice: undefined,
+    personalities: catalogOf([sonnet, claude]),
+    model: "anthropic/claude-sonnet-4-5",
   });
 
   expect(active).toEqual(claude);
