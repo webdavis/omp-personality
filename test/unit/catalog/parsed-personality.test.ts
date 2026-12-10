@@ -64,6 +64,7 @@ test("names the file as malformed when its frontmatter cannot be read", () => {
 test.each([
   ["name", { name: 7 }, "name must be text"],
   ["description", { description: ["short"] }, "description must be text"],
+  ["reminder", { reminder: 3 }, "reminder must be text"],
 ])("names the file as malformed when its %s has the wrong type", (_, fields, reason) => {
   const parsed = parsedPersonalityOf(A_FILE, holding(fields));
 
