@@ -105,6 +105,15 @@ test("lists the personalities with their descriptions, plus off, in a picker, an
   expect(notices.messages).toEqual([{ info: "omp-personality: terse applies from your next message." }]);
 });
 
+test("changes nothing when the picker is closed without a pick", async () => {
+  const { sut, personalities, picker, notices } = makeSUT();
+  picker.picked = undefined;
+
+  await sut.run("");
+
+  expect([personalities.messages, notices.messages]).toEqual([[], []]);
+});
+
 function makeSUT() {
   const personalities = new PersonalitiesSpy();
   const notices = new NoticesSpy();

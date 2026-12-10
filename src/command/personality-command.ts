@@ -14,7 +14,7 @@ export class PersonalityCommand {
   ) {}
 
   async run(args: string): Promise<void> {
-    if (args.trim() === "") return this.run((await this.pick())!);
+    if (args.trim() === "") return this.pick();
     const input = commandInputOf(
       args,
       this.personalities.all().map(({ name }) => name),
@@ -40,11 +40,12 @@ export class PersonalityCommand {
     this.notices.info(`omp-personality: ${name} applies from your next message${saved}.`);
   }
 
-  private pick(): Promise<string | undefined> {
+  private async pick(): Promise<void> {
     const options = this.personalities.all().map(({ name, description }) => ({ label: name, description }));
-    return this.picker.pick("omp-personality: choose a personality for this session", [
+    const picked = await this.picker.pick("omp-personality: choose a personality for this session", [
       ...options,
       { label: "off", description: "omp's own personality" },
     ]);
+    if (picked) await this.run(picked);
   }
 }
