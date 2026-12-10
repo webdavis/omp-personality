@@ -18,7 +18,10 @@ export class StatusChip implements ActiveStatus {
   show(name: string | undefined, settings: StatusSettings): void {
     this.watchTheRoom();
     this.reshow = () => this.show(name, settings);
-    if (name === undefined || !settings.showStatus) return this.surface.clear();
+    if (name === undefined || !settings.showStatus) {
+      this.offered = undefined;
+      return this.surface.clear();
+    }
     const chips = TIERS_RICHEST_FIRST.map((tier) => chipTextOf(name, tier));
     const text = chipTextOf(name, this.tierWithRoom);
     this.offered = { shown: text, chips };

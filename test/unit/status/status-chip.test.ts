@@ -38,6 +38,15 @@ test("offers the room every tier, and shortens the chip to the richest tier it h
   ]);
 });
 
+test("offers the room nothing once the chip is hidden", () => {
+  const { sut, room } = makeSUT();
+  sut.show("terse", SHOWN);
+
+  sut.show(undefined, SHOWN);
+
+  expect(room.offeredChips()).toBeUndefined();
+});
+
 function makeSUT() {
   const surface = new StatusSurfaceSpy();
   const room = new RoomSpy();
