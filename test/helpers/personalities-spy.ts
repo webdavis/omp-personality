@@ -38,7 +38,8 @@ export class PersonalitiesSpy implements Personalities {
     return `/user/${name}.md`;
   }
 
-  async reload(): Promise<void> {
+  async reload(): Promise<readonly string[]> {
     this.messages.push({ reload: true });
+    return [];
   }
 }

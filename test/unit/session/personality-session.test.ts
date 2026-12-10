@@ -148,6 +148,16 @@ test("follows a change of model to the personality whose models match the new on
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The gpt personality.");
 });
 
+test("warns about the personality files the catalog skipped when the session starts", async () => {
+  const { sut, catalog, notices } = makeSUT();
+  const problem = "omp-personality: /user/terse.md is malformed, so it is skipped: models must be a list of model ids";
+  catalog.catalog = { personalities: [aPersonality("friendly")], problems: [problem] };
+
+  await sut.start("/repo");
+
+  expect(notices.messages).toEqual([{ warn: problem }]);
+});
+
 test("warns about the saved settings it could not use when the session starts", async () => {
   const { sut, settings, notices } = makeSUT();
   const notice = "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped.";

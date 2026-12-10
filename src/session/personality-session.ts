@@ -36,10 +36,10 @@ export class PersonalitySession implements Personalities {
   async start(cwd: string, entries: readonly SessionEntry[] = [], model?: string): Promise<void> {
     this.cwd = cwd;
     this.model = model;
-    await this.reload();
+    const problems = await this.reload();
     const settings = await this.settings.resolve(cwd);
     this.defaults = settings.defaults;
-    for (const notice of settings.notices) this.notices.warn(notice);
+    for (const notice of [...problems, ...settings.notices]) this.notices.warn(notice);
     this.choice = choiceOf(entries);
     this.statusSettings = settings.status;
     this.reminders = settings.reminders;
@@ -53,8 +53,10 @@ export class PersonalitySession implements Personalities {
     this.showStatus();
   }
 
-  async reload(): Promise<void> {
-    this.personalities = (await this.catalog.load(this.cwd)).personalities;
+  async reload(): Promise<readonly string[]> {
+    const { personalities, problems } = await this.catalog.load(this.cwd);
+    this.personalities = personalities;
+    return problems;
   }
 
   choose(name: string): void {
