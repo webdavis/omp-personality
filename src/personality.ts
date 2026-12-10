@@ -49,6 +49,7 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
   omp.on("session_tree", start);
   omp.on("before_agent_start", ({ systemPrompt }, ctx) => {
     if (!isMain(ctx)) return;
+    session.useModel(modelIdOf(ctx));
     const replaced = session.systemPromptFor(systemPrompt);
     const reminder = session.reminder();
     if (!replaced && !reminder) return;
