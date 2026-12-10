@@ -52,7 +52,7 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
     return replaced && { systemPrompt: replaced };
   });
   omp.registerCommand("personality", {
-    description: "Swap omp's personality for this session: /personality <name>, off or on",
+    description: "Swap omp's personality for this session: /personality <name>, off, on, show or edit <name>",
     getArgumentCompletions: (prefix) => argumentCompletionsOf(prefix, session.all()),
     handler: (args, ctx) => {
       current = ctx;
