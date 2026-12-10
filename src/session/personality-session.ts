@@ -7,7 +7,7 @@ import { choiceOf, type SessionEntry } from "../choice/session-entries.ts";
 import type { Personalities } from "../command/personalities.ts";
 import type { Notices } from "../notices/notices.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
-import type { Defaults } from "../settings/resolved-settings.ts";
+import type { Defaults, StatusSettings } from "../settings/resolved-settings.ts";
 import type { Scope } from "../settings/settings.ts";
 import type { ActiveStatus } from "./active-status.ts";
 import type { SessionSettings } from "./session-settings.ts";
@@ -16,6 +16,7 @@ export class PersonalitySession implements Personalities {
   private personalities: readonly Personality[] = [];
   private choice: Choice;
   private defaults: Defaults = {};
+  private statusSettings!: StatusSettings;
   private cwd = "";
 
   constructor(
@@ -33,7 +34,8 @@ export class PersonalitySession implements Personalities {
     this.defaults = settings.defaults;
     for (const notice of settings.notices) this.notices.warn(notice);
     this.choice = choiceOf(entries);
-    this.status.show(this.active()?.name, settings.status);
+    this.statusSettings = settings.status;
+    this.showStatus();
   }
 
   choose(name: string): void {
@@ -47,6 +49,7 @@ export class PersonalitySession implements Personalities {
   private make(choice: Choice): void {
     this.choice = choice;
     this.log.record(choice);
+    this.showStatus();
   }
 
   on(): string | undefined {
@@ -62,6 +65,7 @@ export class PersonalitySession implements Personalities {
   async saveDefault(scope: Scope, name: string | undefined): Promise<void> {
     await this.settings.saveDefault(this.cwd, scope, name);
     this.defaults = { ...this.defaults, [scope]: name };
+    this.showStatus();
   }
 
   names(): string[] {
@@ -71,6 +75,10 @@ export class PersonalitySession implements Personalities {
   systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {
     const active = this.active();
     return active && withPersonality(systemPrompt, active.text);
+  }
+
+  private showStatus(): void {
+    this.status.show(this.active()?.name, this.statusSettings);
   }
 
   private active(): Personality | undefined {

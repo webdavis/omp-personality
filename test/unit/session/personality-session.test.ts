@@ -133,6 +133,26 @@ test("shows the active personality on the status line as the saved settings say,
   expect(status.messages).toEqual([["friendly", { showStatus: true, statusColor: "success" }]]);
 });
 
+test("shows the active personality on the status line after each change", async () => {
+  const { sut, settings, status } = makeSUT();
+  const shown = { showStatus: true, statusColor: "success" };
+  settings.resolved = { ...settings.resolved, status: shown };
+  await sut.start("/repo");
+
+  sut.choose("terse");
+  sut.off();
+  await sut.saveDefault("user", "friendly");
+  sut.on();
+
+  expect(status.messages).toEqual([
+    [undefined, shown],
+    ["terse", shown],
+    [undefined, shown],
+    [undefined, shown],
+    ["terse", shown],
+  ]);
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();
