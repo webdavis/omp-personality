@@ -1,15 +1,25 @@
 import type { Expected, Problem } from "../notices/notice.ts";
 
-export const SETTING_NAMES = [
-  "default",
-  "showStatus",
-  "statusColor",
-  "reminders",
-  "showReplyLength",
-  "replyLengthOver",
-] as const;
+interface Setting<T> {
+  isValid: (value: unknown) => value is T;
+  expected: Expected;
+  fallback: T;
+}
 
-type SettingName = (typeof SETTING_NAMES)[number];
+const SETTINGS = {
+  default: settingOf<string | undefined>(isName, "personality", undefined),
+  showStatus: settingOf(isBoolean, "boolean", true),
+  statusColor: settingOf(isName, "colour", "accent"),
+  reminders: settingOf(isBoolean, "boolean", true),
+  showReplyLength: settingOf(isBoolean, "boolean", true),
+  replyLengthOver: settingOf(isCount, "count", 5),
+};
+
+type SettingName = keyof typeof SETTINGS;
+
+type ValueOf<Name extends SettingName> = (typeof SETTINGS)[Name]["fallback"];
+
+export const SETTING_NAMES = Object.keys(SETTINGS) as SettingName[];
 
 export interface StoredSettings {
   stored: Record<string, unknown>;
@@ -40,42 +50,37 @@ export interface ResolvedSettings {
 }
 
 interface Scoped<T> {
-  user?: T;
-  project?: T;
+  user: T | undefined;
+  project: T | undefined;
+  value: T;
 }
+
+type Resolution = { [Name in SettingName]: Scoped<ValueOf<Name>> };
 
 export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings): ResolvedSettings {
   const problems: Problem[] = [];
-  const scoped = <T>(name: SettingName, isValid: (value: unknown) => value is T, expected: Expected): Scoped<T> => {
-    const valueIn = ({ stored, from }: StoredSettings): T | undefined => {
+  const scoped = <Name extends SettingName>(name: Name): Scoped<ValueOf<Name>> => {
+    const { isValid, expected, fallback } = SETTINGS[name] as Setting<ValueOf<Name>>;
+    const valueIn = ({ stored, from }: StoredSettings): ValueOf<Name> | undefined => {
       const value = stored[name];
       if (value === undefined || isValid(value)) return value;
       problems.push({ kind: "invalid setting", setting: name, from, expected });
     };
-    return { user: valueIn(user), project: valueIn(project) };
+    const values = { user: valueIn(user), project: valueIn(project) };
+    return { ...values, value: values.project ?? values.user ?? fallback };
   };
-  const names = scoped("default", isName, "personality");
-  const showStatus = scoped("showStatus", isBoolean, "boolean");
-  const statusColor = scoped("statusColor", isName, "colour");
-  const reminders = scoped("reminders", isBoolean, "boolean");
-  const showReplyLength = scoped("showReplyLength", isBoolean, "boolean");
-  const replyLengthOver = scoped("replyLengthOver", isCount, "count");
-  const defaults: Defaults = {};
-  if (names.user !== undefined) defaults.user = names.user;
-  if (names.project !== undefined) defaults.project = names.project;
+  const resolved = Object.fromEntries(SETTING_NAMES.map((name) => [name, scoped(name)])) as Resolution;
   return {
-    defaults,
-    status: {
-      showStatus: showStatus.project ?? showStatus.user ?? true,
-      statusColor: statusColor.project ?? statusColor.user ?? "accent",
-    },
-    reminders: reminders.project ?? reminders.user ?? true,
-    replyLength: {
-      show: showReplyLength.project ?? showReplyLength.user ?? true,
-      over: replyLengthOver.project ?? replyLengthOver.user ?? 5,
-    },
+    defaults: { user: resolved.default.user, project: resolved.default.project },
+    status: { showStatus: resolved.showStatus.value, statusColor: resolved.statusColor.value },
+    reminders: resolved.reminders.value,
+    replyLength: { show: resolved.showReplyLength.value, over: resolved.replyLengthOver.value },
     problems,
   };
+}
+
+function settingOf<T>(isValid: (value: unknown) => value is T, expected: Expected, fallback: T): Setting<T> {
+  return { isValid, expected, fallback };
 }
 
 function isName(value: unknown): value is string {
