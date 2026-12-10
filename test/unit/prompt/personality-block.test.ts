@@ -14,3 +14,11 @@ test("puts the personality's text in place of the text in omp's personality bloc
 
   expect(replaced).toEqual([`${BEFORE}# Personality\nWarm, supportive collaborator.${AFTER}`, "the next block"]);
 });
+
+test("finds nothing to replace when omp's prompt has no personality block", () => {
+  const prompt = [`${BEFORE.trimEnd()}${AFTER}`];
+
+  const replaced = withPersonality(prompt, "Warm, supportive collaborator.");
+
+  expect(replaced).toBeUndefined();
+});
