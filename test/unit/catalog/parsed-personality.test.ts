@@ -30,6 +30,12 @@ test("names a personality after its file when its frontmatter names none", () =>
   });
 });
 
+test("keeps the text without the blank lines around it", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({}, "\nPragmatic, direct senior engineer.\n\n"));
+
+  expect(parsed).toMatchObject({ personality: { text: "Pragmatic, direct senior engineer." } });
+});
+
 test("names the file as malformed when its frontmatter cannot be read", () => {
   const unreadable: Frontmatter = () => {
     throw new Error("bad indentation of a mapping entry");
