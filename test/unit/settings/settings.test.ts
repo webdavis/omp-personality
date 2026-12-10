@@ -55,6 +55,17 @@ test("saves a default personality where the scope keeps it, for the project it r
   ]);
 });
 
+test("keeps the defaults it resolved and saved, for the session to read", async () => {
+  const { sut, user, project } = makeSUT();
+  user.stored = { default: "friendly" };
+  project.stored = { default: "terse" };
+  await sut.resolve("/repo");
+
+  await sut.saveDefault("project", "pragmatic");
+
+  expect(sut.defaults).toEqual({ user: "friendly", project: "pragmatic" });
+});
+
 function makeSUT() {
   const user = new SettingsStoreSpy("omp's plugin settings");
   const project = new SettingsStoreSpy("/repo/.omp/omp-personality.json");
