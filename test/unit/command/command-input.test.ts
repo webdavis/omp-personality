@@ -40,6 +40,7 @@ test.each([
   ["terse --everywhere", 'omp-personality: /personality has no option "--everywhere". Use --save or --project.'],
   ["terse --save --project", "omp-personality: use one of --save or --project, not both."],
   ["on --save", "omp-personality: on takes no option."],
+  ["show --project", "omp-personality: show takes no option."],
 ])("names the problem with the options in %s and changes nothing", (args, problem) => {
   expect(commandInputOf(args, NAMES)).toEqual({ problem });
 });

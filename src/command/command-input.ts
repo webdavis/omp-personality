@@ -17,7 +17,9 @@ export function commandInputOf(args: string, names: readonly string[]): CommandI
   if (flags.length > 1) return { problem: "omp-personality: use one of --save or --project, not both." };
   const save = flags[0] === undefined ? {} : { save: SCOPE_OF_FLAG[flags[0]]! };
   if (input === "off") return { off: true, ...save };
-  if (input === "on") return flags.length > 0 ? { problem: "omp-personality: on takes no option." } : { on: true };
+  if (["on", "show"].includes(input) && flags.length > 0)
+    return { problem: `omp-personality: ${input} takes no option.` };
+  if (input === "on") return { on: true };
   if (input === "show") return { show: true };
   if (names.includes(input)) return { name: input, ...save };
   const choices = `Choose one of: ${[...names, "off", "on"].join(", ")}.`;
