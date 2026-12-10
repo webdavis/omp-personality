@@ -47,6 +47,18 @@ test.each(["session_start", "session_switch", "session_branch", "session_tree"])
   },
 );
 
+test("saves the personality chosen with --project as the project's default", async () => {
+  const { omp, settings } = makeSUT();
+  await omp.emit("session_start");
+
+  await omp.runCommand("personality", "terse --project");
+
+  expect(settings.messages).toEqual([{ resolve: "/repo" }, { saveDefault: ["/repo", "project", "terse"] }]);
+  expect(omp.notifications).toEqual([
+    "omp-personality: terse applies from your next message, and is now this project's default.",
+  ]);
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
