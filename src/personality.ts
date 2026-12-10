@@ -12,6 +12,7 @@ import { OmpEditor } from "./command/omp-editor.ts";
 import { OmpPicker } from "./command/omp-picker.ts";
 import { PersonalityCommand } from "./command/personality-command.ts";
 import { OmpNotices } from "./notices/omp-notices.ts";
+import { OncePerSessionNotices } from "./notices/once-per-session-notices.ts";
 import { finalReplyOf } from "./reply-length/omp-final-reply.ts";
 import { PersonalitySession } from "./session/personality-session.ts";
 import type { SessionSettings } from "./session/session-settings.ts";
@@ -38,7 +39,7 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
   const notices = new OmpNotices(() => current!.ui);
   const log = { record: (choice: unknown) => omp.appendEntry(CHOICE_ENTRY, choice) };
   const status = new StatusChip(new OmpStatusSurface(() => current!.ui), statusLineRoom, notices);
-  const session = new PersonalitySession(catalog, log, settings, notices, status);
+  const session = new PersonalitySession(catalog, log, settings, new OncePerSessionNotices(notices), status);
   const start = async (_event: unknown, ctx: ExtensionContext) => {
     if (!isMain(ctx)) return;
     current = ctx;

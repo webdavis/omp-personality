@@ -17,6 +17,7 @@ export class OmpSpy {
   entries: Entry[] = [];
   agentKind: "main" | "sub" = "main";
   cwd = "/repo";
+  sessionId = "first";
   selected: string | undefined;
   model: { provider: string; id: string } | undefined;
   private readonly handlers = new Map<string, Handler>();
@@ -55,7 +56,7 @@ export class OmpSpy {
       hasUI: true,
       model: this.model,
       agent: { kind: this.agentKind, id: "Main", name: "main" },
-      sessionManager: { getBranch: () => this.entries },
+      sessionManager: { getBranch: () => this.entries, getSessionId: () => this.sessionId },
       ui: {
         notify: (message: string) => {
           this.notifications.push(message);

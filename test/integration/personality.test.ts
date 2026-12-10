@@ -123,6 +123,19 @@ test("warns about saved settings it could not use when the session starts", asyn
   expect(omp.notifications).toEqual(["omp-personality: /repo/.omp/omp-personality.json cannot be read."]);
 });
 
+test("warns about the saved settings it could not use once in a session", async () => {
+  const { omp, settings } = makeSUT();
+  settings.resolved = {
+    ...settings.resolved,
+    notices: ["omp-personality: /repo/.omp/omp-personality.json cannot be read."],
+  };
+  await omp.emit("session_start");
+
+  await omp.emit("session_tree");
+
+  expect(omp.notifications).toEqual(["omp-personality: /repo/.omp/omp-personality.json cannot be read."]);
+});
+
 test("shows the personality chosen with /personality on omp's status line, shortened to the room it has", async () => {
   const { omp, room } = makeSUT();
   await omp.emit("session_start");
