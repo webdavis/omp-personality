@@ -27,3 +27,11 @@ test("is the user's default when the session chose none", () => {
 
   expect(active).toEqual(aPersonality("friendly"));
 });
+
+test("is the project's default over the user's", () => {
+  const defaults = { user: "friendly", project: "terse" };
+
+  const active = activePersonalityOf({ choice: undefined, personalities: CATALOG, defaults });
+
+  expect(active).toEqual(aPersonality("terse"));
+});

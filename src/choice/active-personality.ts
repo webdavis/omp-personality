@@ -12,5 +12,5 @@ export function activePersonalityOf({ choice, personalities, defaults = {} }: Ca
   const named = (name: string | undefined) => personalities.find((personality) => personality.name === name);
   if (choice && "name" in choice) return named(choice.name);
   if (choice) return undefined;
-  return named(defaults.user);
+  return named(defaults.project) ?? named(defaults.user);
 }
