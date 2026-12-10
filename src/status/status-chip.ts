@@ -7,7 +7,7 @@ import type { StatusSurface } from "./status-surface.ts";
 
 export class StatusChip implements ActiveStatus {
   private watching = false;
-  private tierWithRoom: ChipTier = "whole label";
+  private tierWithRoom: ChipTier = "whole label with reply length";
   private offered: OfferedChips | undefined;
   private reshow = () => {};
   private readonly warnedColors = new Set<string>();
@@ -25,8 +25,8 @@ export class StatusChip implements ActiveStatus {
       this.offered = undefined;
       return this.surface.clear();
     }
-    const chips = TIERS_RICHEST_FIRST.map((tier) => chipTextOf(name, tier));
-    const text = chipTextOf(name, this.tierWithRoom);
+    const chips = TIERS_RICHEST_FIRST.map((tier) => chipTextOf(name, tier, undefined));
+    const text = chipTextOf(name, this.tierWithRoom, undefined);
     this.offered = { shown: text, chips };
     this.surface.show({ text, color: this.colorOf(settings.statusColor) });
   }

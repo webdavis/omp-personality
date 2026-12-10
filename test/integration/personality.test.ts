@@ -129,7 +129,7 @@ test("shows the personality chosen with /personality on omp's status line, short
   await omp.runCommand("personality", "terse");
   const whole = omp.status;
 
-  room.layOut([false, true, true]);
+  room.layOut([false, false, true, true]);
 
   expect([whole, omp.status]).toEqual(["<accent>personality: terse</accent>", "<accent>p: terse</accent>"]);
 });

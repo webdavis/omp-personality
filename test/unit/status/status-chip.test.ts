@@ -30,9 +30,12 @@ test("offers the room every tier, and shortens the chip to the richest tier it h
   const { sut, surface, room } = makeSUT();
   sut.show("terse", SHOWN);
 
-  room.layOut([false, true, true]);
+  room.layOut([false, false, true, true]);
 
-  expect(room.offeredChips()).toEqual({ shown: "p: terse", chips: ["personality: terse", "p: terse", "p: t"] });
+  expect(room.offeredChips()).toEqual({
+    shown: "p: terse",
+    chips: ["personality: terse", "personality: terse", "p: terse", "p: t"],
+  });
   expect(surface.messages).toEqual([
     { show: { text: "personality: terse", color: "accent" } },
     { show: { text: "p: terse", color: "accent" } },
