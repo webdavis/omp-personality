@@ -1,0 +1,30 @@
+import { expect, test } from "bun:test";
+import { OmpPluginSettings } from "../../../src/settings/omp-plugin-settings.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("reads what omp has stored for this plugin in the project it is given", async () => {
+  const { sut, messages } = makeSUT();
+
+  const settings = await sut.read("/repo");
+
+  expect([settings, messages]).toEqual([{ default: "terse" }, [["read", "@webdavis/omp-personality", "/repo"]]]);
+});
+
+function makeSUT() {
+  const messages: unknown[][] = [];
+  const manager = {
+    setPluginSetting: async (...args: unknown[]) => {
+      messages.push(["set", ...args]);
+    },
+    deletePluginSetting: async (...args: unknown[]) => {
+      messages.push(["delete", ...args]);
+    },
+  };
+  const read = async (...args: unknown[]) => {
+    messages.push(["read", ...args]);
+    return { default: "terse" };
+  };
+  const sut = new OmpPluginSettings(read, () => manager);
+  trackForMemoryLeaks(sut, "OmpPluginSettings");
+  return { sut, messages };
+}
