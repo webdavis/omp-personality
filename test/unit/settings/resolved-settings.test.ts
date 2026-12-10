@@ -98,3 +98,15 @@ test.each([
 
   expect(settings.reminders).toBe(sent);
 });
+
+test("skips a reminders that is not true or false, falling back to the next one, with a notice naming where it is", () => {
+  const settings = resolvedSettingsOf(
+    { stored: { reminders: false }, from: USER },
+    { stored: { reminders: "off" }, from: PROJECT },
+  );
+
+  expect([settings.reminders, settings.notices]).toEqual([
+    false,
+    ["omp-personality: reminders in /repo/.omp/omp-personality.json must be true or false, so it is skipped."],
+  ]);
+});
