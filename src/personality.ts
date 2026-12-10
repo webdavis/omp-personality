@@ -12,6 +12,7 @@ import { OmpEditor } from "./command/omp-editor.ts";
 import { OmpPicker } from "./command/omp-picker.ts";
 import { PersonalityCommand } from "./command/personality-command.ts";
 import { OmpNotices } from "./notices/omp-notices.ts";
+import { finalReplyOf } from "./reply-length/omp-final-reply.ts";
 import { PersonalitySession } from "./session/personality-session.ts";
 import type { SessionSettings } from "./session/session-settings.ts";
 import { NodeProjectSettings } from "./settings/node-project-settings.ts";
@@ -57,6 +58,9 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
       systemPrompt: replaced,
       message: reminder ? { customType: "omp-personality-reminder", content: reminder, display: false } : undefined,
     };
+  });
+  omp.on("agent_end", ({ messages }) => {
+    session.replied(finalReplyOf(messages)!);
   });
   omp.registerCommand("personality", {
     description: "Swap omp's personality for this session: /personality <name>, off, on, show or edit <name>",

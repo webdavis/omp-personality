@@ -193,6 +193,16 @@ test("completes /personality with the personalities the session knows", async ()
   expect(completions).toEqual(["edit friendly ", "edit terse "]);
 });
 
+test("shows the average length of the agent's replies on omp's status line after each reply", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  await omp.emit("agent_end", { messages: aConversationEndingWith("Renamed notes.md to todo.md.") });
+
+  expect(omp.status).toBe("<accent>personality: terse · 4w</accent>");
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
@@ -202,4 +212,11 @@ function makeSUT() {
   personalityWith(omp as never, { catalog, settings, statusLineRoom: room, externalEditor });
   trackForMemoryLeaks(omp, "OmpSpy");
   return { omp, catalog, settings, room, externalEditor };
+}
+
+function aConversationEndingWith(reply: string) {
+  return [
+    { role: "user", content: "Rename the file." },
+    { role: "assistant", content: [{ type: "text", text: reply }] },
+  ];
 }
