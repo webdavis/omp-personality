@@ -8,7 +8,7 @@ export function parsedPersonalityOf(file: PersonalityFile, frontmatter: Frontmat
     const { fields, body } = frontmatter(file.text);
     const name = textOf(fields, "name") ?? fileNameOf(file.path);
     const description = textOf(fields, "description");
-    const reminder = textOf(fields, "reminder");
+    const reminder = oneLineOf(fields, "reminder");
     return { personality: { name, description, reminder, text: body.trim(), path: file.path, source: file.source } };
   } catch (error) {
     return { problem: `omp-personality: ${file.path} is malformed, so it is skipped: ${(error as Error).message}` };
@@ -19,6 +19,12 @@ function textOf(fields: Record<string, unknown>, name: string): string | undefin
   const value = fields[name];
   if (value === undefined || typeof value === "string") return value;
   throw new Error(`${name} must be text`);
+}
+
+function oneLineOf(fields: Record<string, unknown>, name: string): string | undefined {
+  const text = textOf(fields, name);
+  if (text?.includes("\n")) throw new Error(`${name} must be one line`);
+  return text;
 }
 
 function fileNameOf(path: string): string {

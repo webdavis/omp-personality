@@ -73,6 +73,15 @@ test.each([
   });
 });
 
+test("names the file as malformed when its reminder is more than one line", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({ reminder: "Keep replies short.\nAnd plain.\n" }));
+
+  expect(parsed).toEqual({
+    problem:
+      "omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: reminder must be one line",
+  });
+});
+
 function holding(fields: Record<string, unknown>, body = "Pragmatic, direct senior engineer."): Frontmatter {
   return () => ({ fields, body });
 }
