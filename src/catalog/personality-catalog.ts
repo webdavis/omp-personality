@@ -17,13 +17,11 @@ export class PersonalityCatalog {
   ) {}
 
   async load(cwd: string): Promise<LoadedCatalog> {
-    const { files, problems } = await this.files.read(this.foldersOf(cwd));
-    const personalities: Personality[] = [];
-    for (const file of files) {
-      const parsed = parsedPersonalityOf(file, this.frontmatter);
-      if ("personality" in parsed) personalities.push(parsed.personality);
-      else problems.push(parsed.problem);
-    }
-    return { personalities: catalogOf(personalities), problems };
+    const read = await this.files.read(this.foldersOf(cwd));
+    const parsed = read.files.map((file) => parsedPersonalityOf(file, this.frontmatter));
+    return {
+      personalities: catalogOf(parsed.flatMap((each) => ("personality" in each ? [each.personality] : []))),
+      problems: [...read.problems, ...parsed.flatMap((each) => ("problem" in each ? [each.problem] : []))],
+    };
   }
 }
