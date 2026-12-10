@@ -85,5 +85,5 @@ function isBoolean(value: unknown): value is boolean {
 }
 
 function isCount(value: unknown): value is number {
-  return typeof value === "number";
+  return Number.isInteger(value) && (value as number) > 0;
 }

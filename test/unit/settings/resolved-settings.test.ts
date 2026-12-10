@@ -149,3 +149,20 @@ test.each([
     expect(settings.replyLength.over).toBe(over);
   },
 );
+
+test.each([0, -2, 2.5, "5"])(
+  "skips a replyLengthOver of %p, falling back to the next one, with a notice naming where it is",
+  (value) => {
+    const settings = resolvedSettingsOf(
+      { stored: { replyLengthOver: 3 }, from: USER },
+      { stored: { replyLengthOver: value }, from: PROJECT },
+    );
+
+    expect([settings.replyLength.over, settings.notices]).toEqual([
+      3,
+      [
+        "omp-personality: replyLengthOver in /repo/.omp/omp-personality.json must be a whole number above 0, so it is skipped.",
+      ],
+    ]);
+  },
+);
