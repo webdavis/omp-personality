@@ -41,6 +41,7 @@ test.each([
   ["terse --save --project", "omp-personality: use one of --save or --project, not both."],
   ["on --save", "omp-personality: on takes no option."],
   ["show --project", "omp-personality: show takes no option."],
+  ["edit terse --save", "omp-personality: edit takes no option."],
 ])("names the problem with the options in %s and changes nothing", (args, problem) => {
   expect(commandInputOf(args, NAMES)).toEqual({ problem });
 });
