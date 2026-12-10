@@ -66,6 +66,25 @@ test("keeps the defaults it resolved and saved, for the session to read", async 
   expect(sut.defaults).toEqual({ user: "friendly", project: "pragmatic" });
 });
 
+test("keeps the default it had, and names where it could not save, when a save fails", async () => {
+  const { sut, project } = makeSUT();
+  project.stored = { default: "terse" };
+  await sut.resolve("/repo");
+  project.unreadable = new SyntaxError("JSON Parse error: Unexpected EOF");
+
+  const problem = await sut.saveDefault("project", "pragmatic");
+
+  expect([problem, sut.defaults]).toEqual([
+    {
+      kind: "unsaved default",
+      scope: "project",
+      from: "/repo/.omp/omp-personality.json",
+      reason: "JSON Parse error: Unexpected EOF",
+    },
+    { project: "terse" },
+  ]);
+});
+
 function makeSUT() {
   const user = new SettingsStoreSpy("omp's plugin settings");
   const project = new SettingsStoreSpy("/repo/.omp/omp-personality.json");
