@@ -11,6 +11,14 @@ test("sets the status under the extension's key, in the chip's colour", () => {
   expect(ui.messages).toEqual([{ setStatus: ["omp-personality", "<success>personality: terse</success>"] }]);
 });
 
+test("clears the status", () => {
+  const { sut, ui } = makeSUT();
+
+  sut.clear();
+
+  expect(ui.messages).toEqual([{ setStatus: ["omp-personality", undefined] }]);
+});
+
 function makeSUT() {
   const ui = new UISpy();
   const sut = new OmpStatusSurface(() => ui);

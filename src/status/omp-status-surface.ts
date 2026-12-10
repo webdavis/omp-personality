@@ -12,4 +12,8 @@ export class OmpStatusSurface {
     const ui = this.currentUI();
     ui.setStatus(KEY, ui.theme.fg(color, text));
   }
+
+  clear(): void {
+    this.currentUI().setStatus(KEY, undefined);
+  }
 }
