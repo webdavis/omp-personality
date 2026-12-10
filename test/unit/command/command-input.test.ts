@@ -20,3 +20,9 @@ test("names the choices for a personality it does not know", () => {
       'omp-personality: there is no personality named "pirate". Choose one of: default, friendly, terse, off, on.',
   });
 });
+
+test("asks for a personality's name when given none", () => {
+  expect(commandInputOf("  ", NAMES)).toEqual({
+    problem: "omp-personality: name a personality. Choose one of: default, friendly, terse, off, on.",
+  });
+});
