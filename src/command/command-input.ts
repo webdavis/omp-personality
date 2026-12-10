@@ -1,7 +1,12 @@
 import type { Scope } from "../settings/settings.ts";
 
 export type CommandInput =
-  { name: string; save?: Scope } | { off: true; save?: Scope } | { on: true } | { show: true } | { problem: string };
+  | { name: string; save?: Scope }
+  | { off: true; save?: Scope }
+  | { on: true }
+  | { show: true }
+  | { edit: string }
+  | { problem: string };
 
 const SCOPE_OF_FLAG: Record<string, Scope> = { "--save": "user", "--project": "project" };
 
@@ -21,6 +26,7 @@ export function commandInputOf(args: string, names: readonly string[]): CommandI
     return { problem: `omp-personality: ${input} takes no option.` };
   if (input === "on") return { on: true };
   if (input === "show") return { show: true };
+  if (input.startsWith("edit ")) return { edit: input.slice("edit ".length) };
   if (names.includes(input)) return { name: input, ...save };
   const choices = `Choose one of: ${[...names, "off", "on"].join(", ")}.`;
   if (input === "") return { problem: `omp-personality: name a personality. ${choices}` };

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { PersonalityCommand } from "../../../src/command/personality-command.ts";
+import { EditorSpy } from "../../helpers/editor-spy.ts";
 import { NoticesSpy } from "../../helpers/notices-spy.ts";
 import { PersonalitiesSpy } from "../../helpers/personalities-spy.ts";
 import { PickerSpy } from "../../helpers/picker-spy.ts";
@@ -134,14 +135,27 @@ test("says omp's own personality is in use while personalities are off", async (
   expect(notices.messages).toEqual([{ info: "omp-personality: off. omp's own personality is in use." }]);
 });
 
+test("opens the personality's file in the editor, and reloads the personalities once the editor closes", async () => {
+  const { sut, personalities, notices } = makeSUT();
+
+  await sut.run("edit terse");
+
+  expect(personalities.messages).toEqual([{ editablePathOf: "terse" }, { open: "/user/terse.md" }, { reload: true }]);
+  expect(notices.messages).toEqual([
+    { info: "omp-personality: closed /user/terse.md. Changes to terse apply from your next message." },
+  ]);
+});
+
 function makeSUT() {
   const personalities = new PersonalitiesSpy();
   const notices = new NoticesSpy();
   const picker = new PickerSpy();
-  const sut = new PersonalityCommand(personalities, notices, picker);
+  const editor = new EditorSpy(personalities.messages);
+  const sut = new PersonalityCommand(personalities, notices, picker, editor);
   trackForMemoryLeaks(sut, "PersonalityCommand");
   trackForMemoryLeaks(personalities, "PersonalitiesSpy");
   trackForMemoryLeaks(notices, "NoticesSpy");
   trackForMemoryLeaks(picker, "PickerSpy");
-  return { sut, personalities, notices, picker };
+  trackForMemoryLeaks(editor, "EditorSpy");
+  return { sut, personalities, notices, picker, editor };
 }

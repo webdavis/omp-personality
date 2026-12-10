@@ -1,4 +1,5 @@
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import type { getEditorCommand, openEditorOnPath } from "@oh-my-pi/pi-coding-agent/utils/external-editor";
 import { join } from "node:path";
 import type { CatalogLoader } from "./catalog/catalog-loader.ts";
 import { NodePersonalityFiles } from "./catalog/node-personality-files.ts";
@@ -6,6 +7,7 @@ import { ompFrontmatterWith } from "./catalog/omp-frontmatter.ts";
 import { personalityFoldersWith } from "./catalog/omp-personality-folders.ts";
 import { PersonalityCatalog } from "./catalog/personality-catalog.ts";
 import { CHOICE_ENTRY } from "./choice/session-entries.ts";
+import { OmpEditor } from "./command/omp-editor.ts";
 import { OmpPicker } from "./command/omp-picker.ts";
 import { PersonalityCommand } from "./command/personality-command.ts";
 import { OmpNotices } from "./notices/omp-notices.ts";
@@ -20,14 +22,16 @@ import type { Room } from "./status/room.ts";
 import { StatusChip } from "./status/status-chip.ts";
 
 type Omp = Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry">;
+type ExternalEditor = { getEditorCommand: typeof getEditorCommand; openEditorOnPath: typeof openEditorOnPath };
 
 export interface Ports {
   catalog: CatalogLoader;
   settings: SessionSettings;
   statusLineRoom: Room;
+  externalEditor: ExternalEditor;
 }
 
-export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom }: Ports): void {
+export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, externalEditor }: Ports): void {
   let current: Pick<ExtensionContext, "ui"> | undefined;
   const notices = new OmpNotices(() => current!.ui);
   const log = { record: (choice: unknown) => omp.appendEntry(CHOICE_ENTRY, choice) };
@@ -50,7 +54,8 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom }:
     description: "Swap omp's personality for this session: /personality <name>, off or on",
     handler: (args, ctx) => {
       current = ctx;
-      return new PersonalityCommand(session, notices, new OmpPicker(() => ctx.ui)).run(args);
+      const editor = new OmpEditor(() => ctx.ui, externalEditor.getEditorCommand, externalEditor.openEditorOnPath);
+      return new PersonalityCommand(session, notices, new OmpPicker(() => ctx.ui), editor).run(args);
     },
   });
 }
@@ -65,6 +70,7 @@ export default async function personality(omp: ExtensionAPI): Promise<void> {
   const { getPluginSettings } = await import("@oh-my-pi/pi-coding-agent/extensibility/plugins/loader");
   const { PluginManager } = await import("@oh-my-pi/pi-coding-agent/extensibility/plugins/manager");
   const painters = await import("@oh-my-pi/pi-tui/term/paint");
+  const externalEditor = await import("@oh-my-pi/pi-coding-agent/utils/external-editor");
   personalityWith(omp, {
     catalog: new PersonalityCatalog(
       new NodePersonalityFiles(),
@@ -76,5 +82,6 @@ export default async function personality(omp: ExtensionAPI): Promise<void> {
       new NodeProjectSettings(),
     ),
     statusLineRoom: new OmpStatusLineRoom(painters),
+    externalEditor,
   });
 }

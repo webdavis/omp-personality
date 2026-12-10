@@ -1,6 +1,7 @@
 import type { Personality } from "../catalog/personality.ts";
 import type { Notices } from "../notices/notices.ts";
 import { commandInputOf } from "./command-input.ts";
+import type { Editor } from "./editor.ts";
 import type { Scope } from "../settings/settings.ts";
 import type { Personalities } from "./personalities.ts";
 import type { Picker } from "./picker.ts";
@@ -12,6 +13,7 @@ export class PersonalityCommand {
     private readonly personalities: Personalities,
     private readonly notices: Notices,
     private readonly picker: Picker,
+    private readonly editor: Editor,
   ) {}
 
   async run(args: string): Promise<void> {
@@ -32,6 +34,7 @@ export class PersonalityCommand {
       return this.notices.warn("omp-personality: no personality was on before, so nothing changes.");
     }
     if ("show" in input) return this.show(this.personalities.active());
+    if ("edit" in input) return this.edit(input.edit);
     if ("problem" in input) return this.notices.warn(input.problem);
     this.personalities.choose(input.name);
     if (input.save) await this.personalities.saveDefault(input.save, input.name);
@@ -45,6 +48,13 @@ export class PersonalityCommand {
   private show(active: Personality | undefined): void {
     if (!active) return this.notices.info("omp-personality: off. omp's own personality is in use.");
     this.notices.info(`omp-personality: ${active.name} is in use, from ${active.path}:\n\n${active.text}`);
+  }
+
+  private async edit(name: string): Promise<void> {
+    const path = await this.personalities.editablePathOf(name);
+    await this.editor.open(path);
+    await this.personalities.reload();
+    this.notices.info(`omp-personality: closed ${path}. Changes to ${name} apply from your next message.`);
   }
 
   private async pick(): Promise<void> {

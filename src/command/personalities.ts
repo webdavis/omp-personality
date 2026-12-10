@@ -8,4 +8,6 @@ export interface Personalities {
   off(): void;
   on(): string | undefined;
   saveDefault(scope: Scope, name: string | undefined): Promise<void>;
+  editablePathOf(name: string): Promise<string>;
+  reload(): Promise<void>;
 }

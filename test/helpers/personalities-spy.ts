@@ -32,4 +32,13 @@ export class PersonalitiesSpy implements Personalities {
   async saveDefault(scope: Scope, name: string | undefined): Promise<void> {
     this.messages.push({ saveDefault: [scope, name] });
   }
+
+  async editablePathOf(name: string): Promise<string> {
+    this.messages.push({ editablePathOf: name });
+    return `/user/${name}.md`;
+  }
+
+  async reload(): Promise<void> {
+    this.messages.push({ reload: true });
+  }
 }
