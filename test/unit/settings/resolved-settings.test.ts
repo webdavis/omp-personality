@@ -9,3 +9,12 @@ test("resolves no defaults with nothing stored", () => {
 
   expect(settings).toEqual({ defaults: {}, notices: [] });
 });
+
+test("keeps the user's default and the project's default apart", () => {
+  const settings = resolvedSettingsOf(
+    { stored: { default: "friendly" }, from: USER },
+    { stored: { default: "terse" }, from: PROJECT },
+  );
+
+  expect(settings.defaults).toEqual({ user: "friendly", project: "terse" });
+});

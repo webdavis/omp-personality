@@ -13,6 +13,9 @@ export interface ResolvedSettings {
   notices: string[];
 }
 
-export function resolvedSettingsOf(_user: StoredSettings, _project: StoredSettings): ResolvedSettings {
-  return { defaults: {}, notices: [] };
+export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings): ResolvedSettings {
+  const defaults: Defaults = {};
+  if (user.stored.default !== undefined) defaults.user = user.stored.default as string;
+  if (project.stored.default !== undefined) defaults.project = project.stored.default as string;
+  return { defaults, notices: [] };
 }
