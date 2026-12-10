@@ -22,6 +22,17 @@ test("puts the personality chosen with /personality in omp's prompt from the nex
   expect(omp.notifications).toEqual(["omp-personality: terse applies from your next message."]);
 });
 
+test("leaves a subagent's prompt to omp", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+  omp.agentKind = "sub";
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(result).toBeUndefined();
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
