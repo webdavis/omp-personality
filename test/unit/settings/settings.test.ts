@@ -14,6 +14,7 @@ test("resolves the user's and the project's settings for the project", async () 
     defaults: { user: "friendly", project: "terse" },
     status: { showStatus: true, statusColor: "accent" },
     reminders: true,
+    replyLength: { show: true },
     notices: [],
   });
   expect([user.messages, project.messages]).toEqual([[{ read: "/repo" }], [{ read: "/repo" }]]);
@@ -30,6 +31,7 @@ test("skips settings it cannot read, naming where they are", async () => {
     defaults: { user: "friendly" },
     status: { showStatus: true, statusColor: "accent" },
     reminders: true,
+    replyLength: { show: true },
     notices: [
       "omp-personality: /repo/.omp/omp-personality.json cannot be read, so its settings are skipped: JSON Parse error: Unexpected EOF",
     ],

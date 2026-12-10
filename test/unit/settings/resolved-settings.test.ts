@@ -11,6 +11,7 @@ test("resolves no defaults with nothing stored", () => {
     defaults: {},
     status: { showStatus: true, statusColor: "accent" },
     reminders: true,
+    replyLength: { show: true },
     notices: [],
   });
 });
@@ -110,3 +111,16 @@ test("skips a reminders that is not true or false, falling back to the next one,
     ["omp-personality: reminders in /repo/.omp/omp-personality.json must be true or false, so it is skipped."],
   ]);
 });
+
+test.each([
+  [{}, {}, true],
+  [{ showReplyLength: false }, {}, false],
+  [{ showReplyLength: false }, { showReplyLength: true }, true],
+])(
+  "shows the reply length as the project's showReplyLength says, else the user's, else does: %p %p",
+  (user, project, shown) => {
+    const settings = resolvedSettingsOf({ stored: user, from: USER }, { stored: project, from: PROJECT });
+
+    expect(settings.replyLength.show).toBe(shown);
+  },
+);
