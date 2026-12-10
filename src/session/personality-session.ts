@@ -42,6 +42,10 @@ export class PersonalitySession implements Personalities {
     this.showStatus();
   }
 
+  useModel(model: string | undefined): void {
+    this.model = model;
+  }
+
   async reload(): Promise<void> {
     this.personalities = (await this.catalog.load(this.cwd)).personalities;
   }
