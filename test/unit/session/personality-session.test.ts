@@ -1,0 +1,26 @@
+import { expect, test } from "bun:test";
+import { PersonalitySession } from "../../../src/session/personality-session.ts";
+import { CatalogLoaderStub } from "../../helpers/catalog-loader-stub.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
+
+test("puts the chosen personality's text in omp's prompt, from the catalog of the session's project", async () => {
+  const { sut, catalog } = makeSUT();
+  await sut.start("/repo");
+
+  sut.choose("terse");
+
+  expect(catalog.messages).toEqual(["/repo"]);
+  expect(sut.systemPromptFor(OMP_PROMPT)).toEqual([
+    "# Engineering\n- Correctness.\n\n# Personality\nThe terse personality.\n\n⁂ Runtime\n- tools",
+  ]);
+});
+
+function makeSUT() {
+  const catalog = new CatalogLoaderStub();
+  const sut = new PersonalitySession(catalog);
+  trackForMemoryLeaks(sut, "PersonalitySession");
+  trackForMemoryLeaks(catalog, "CatalogLoaderStub");
+  return { sut, catalog };
+}
