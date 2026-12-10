@@ -23,7 +23,9 @@ export class NodePersonalityFiles implements PersonalityFiles {
   async copy(path: string, folder: string): Promise<string> {
     const copy = join(folder, basename(path));
     await mkdir(folder, { recursive: true });
-    await copyFile(path, copy, constants.COPYFILE_EXCL);
+    await copyFile(path, copy, constants.COPYFILE_EXCL).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "EEXIST") throw error;
+    });
     return copy;
   }
 }

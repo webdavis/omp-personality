@@ -60,15 +60,15 @@ test("copies a file into a folder it makes, keeping the file's name, and names t
   expect(readFileSync(copy, "utf8")).toBe("Short replies.");
 });
 
-test("leaves a file already in the folder as it is", async () => {
+test("names the file already in the folder as the copy, and leaves it as it is", async () => {
   const { sut } = makeSUT();
   const bundled = aFolder("bundled", { "terse.md": "Short replies." });
   const user = aFolder("user", { "terse.md": "The user's own." });
 
-  const copying = sut.copy(join(bundled, "terse.md"), user);
+  const copy = await sut.copy(join(bundled, "terse.md"), user);
 
-  await expect(copying).rejects.toThrow("EEXIST");
-  expect(readFileSync(join(user, "terse.md"), "utf8")).toBe("The user's own.");
+  expect(copy).toBe(join(user, "terse.md"));
+  expect(readFileSync(copy, "utf8")).toBe("The user's own.");
 });
 
 function aFolder(name: string, files: Record<string, string>): string {
