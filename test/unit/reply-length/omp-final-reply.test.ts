@@ -11,3 +11,19 @@ test("reads the text of the last reply the agent wrote", () => {
 
   expect(finalReplyOf(messages as never)).toBe("Renamed notes.md.");
 });
+
+test("reads only the reply's text, leaving out the agent's thinking and tool calls", () => {
+  const messages = [
+    {
+      role: "assistant",
+      content: [
+        { type: "thinking", thinking: "The user wants the file renamed." },
+        { type: "text", text: "Renaming it." },
+        { type: "toolCall", id: "1", name: "bash", arguments: { command: "mv notes.md todo.md" } },
+        { type: "text", text: "Done." },
+      ],
+    },
+  ];
+
+  expect(finalReplyOf(messages as never)).toBe("Renaming it.\nDone.");
+});
