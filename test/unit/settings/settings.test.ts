@@ -1,0 +1,25 @@
+import { expect, test } from "bun:test";
+import { Settings } from "../../../src/settings/settings.ts";
+import { SettingsStoreSpy } from "../../helpers/settings-store-spy.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("resolves the user's and the project's settings for the project", async () => {
+  const { sut, user, project } = makeSUT();
+  user.stored = { default: "friendly" };
+  project.stored = { default: "terse" };
+
+  const settings = await sut.resolve("/repo");
+
+  expect(settings).toEqual({ defaults: { user: "friendly", project: "terse" }, notices: [] });
+  expect([user.messages, project.messages]).toEqual([[{ read: "/repo" }], [{ read: "/repo" }]]);
+});
+
+function makeSUT() {
+  const user = new SettingsStoreSpy("omp's plugin settings");
+  const project = new SettingsStoreSpy("/repo/.omp/omp-personality.json");
+  const sut = new Settings(user, project);
+  trackForMemoryLeaks(sut, "Settings");
+  trackForMemoryLeaks(user, "SettingsStoreSpy");
+  trackForMemoryLeaks(project, "SettingsStoreSpy");
+  return { sut, user, project };
+}
