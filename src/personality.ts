@@ -60,8 +60,9 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
     };
   });
   omp.on("agent_end", ({ messages, willContinue }, ctx) => {
-    if (!isMain(ctx) || willContinue) return;
-    session.replied(finalReplyOf(messages)!);
+    const reply = finalReplyOf(messages);
+    if (!isMain(ctx) || willContinue || reply === undefined) return;
+    session.replied(reply);
   });
   omp.registerCommand("personality", {
     description: "Swap omp's personality for this session: /personality <name>, off, on, show or edit <name>",

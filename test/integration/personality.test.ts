@@ -224,6 +224,16 @@ test("counts no reply while omp means to carry on with the run", async () => {
   expect(omp.status).toBe("<accent>personality: terse</accent>");
 });
 
+test("leaves the reply length as it is when the run ends without a reply", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  await omp.emit("agent_end", { messages: [{ role: "user", content: "Rename the file." }] });
+
+  expect(omp.status).toBe("<accent>personality: terse</accent>");
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
