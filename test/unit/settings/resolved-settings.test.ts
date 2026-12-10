@@ -72,3 +72,14 @@ test.each([
     expect(settings.status.statusColor).toBe(color);
   },
 );
+
+test("skips a statusColor that is no colour's name, with a notice naming where it is", () => {
+  const settings = resolvedSettingsOf({ stored: { statusColor: 3 }, from: USER }, { stored: {}, from: PROJECT });
+
+  expect([settings.status.statusColor, settings.notices]).toEqual([
+    "accent",
+    [
+      "omp-personality: statusColor in omp's plugin settings must be the name of a colour in omp's theme, so it is skipped.",
+    ],
+  ]);
+});

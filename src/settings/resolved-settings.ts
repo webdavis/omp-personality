@@ -40,11 +40,18 @@ export function resolvedSettingsOf(user: StoredSettings, project: StoredSettings
   };
   const names = scoped("default", isName, "a personality's name");
   const showStatus = scoped("showStatus", isBoolean, "true or false");
+  const statusColor = scoped("statusColor", isName, "the name of a colour in omp's theme");
   const defaults: Defaults = {};
   if (names.user !== undefined) defaults.user = names.user;
   if (names.project !== undefined) defaults.project = names.project;
-  const statusColor = (project.stored.statusColor ?? user.stored.statusColor ?? "accent") as string;
-  return { defaults, status: { showStatus: showStatus.project ?? showStatus.user ?? true, statusColor }, notices };
+  return {
+    defaults,
+    status: {
+      showStatus: showStatus.project ?? showStatus.user ?? true,
+      statusColor: statusColor.project ?? statusColor.user ?? "accent",
+    },
+    notices,
+  };
 }
 
 function isName(value: unknown): value is string {
