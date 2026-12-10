@@ -99,6 +99,16 @@ test("starts from the default personality saved for the session's project", asyn
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The friendly personality.");
 });
 
+test("warns about the saved settings it could not use when the session starts", async () => {
+  const { sut, settings, notices } = makeSUT();
+  const notice = "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped.";
+  settings.resolved = { defaults: {}, notices: [notice] };
+
+  await sut.start("/repo");
+
+  expect(notices.messages).toEqual([{ warn: notice }]);
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();

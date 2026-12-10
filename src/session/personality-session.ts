@@ -24,7 +24,9 @@ export class PersonalitySession implements Personalities {
 
   async start(cwd: string, entries: readonly SessionEntry[] = []): Promise<void> {
     this.personalities = (await this.catalog.load(cwd)).personalities;
-    this.defaults = (await this.settings.resolve(cwd)).defaults;
+    const settings = await this.settings.resolve(cwd);
+    this.defaults = settings.defaults;
+    for (const notice of settings.notices) this.notices.warn(notice);
     this.choice = choiceOf(entries);
   }
 
