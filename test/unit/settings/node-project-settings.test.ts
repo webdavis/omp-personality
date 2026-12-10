@@ -23,6 +23,15 @@ test("reads no settings when the project has no settings file", async () => {
   expect(await sut.read(project)).toEqual({});
 });
 
+test("writes a setting into the project's settings file, keeping the others", async () => {
+  const { sut } = makeSUT();
+  aSettingsFile({ showStatus: false });
+
+  await sut.write(project, "default", "terse");
+
+  expect(readFileSync(file, "utf8")).toBe('{\n  "showStatus": false,\n  "default": "terse"\n}\n');
+});
+
 function aSettingsFile(settings: object): void {
   mkdirSync(join(project, ".omp"), { recursive: true });
   writeFileSync(file, JSON.stringify(settings));

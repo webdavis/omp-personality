@@ -1,5 +1,5 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import type { SettingsStore } from "./settings-store.ts";
 
 export class NodeProjectSettings implements SettingsStore {
@@ -9,6 +9,12 @@ export class NodeProjectSettings implements SettingsStore {
       throw error;
     });
     return JSON.parse(text);
+  }
+
+  async write(cwd: string, name: string, value: unknown): Promise<void> {
+    const settings = { ...(await this.read(cwd)), [name]: value };
+    await mkdir(dirname(fileIn(cwd)), { recursive: true });
+    await writeFile(fileIn(cwd), `${JSON.stringify(settings, null, 2)}\n`);
   }
 }
 
