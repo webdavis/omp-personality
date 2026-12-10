@@ -33,6 +33,15 @@ test("turns the last active personality back on, and says when it applies", asyn
   expect(notices.messages).toEqual([{ info: "omp-personality: terse applies from your next message." }]);
 });
 
+test("says nothing changes when no personality was on before", async () => {
+  const { sut, personalities, notices } = makeSUT();
+  personalities.previous = undefined;
+
+  await sut.run("on");
+
+  expect(notices.messages).toEqual([{ warn: "omp-personality: no personality was on before, so nothing changes." }]);
+});
+
 function makeSUT() {
   const personalities = new PersonalitiesSpy();
   const notices = new NoticesSpy();

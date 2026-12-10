@@ -14,7 +14,11 @@ export class PersonalityCommand {
       this.personalities.off();
       return this.notices.info("omp-personality: off. omp's own personality applies from your next message.");
     }
-    if ("on" in input) return this.applies(this.personalities.on()!);
+    if ("on" in input) {
+      const restored = this.personalities.on();
+      if (restored) return this.applies(restored);
+      return this.notices.warn("omp-personality: no personality was on before, so nothing changes.");
+    }
     if (!("name" in input)) return;
     this.personalities.choose(input.name);
     this.applies(input.name);
