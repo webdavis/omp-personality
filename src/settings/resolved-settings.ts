@@ -1,3 +1,5 @@
+export const SETTING_NAMES = ["default"] as const;
+
 export interface StoredSettings {
   stored: Record<string, unknown>;
   from: string;
