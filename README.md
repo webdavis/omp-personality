@@ -13,6 +13,9 @@ uses.
 | Feature                        | Description                                                                                                                            |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Change the personality         | `/personality terse` changes how the agent speaks to you. The change starts with your next message                                     |
+| Select from a list             | `/personality` without a name shows a list of the personalities and their descriptions. You select one from this list                  |
+| Show and edit                  | `/personality show` shows the personality that the agent uses. `/personality edit terse` opens that personality in your editor         |
+| Tab completion                 | Tab completes the names, commands and options that you type after `/personality`                                                       |
 | Off and on                     | `/personality off` makes the agent use the omp personality again. `/personality on` cancels the `off`                                  |
 | A personality for each session | When you continue a session, the agent uses the personality that you selected in that session                                          |
 | Defaults that you save         | `--save` keeps a personality for all your sessions. `--project` keeps a personality for all persons who work on a project              |
@@ -34,6 +37,7 @@ omp plugin install npm:@webdavis/omp-personality
 
 | Command                         | Result                                                                                                  |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/personality`                  | You select a personality from a list. The list shows the personalities, their descriptions and `off`    |
 | `/personality <name>`           | The agent uses that personality until the end of this session                                           |
 | `/personality off`              | The agent uses the omp personality until the end of this session                                        |
 | `/personality on`               | The agent uses the personality that it used before `off`                                                |
@@ -41,9 +45,17 @@ omp plugin install npm:@webdavis/omp-personality
 | `/personality <name> --project` | The agent uses that personality immediately. That personality also becomes the default of this project  |
 | `/personality off --save`       | The agent uses the omp personality. The command also removes your default                               |
 | `/personality off --project`    | The agent uses the omp personality. The command also removes the default of this project                |
+| `/personality show`             | The command shows the name, the file and the text of the personality that the agent uses                |
+| `/personality edit <name>`      | The command opens the file of that personality in your editor                                           |
 
 A change starts with your next message. If you type a name that the extension does not know, the extension shows the
-names that it knows. Then it does not change the personality.
+names that it knows. Then it does not change the personality. To complete a name, a command such as `show`, or the
+`--save` and `--project` options, press Tab after `/personality `.
+
+`/personality edit` opens the editor that `$VISUAL` or `$EDITOR` gives. If the personality is in a project folder or in
+your folder, the editor opens that file. If the personality is one of the included personalities, the extension first
+copies it to your folder. Then you change your copy, and the agent uses your copy from that time. Your changes start
+with your next message.
 
 Only the main agent gets the personality. Subagents continue to use the omp personality.
 
@@ -64,11 +76,13 @@ Pragmatic, direct senior engineer.
 - Keep replies short.
 ```
 
-To use a name that is not the file name, add a `name` to the top of the file:
+To use a name that is not the file name, add a `name` to the top of the file. To show a short description in the list
+that `/personality` opens, add a `description`:
 
 ```markdown
 ---
 name: terse
+description: Pragmatic, with replies kept short
 ---
 
 Pragmatic, direct senior engineer.
