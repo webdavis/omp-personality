@@ -11,8 +11,7 @@ import { Settings } from "./settings/settings.ts";
 import { OmpStatusLineRoom } from "./status/omp-status-line-room.ts";
 
 export default async function personality(omp: ExtensionAPI): Promise<void> {
-  const { parseFrontmatter } = await import("@oh-my-pi/pi-utils");
-  const { getConfigDirs } = await import("@oh-my-pi/pi-coding-agent/config");
+  const ompUtils = await import("@oh-my-pi/pi-utils");
   const { getPluginSettings } = await import("@oh-my-pi/pi-coding-agent/extensibility/plugins/loader");
   const { PluginManager } = await import("@oh-my-pi/pi-coding-agent/extensibility/plugins/manager");
   const { createNoOpUIContext } = await import("@oh-my-pi/pi-coding-agent/extensibility/extensions/noop-ui-context");
@@ -21,8 +20,8 @@ export default async function personality(omp: ExtensionAPI): Promise<void> {
   personalityWith(omp, {
     catalog: new PersonalityCatalog(
       new NodePersonalityFiles(),
-      ompFrontmatterWith(parseFrontmatter),
-      personalityFoldersWith(getConfigDirs, join(import.meta.dir, "..", "personalities")),
+      ompFrontmatterWith(ompUtils.parseFrontmatter),
+      personalityFoldersWith(ompUtils, join(import.meta.dir, "..", "personalities")),
     ),
     settings: new Settings(
       new OmpPluginSettings(getPluginSettings, (cwd) => new PluginManager(cwd)),
