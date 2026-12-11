@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { PersonalitySession } from "../../../src/session/personality-session.ts";
 import { CatalogLoaderStub } from "../../helpers/catalog-loader-stub.ts";
+import { ChoiceLogSpy } from "../../helpers/choice-log-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
@@ -67,10 +68,31 @@ test("names the personalities in the catalog of the session's project", async ()
   expect(sut.names()).toEqual(["friendly", "terse"]);
 });
 
+test("records each choice it makes in the session", async () => {
+  const { sut, log } = makeSUT();
+  await sut.start("/repo");
+
+  sut.choose("terse");
+  sut.off();
+  sut.on();
+
+  expect(log.messages).toEqual([{ name: "terse" }, { off: true, previous: "terse" }, { name: "terse" }]);
+});
+
+test("starts from the latest choice recorded in the session", async () => {
+  const { sut } = makeSUT();
+
+  await sut.start("/repo", [{ type: "custom", customType: "omp-personality", data: { name: "terse" } }]);
+
+  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
-  const sut = new PersonalitySession(catalog);
+  const log = new ChoiceLogSpy();
+  const sut = new PersonalitySession(catalog, log);
   trackForMemoryLeaks(sut, "PersonalitySession");
   trackForMemoryLeaks(catalog, "CatalogLoaderStub");
-  return { sut, catalog };
+  trackForMemoryLeaks(log, "ChoiceLogSpy");
+  return { sut, catalog, log };
 }

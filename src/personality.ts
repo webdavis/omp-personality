@@ -8,14 +8,19 @@ import { PersonalityCatalog } from "./catalog/personality-catalog.ts";
 import { PersonalityCommand } from "./command/personality-command.ts";
 import { OmpNotices } from "./notices/omp-notices.ts";
 import { PersonalitySession } from "./session/personality-session.ts";
+import { CHOICE_ENTRY } from "./choice/session-entries.ts";
 
-type Omp = Pick<ExtensionAPI, "on" | "registerCommand">;
+type Omp = Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry">;
 
 export function personalityWith(omp: Omp, catalog: CatalogLoader): void {
-  const session = new PersonalitySession(catalog);
-  omp.on("session_start", async (_event, ctx) => {
-    if (isMain(ctx)) await session.start(ctx.cwd);
-  });
+  const session = new PersonalitySession(catalog, { record: (choice) => omp.appendEntry(CHOICE_ENTRY, choice) });
+  const start = async (_event: unknown, ctx: ExtensionContext) => {
+    if (isMain(ctx)) await session.start(ctx.cwd, ctx.sessionManager.getBranch());
+  };
+  omp.on("session_start", start);
+  omp.on("session_switch", start);
+  omp.on("session_branch", start);
+  omp.on("session_tree", start);
   omp.on("before_agent_start", ({ systemPrompt }, ctx) => {
     const replaced = isMain(ctx) ? session.systemPromptFor(systemPrompt) : undefined;
     return replaced && { systemPrompt: replaced };

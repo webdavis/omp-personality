@@ -33,6 +33,19 @@ test("leaves a subagent's prompt to omp", async () => {
   expect(result).toBeUndefined();
 });
 
+test.each(["session_start", "session_switch", "session_branch", "session_tree"])(
+  "takes up the choice recorded in the session on %s",
+  async (event) => {
+    const { omp } = makeSUT();
+    omp.entries = [{ type: "custom", customType: "omp-personality", data: { name: "terse" } }];
+
+    await omp.emit(event);
+    const result = (await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT })) as { systemPrompt: string[] };
+
+    expect(result.systemPrompt[0]).toContain("The terse personality.");
+  },
+);
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();

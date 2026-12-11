@@ -10,13 +10,14 @@ uses.
 
 ## Features
 
-| Feature                     | Description                                                                                           |
-| --------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Change the personality      | `/personality terse` changes how the agent speaks to you. The change starts with your next message    |
-| Off and on                  | `/personality off` makes the agent use the omp personality again. `/personality on` cancels the `off` |
-| Your personalities          | Write a Markdown file for each personality that you want                                              |
-| Personalities for a project | Put personalities in the `.omp/personalities` folder of a project, and commit them with the code      |
-| Four included personalities | `default`, `friendly` and `pragmatic` are the omp personalities. `terse` gives short replies          |
+| Feature                        | Description                                                                                           |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Change the personality         | `/personality terse` changes how the agent speaks to you. The change starts with your next message    |
+| Off and on                     | `/personality off` makes the agent use the omp personality again. `/personality on` cancels the `off` |
+| A personality for each session | When you continue a session, the agent uses the personality that you selected in that session         |
+| Your personalities             | Write a Markdown file for each personality that you want                                              |
+| Personalities for a project    | Put personalities in the `.omp/personalities` folder of a project, and commit them with the code      |
+| Four included personalities    | `default`, `friendly` and `pragmatic` are the omp personalities. `terse` gives short replies          |
 
 ## Install
 
@@ -39,6 +40,9 @@ A change starts with your next message. If you type a name that the extension do
 names that it knows. Then it does not change the personality.
 
 Only the main agent gets the personality. Subagents continue to use the omp personality.
+
+The session records your selection. You can continue the session, make a branch of it, or move to a different point in
+its tree. Then the agent uses the personality that you selected at that point.
 
 ### Write a personality
 
