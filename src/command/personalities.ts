@@ -9,5 +9,5 @@ export interface Personalities {
   on(): string | undefined;
   saveDefault(scope: Scope, name: string | undefined): Promise<void>;
   editablePathOf(name: string): Promise<string>;
-  reload(): Promise<void>;
+  reload(): Promise<readonly string[]>;
 }

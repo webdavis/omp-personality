@@ -2,6 +2,7 @@ import type { CatalogLoader } from "../catalog/catalog-loader.ts";
 import type { Personality } from "../catalog/personality.ts";
 import { activePersonalityOf } from "../choice/active-personality.ts";
 import type { Choice } from "../choice/choice.ts";
+import { missingDefaultsOf } from "../choice/missing-defaults.ts";
 import type { ChoiceLog } from "../choice/choice-log.ts";
 import { choiceOf, type SessionEntry } from "../choice/session-entries.ts";
 import type { Personalities } from "../command/personalities.ts";
@@ -36,10 +37,11 @@ export class PersonalitySession implements Personalities {
   async start(cwd: string, entries: readonly SessionEntry[] = [], model?: string): Promise<void> {
     this.cwd = cwd;
     this.model = model;
-    await this.reload();
+    const problems = await this.reload();
     const settings = await this.settings.resolve(cwd);
     this.defaults = settings.defaults;
-    for (const notice of settings.notices) this.notices.warn(notice);
+    const missingDefaults = missingDefaultsOf(this.defaults, this.personalities);
+    for (const notice of [...problems, ...settings.notices, ...missingDefaults]) this.notices.warn(notice);
     this.choice = choiceOf(entries);
     this.statusSettings = settings.status;
     this.reminders = settings.reminders;
@@ -53,8 +55,10 @@ export class PersonalitySession implements Personalities {
     this.showStatus();
   }
 
-  async reload(): Promise<void> {
-    this.personalities = (await this.catalog.load(this.cwd)).personalities;
+  async reload(): Promise<readonly string[]> {
+    const { personalities, problems } = await this.catalog.load(this.cwd);
+    this.personalities = personalities;
+    return problems;
   }
 
   choose(name: string): void {
@@ -100,7 +104,13 @@ export class PersonalitySession implements Personalities {
 
   systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {
     const active = this.active();
-    return active && withPersonality(systemPrompt, active.text);
+    if (!active) return undefined;
+    const replaced = withPersonality(systemPrompt, active.text);
+    if (!replaced)
+      this.notices.warn(
+        `omp-personality: omp's prompt has no personality to swap, so ${active.name} cannot apply and omp's prompt stays as it is. omp's personality setting is probably none. Set it to default with: omp config set personality default`,
+      );
+    return replaced;
   }
 
   reminder(): string | undefined {

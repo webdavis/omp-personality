@@ -86,6 +86,17 @@ test("sends a subagent no reminder", async () => {
   expect(result).toBeUndefined();
 });
 
+test("warns once in a session that omp's prompt has no personality to swap", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  await omp.emit("before_agent_start", { systemPrompt: ["omp's prompt without a personality"] });
+  await omp.emit("before_agent_start", { systemPrompt: ["omp's prompt without a personality"] });
+
+  expect(omp.notifications.filter((notice) => notice.includes("no personality to swap"))).toHaveLength(1);
+});
+
 test.each(["session_start", "session_switch", "session_branch", "session_tree"])(
   "takes up the choice recorded in the session on %s",
   async (event) => {
@@ -121,6 +132,51 @@ test("warns about saved settings it could not use when the session starts", asyn
   await omp.emit("session_start");
 
   expect(omp.notifications).toEqual(["omp-personality: /repo/.omp/omp-personality.json cannot be read."]);
+});
+
+test("warns about the saved settings it could not use once in a session", async () => {
+  const { omp, settings } = makeSUT();
+  settings.resolved = {
+    ...settings.resolved,
+    notices: ["omp-personality: /repo/.omp/omp-personality.json cannot be read."],
+  };
+  await omp.emit("session_start");
+
+  await omp.emit("session_tree");
+
+  expect(omp.notifications).toEqual(["omp-personality: /repo/.omp/omp-personality.json cannot be read."]);
+});
+
+test("warns about the saved settings it could not use again in the session switched to", async () => {
+  const { omp, settings } = makeSUT();
+  settings.resolved = {
+    ...settings.resolved,
+    notices: ["omp-personality: /repo/.omp/omp-personality.json cannot be read."],
+  };
+  await omp.emit("session_start");
+  omp.sessionId = "second";
+
+  await omp.emit("session_switch");
+
+  expect(omp.notifications).toEqual([
+    "omp-personality: /repo/.omp/omp-personality.json cannot be read.",
+    "omp-personality: /repo/.omp/omp-personality.json cannot be read.",
+  ]);
+});
+
+test("warns of a statusColor omp's theme does not have again in the session switched to", async () => {
+  const { omp, settings } = makeSUT();
+  settings.resolved = { ...settings.resolved, status: { showStatus: true, statusColor: "teal" } };
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+  omp.sessionId = "second";
+
+  await omp.emit("session_switch");
+
+  expect(omp.notifications.filter((notice) => notice.includes("teal"))).toEqual([
+    "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.",
+    "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent.",
+  ]);
 });
 
 test("shows the personality chosen with /personality on omp's status line, shortened to the room it has", async () => {

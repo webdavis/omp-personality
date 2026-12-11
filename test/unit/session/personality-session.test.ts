@@ -22,6 +22,21 @@ test("puts the chosen personality's text in omp's prompt, from the catalog of th
   ]);
 });
 
+test("leaves omp's prompt to omp, and says how to fix it, when the prompt has no personality to swap", async () => {
+  const { sut, notices } = makeSUT();
+  await sut.start("/repo");
+  sut.choose("terse");
+
+  const prompt = sut.systemPromptFor(["# Engineering\n- Correctness.\n\n⁂ Runtime\n- tools"]);
+
+  expect(prompt).toBeUndefined();
+  expect(notices.messages).toEqual([
+    {
+      warn: "omp-personality: omp's prompt has no personality to swap, so terse cannot apply and omp's prompt stays as it is. omp's personality setting is probably none. Set it to default with: omp config set personality default",
+    },
+  ]);
+});
+
 test("leaves omp's prompt to omp once the session turns personalities off", async () => {
   const { sut } = makeSUT();
   await sut.start("/repo");
@@ -146,6 +161,40 @@ test("follows a change of model to the personality whose models match the new on
   sut.useModel("openai/gpt-5");
 
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The gpt personality.");
+});
+
+test("warns about the personality files the catalog skipped when the session starts", async () => {
+  const { sut, catalog, notices } = makeSUT();
+  const problem = "omp-personality: /user/terse.md is malformed, so it is skipped: models must be a list of model ids";
+  catalog.catalog = { personalities: [aPersonality("friendly")], problems: [problem] };
+
+  await sut.start("/repo");
+
+  expect(notices.messages).toEqual([{ warn: problem }]);
+});
+
+test("warns about a saved default that names no personality, and uses none for it", async () => {
+  const { sut, settings, notices } = makeSUT();
+  settings.resolved = { ...settings.resolved, defaults: { user: "pirate" } };
+
+  await sut.start("/repo");
+
+  expect(notices.messages).toEqual([
+    { warn: 'omp-personality: there is no personality named "pirate", so your default is skipped.' },
+  ]);
+  expect(sut.systemPromptFor(OMP_PROMPT)).toBeUndefined();
+});
+
+test("warns about only the project's default when it names no personality, and falls back to your default", async () => {
+  const { sut, settings, notices } = makeSUT();
+  settings.resolved = { ...settings.resolved, defaults: { user: "friendly", project: "pirate" } };
+
+  await sut.start("/repo");
+
+  expect(notices.messages).toEqual([
+    { warn: 'omp-personality: there is no personality named "pirate", so this project\'s default is skipped.' },
+  ]);
+  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The friendly personality.");
 });
 
 test("warns about the saved settings it could not use when the session starts", async () => {

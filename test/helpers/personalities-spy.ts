@@ -7,6 +7,7 @@ export class PersonalitiesSpy implements Personalities {
   readonly messages: object[] = [];
   previous: string | undefined = "terse";
   inUse: Personality | undefined = aPersonality("terse");
+  problems: string[] = [];
 
   all(): readonly Personality[] {
     return [aPersonality("friendly"), { ...aPersonality("terse"), description: "Pragmatic, with replies kept short" }];
@@ -38,7 +39,8 @@ export class PersonalitiesSpy implements Personalities {
     return `/user/${name}.md`;
   }
 
-  async reload(): Promise<void> {
+  async reload(): Promise<readonly string[]> {
     this.messages.push({ reload: true });
+    return this.problems;
   }
 }

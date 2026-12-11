@@ -3,6 +3,8 @@ import type { SettingsStore } from "./settings-store.ts";
 
 export type Scope = "user" | "project";
 
+export const DEFAULT_OF_SCOPE: Record<Scope, string> = { user: "your default", project: "this project's default" };
+
 export class Settings {
   constructor(
     private readonly user: SettingsStore,

@@ -10,7 +10,6 @@ export class StatusChip implements ActiveStatus {
   private tierWithRoom: ChipTier = "whole label with reply length";
   private offered: OfferedChips | undefined;
   private reshow = () => {};
-  private readonly warnedColors = new Set<string>();
 
   constructor(
     private readonly surface: StatusSurface,
@@ -33,12 +32,9 @@ export class StatusChip implements ActiveStatus {
 
   private colorOf(color: string): string {
     if (this.surface.knows(color)) return color;
-    if (!this.warnedColors.has(color)) {
-      this.warnedColors.add(color);
-      this.notices.warn(
-        `omp-personality: statusColor ${color} is no colour in omp's theme, so the chip is drawn in accent.`,
-      );
-    }
+    this.notices.warn(
+      `omp-personality: statusColor ${color} is no colour in omp's theme, so the chip is drawn in accent.`,
+    );
     return "accent";
   }
 
