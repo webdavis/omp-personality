@@ -1,0 +1,36 @@
+import { expect, test } from "bun:test";
+import { resolvedSettingsOf } from "../../../src/settings/resolved-settings.ts";
+
+const USER = "omp's plugin settings";
+const PROJECT = "/repo/.omp/omp-personality.json";
+
+test("resolves no defaults with nothing stored", () => {
+  const settings = resolvedSettingsOf({ stored: {}, from: USER }, { stored: {}, from: PROJECT });
+
+  expect(settings).toEqual({ defaults: {}, notices: [] });
+});
+
+test("keeps the user's default and the project's default apart", () => {
+  const settings = resolvedSettingsOf(
+    { stored: { default: "friendly" }, from: USER },
+    { stored: { default: "terse" }, from: PROJECT },
+  );
+
+  expect(settings.defaults).toEqual({ user: "friendly", project: "terse" });
+});
+
+test.each([
+  [7, USER, "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped."],
+  [
+    "",
+    PROJECT,
+    "omp-personality: default in /repo/.omp/omp-personality.json must be a personality's name, so it is skipped.",
+  ],
+])("skips a default of %p in %s, with a notice naming where it is", (value, from, notice) => {
+  const stored = { stored: { default: value }, from };
+  const empty = { stored: {}, from: from === USER ? PROJECT : USER };
+
+  const settings = from === USER ? resolvedSettingsOf(stored, empty) : resolvedSettingsOf(empty, stored);
+
+  expect(settings).toEqual({ defaults: {}, notices: [notice] });
+});

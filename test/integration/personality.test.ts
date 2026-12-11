@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { personalityWith } from "../../src/personality.ts";
 import { CatalogLoaderStub } from "../helpers/catalog-loader-stub.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
+import { SessionSettingsSpy } from "../helpers/session-settings-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
 const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
@@ -46,10 +47,32 @@ test.each(["session_start", "session_switch", "session_branch", "session_tree"])
   },
 );
 
+test("saves the personality chosen with --project as the project's default", async () => {
+  const { omp, settings } = makeSUT();
+  await omp.emit("session_start");
+
+  await omp.runCommand("personality", "terse --project");
+
+  expect(settings.messages).toEqual([{ resolve: "/repo" }, { saveDefault: ["/repo", "project", "terse"] }]);
+  expect(omp.notifications).toEqual([
+    "omp-personality: terse applies from your next message, and is now this project's default.",
+  ]);
+});
+
+test("warns about saved settings it could not use when the session starts", async () => {
+  const { omp, settings } = makeSUT();
+  settings.resolved = { defaults: {}, notices: ["omp-personality: /repo/.omp/omp-personality.json cannot be read."] };
+
+  await omp.emit("session_start");
+
+  expect(omp.notifications).toEqual(["omp-personality: /repo/.omp/omp-personality.json cannot be read."]);
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
-  personalityWith(omp as never, catalog);
+  const settings = new SessionSettingsSpy();
+  personalityWith(omp as never, { catalog, settings });
   trackForMemoryLeaks(omp, "OmpSpy");
-  return { omp, catalog };
+  return { omp, catalog, settings };
 }

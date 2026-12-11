@@ -1,1 +1,1 @@
-{ "plugins": {}, "settings": {} }
+{ "plugins": {}, "settings": { "@webdavis/omp-personality": { "default": "friendly" } } }

@@ -1,4 +1,5 @@
 import type { Personalities } from "../../src/command/personalities.ts";
+import type { Scope } from "../../src/settings/settings.ts";
 
 export class PersonalitiesSpy implements Personalities {
   readonly messages: object[] = [];
@@ -19,5 +20,9 @@ export class PersonalitiesSpy implements Personalities {
   on(): string | undefined {
     this.messages.push({ on: true });
     return this.previous;
+  }
+
+  async saveDefault(scope: Scope, name: string | undefined): Promise<void> {
+    this.messages.push({ saveDefault: [scope, name] });
   }
 }

@@ -1,6 +1,9 @@
 import type { Notices } from "../notices/notices.ts";
 import { commandInputOf } from "./command-input.ts";
+import type { Scope } from "../settings/settings.ts";
 import type { Personalities } from "./personalities.ts";
+
+const DEFAULT_OF_SCOPE: Record<Scope, string> = { user: "your default", project: "this project's default" };
 
 export class PersonalityCommand {
   constructor(
@@ -12,7 +15,9 @@ export class PersonalityCommand {
     const input = commandInputOf(args, this.personalities.names());
     if ("off" in input) {
       this.personalities.off();
-      return this.notices.info("omp-personality: off. omp's own personality applies from your next message.");
+      if (input.save) await this.personalities.saveDefault(input.save, undefined);
+      const cleared = input.save ? `, and ${DEFAULT_OF_SCOPE[input.save]} is cleared` : "";
+      return this.notices.info(`omp-personality: off. omp's own personality applies from your next message${cleared}.`);
     }
     if ("on" in input) {
       const restored = this.personalities.on();
@@ -21,10 +26,11 @@ export class PersonalityCommand {
     }
     if ("problem" in input) return this.notices.warn(input.problem);
     this.personalities.choose(input.name);
-    this.applies(input.name);
+    if (input.save) await this.personalities.saveDefault(input.save, input.name);
+    this.applies(input.name, input.save ? `, and is now ${DEFAULT_OF_SCOPE[input.save]}` : "");
   }
 
-  private applies(name: string): void {
-    this.notices.info(`omp-personality: ${name} applies from your next message.`);
+  private applies(name: string, saved = ""): void {
+    this.notices.info(`omp-personality: ${name} applies from your next message${saved}.`);
   }
 }

@@ -26,3 +26,20 @@ test("asks for a personality's name when given none", () => {
     problem: "omp-personality: name a personality. Choose one of: default, friendly, terse, off, on.",
   });
 });
+
+test.each([
+  ["terse --save", { name: "terse", save: "user" } as const],
+  ["terse --project", { name: "terse", save: "project" } as const],
+  ["off --save", { off: true, save: "user" } as const],
+  ["--project off", { off: true, save: "project" } as const],
+])("reads %s as saving the default for that scope", (args, input) => {
+  expect(commandInputOf(args, NAMES)).toEqual(input);
+});
+
+test.each([
+  ["terse --everywhere", 'omp-personality: /personality has no option "--everywhere". Use --save or --project.'],
+  ["terse --save --project", "omp-personality: use one of --save or --project, not both."],
+  ["on --save", "omp-personality: on takes no option."],
+])("names the problem with the options in %s and changes nothing", (args, problem) => {
+  expect(commandInputOf(args, NAMES)).toEqual({ problem });
+});

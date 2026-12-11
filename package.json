@@ -28,7 +28,13 @@
   "omp": {
     "extensions": [
       "./src/personality.ts"
-    ]
+    ],
+    "settings": {
+      "default": {
+        "type": "string",
+        "description": "The personality to use when a session has not chosen one. /personality <name> --save sets it."
+      }
+    }
   },
   "scripts": {
     "setup": "bun install && brew install actionlint zizmor shellcheck shfmt && (gh auth status >/dev/null 2>&1 || gh auth login)",

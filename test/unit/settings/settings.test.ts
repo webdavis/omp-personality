@@ -1,0 +1,52 @@
+import { expect, test } from "bun:test";
+import { Settings } from "../../../src/settings/settings.ts";
+import { SettingsStoreSpy } from "../../helpers/settings-store-spy.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("resolves the user's and the project's settings for the project", async () => {
+  const { sut, user, project } = makeSUT();
+  user.stored = { default: "friendly" };
+  project.stored = { default: "terse" };
+
+  const settings = await sut.resolve("/repo");
+
+  expect(settings).toEqual({ defaults: { user: "friendly", project: "terse" }, notices: [] });
+  expect([user.messages, project.messages]).toEqual([[{ read: "/repo" }], [{ read: "/repo" }]]);
+});
+
+test("skips settings it cannot read, naming where they are", async () => {
+  const { sut, user, project } = makeSUT();
+  user.stored = { default: "friendly" };
+  project.unreadable = new SyntaxError("JSON Parse error: Unexpected EOF");
+
+  const settings = await sut.resolve("/repo");
+
+  expect(settings).toEqual({
+    defaults: { user: "friendly" },
+    notices: [
+      "omp-personality: /repo/.omp/omp-personality.json cannot be read, so its settings are skipped: JSON Parse error: Unexpected EOF",
+    ],
+  });
+});
+
+test("saves a default personality where the scope keeps it", async () => {
+  const { sut, user, project } = makeSUT();
+
+  await sut.saveDefault("/repo", "user", "friendly");
+  await sut.saveDefault("/repo", "project", undefined);
+
+  expect([user.messages, project.messages]).toEqual([
+    [{ write: ["/repo", "default", "friendly"] }],
+    [{ write: ["/repo", "default", undefined] }],
+  ]);
+});
+
+function makeSUT() {
+  const user = new SettingsStoreSpy("omp's plugin settings");
+  const project = new SettingsStoreSpy("/repo/.omp/omp-personality.json");
+  const sut = new Settings(user, project);
+  trackForMemoryLeaks(sut, "Settings");
+  trackForMemoryLeaks(user, "SettingsStoreSpy");
+  trackForMemoryLeaks(project, "SettingsStoreSpy");
+  return { sut, user, project };
+}
