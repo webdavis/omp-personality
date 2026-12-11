@@ -1,11 +1,11 @@
 import type { Picker, PickerOption } from "../../src/command/picker.ts";
 
 export class PickerSpy implements Picker {
-  readonly messages: [string, readonly PickerOption[]][] = [];
+  readonly messages: [string, readonly PickerOption<unknown>[]][] = [];
   picked: string | undefined = "terse";
 
-  async pick(title: string, options: readonly PickerOption[]): Promise<string | undefined> {
+  async pick<T>(title: string, options: readonly PickerOption<T>[]): Promise<T | undefined> {
     this.messages.push([title, options]);
-    return this.picked;
+    return options.find(({ label }) => label === this.picked)?.value;
   }
 }

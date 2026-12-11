@@ -1,8 +1,8 @@
 import type { Personality } from "../catalog/personality.ts";
 import { PICKER_TITLE } from "../notices/notice-text.ts";
 import type { Notices } from "../notices/notices.ts";
-import { commandInputOf } from "./command-input.ts";
 import type { Editor } from "./editor.ts";
+import { type CommandInput, commandInputOf, pickerOptionsOf } from "./grammar.ts";
 import type { Personalities } from "./personalities.ts";
 import type { Picker } from "./picker.ts";
 
@@ -16,10 +16,15 @@ export class PersonalityCommand {
 
   async run(args: string): Promise<void> {
     if (args.trim() === "") return this.pick();
-    const input = commandInputOf(
-      args,
-      this.personalities.all().map(({ name }) => name),
+    return this.apply(
+      commandInputOf(
+        args,
+        this.personalities.all().map(({ name }) => name),
+      ),
     );
+  }
+
+  private async apply(input: CommandInput): Promise<void> {
     if ("off" in input) {
       this.personalities.off();
       if (input.save) await this.personalities.saveDefault(input.save, undefined);
@@ -54,11 +59,7 @@ export class PersonalityCommand {
   }
 
   private async pick(): Promise<void> {
-    const options = this.personalities.all().map(({ name, description }) => ({ label: name, description }));
-    const picked = await this.picker.pick(PICKER_TITLE, [
-      ...options,
-      { label: "off", description: "omp's own personality" },
-    ]);
-    if (picked) await this.run(picked);
+    const picked = await this.picker.pick(PICKER_TITLE, pickerOptionsOf(this.personalities.all()));
+    if (picked) await this.apply(picked);
   }
 }

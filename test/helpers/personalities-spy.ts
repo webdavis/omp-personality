@@ -10,8 +10,13 @@ export class PersonalitiesSpy implements Personalities {
   inUse: Personality | undefined = aPersonality("terse");
   problems: Problem[] = [];
 
+  known: Personality[] = [
+    aPersonality("friendly"),
+    { ...aPersonality("terse"), description: "Pragmatic, with replies kept short" },
+  ];
+
   all(): readonly Personality[] {
-    return [aPersonality("friendly"), { ...aPersonality("terse"), description: "Pragmatic, with replies kept short" }];
+    return this.known;
   }
 
   active(): Personality | undefined {

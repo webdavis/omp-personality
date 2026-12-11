@@ -6,7 +6,11 @@ type PickerUI = Pick<ExtensionUIContext, "select">;
 export class OmpPicker implements Picker {
   constructor(private readonly currentUI: () => PickerUI) {}
 
-  pick(title: string, options: readonly PickerOption[]): Promise<string | undefined> {
-    return this.currentUI().select(title, [...options]);
+  async pick<T>(title: string, options: readonly PickerOption<T>[]): Promise<T | undefined> {
+    const picked = await this.currentUI().select(
+      title,
+      options.map(({ label, description }) => ({ label, description })),
+    );
+    return options.find(({ label }) => label === picked)?.value;
   }
 }

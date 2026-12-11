@@ -38,22 +38,27 @@ omp plugin install npm:@webdavis/omp-personality
 
 ## Operation
 
-| Command                         | Result                                                                                                  |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `/personality`                  | You select a personality from a list. The list shows the personalities, their descriptions and `off`    |
-| `/personality <name>`           | The agent uses that personality until the end of this session                                           |
-| `/personality off`              | The agent uses the omp personality until the end of this session                                        |
-| `/personality on`               | The agent uses the personality that it used before `off`                                                |
-| `/personality <name> --save`    | The agent uses that personality immediately. That personality also becomes your default in all projects |
-| `/personality <name> --project` | The agent uses that personality immediately. That personality also becomes the default of this project  |
-| `/personality off --save`       | The agent uses the omp personality. The command also removes your default                               |
-| `/personality off --project`    | The agent uses the omp personality. The command also removes the default of this project                |
-| `/personality show`             | The command shows the name, the file and the text of the personality that the agent uses                |
-| `/personality edit <name>`      | The command opens the file of that personality in your editor                                           |
+| Command                         | Result                                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `/personality`                  | You select a personality from a list. The list shows the personalities, their descriptions and the omp personality |
+| `/personality <name>`           | The agent uses that personality until the end of this session                                                      |
+| `/personality off`              | The agent uses the omp personality until the end of this session                                                   |
+| `/personality on`               | The agent uses the personality that it used before `off`                                                           |
+| `/personality <name> --save`    | The agent uses that personality immediately. That personality also becomes your default in all projects            |
+| `/personality <name> --project` | The agent uses that personality immediately. That personality also becomes the default of this project             |
+| `/personality off --save`       | The agent uses the omp personality. The command also removes your default                                          |
+| `/personality off --project`    | The agent uses the omp personality. The command also removes the default of this project                           |
+| `/personality show`             | The command shows the name, the file and the text of the personality that the agent uses                           |
+| `/personality edit <name>`      | The command opens the file of that personality in your editor                                                      |
 
 A change starts with your next message. If you type a name that the extension does not know, the extension shows the
 names that it knows. Then it does not change the personality. To complete a name, a command such as `show`, or the
 `--save` and `--project` options, press Tab after `/personality `.
+
+A personality can have the same name as one of the commands `off`, `on`, `show` or `edit`. To use this personality, put
+its name in quotation marks. For example, `/personality "show"` uses the personality with the name `show`.
+`/personality "show" --save` uses this personality and also saves it as your default. Tab completion adds the quotation
+marks for you. In the list that `/personality` opens, quotation marks are not necessary.
 
 `/personality edit` opens the editor that `$VISUAL` or `$EDITOR` gives. If the personality is in a project folder or in
 your folder, the editor opens that file. If the personality is one of the included personalities, the extension first

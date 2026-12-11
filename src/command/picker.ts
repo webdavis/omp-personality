@@ -1,8 +1,9 @@
-export interface PickerOption {
+export interface PickerOption<T> {
   label: string;
   description?: string;
+  value: T;
 }
 
 export interface Picker {
-  pick(title: string, options: readonly PickerOption[]): Promise<string | undefined>;
+  pick<T>(title: string, options: readonly PickerOption<T>[]): Promise<T | undefined>;
 }
