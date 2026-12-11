@@ -123,6 +123,31 @@ test("starts from the default personality saved for the session's project", asyn
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The friendly personality.");
 });
 
+test("starts from the personality whose models match the model the session starts on", async () => {
+  const { sut, catalog } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("claude"), models: ["anthropic/claude-*"] }], problems: [] };
+
+  await sut.start("/repo", [], "anthropic/claude-opus-4-5");
+
+  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The claude personality.");
+});
+
+test("follows a change of model to the personality whose models match the new one", async () => {
+  const { sut, catalog } = makeSUT();
+  catalog.catalog = {
+    personalities: [
+      { ...aPersonality("claude"), models: ["anthropic/claude-*"] },
+      { ...aPersonality("gpt"), models: ["*gpt-5*"] },
+    ],
+    problems: [],
+  };
+  await sut.start("/repo", [], "anthropic/claude-opus-4-5");
+
+  sut.useModel("openai/gpt-5");
+
+  expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The gpt personality.");
+});
+
 test("warns about the saved settings it could not use when the session starts", async () => {
   const { sut, settings, notices } = makeSUT();
   const notice = "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped.";
@@ -173,6 +198,21 @@ test("shows the active personality on the status line after each change", async 
     [undefined, shown],
     [undefined, shown],
     ["terse", shown],
+  ]);
+});
+
+test("shows the personality a change of model resolves to on the status line", async () => {
+  const { sut, catalog, settings, status } = makeSUT();
+  const shown = { showStatus: true, statusColor: "success" };
+  settings.resolved = { ...settings.resolved, status: shown };
+  catalog.catalog = { personalities: [{ ...aPersonality("gpt"), models: ["*gpt-5*"] }], problems: [] };
+  await sut.start("/repo", [], "anthropic/claude-opus-4-5");
+
+  sut.useModel("openai/gpt-5");
+
+  expect(status.messages).toEqual([
+    [undefined, shown],
+    ["gpt", shown],
   ]);
 });
 

@@ -41,7 +41,7 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
   const start = async (_event: unknown, ctx: ExtensionContext) => {
     if (!isMain(ctx)) return;
     current = ctx;
-    await session.start(ctx.cwd, ctx.sessionManager.getBranch());
+    await session.start(ctx.cwd, ctx.sessionManager.getBranch(), modelIdOf(ctx));
   };
   omp.on("session_start", start);
   omp.on("session_switch", start);
@@ -49,6 +49,7 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
   omp.on("session_tree", start);
   omp.on("before_agent_start", ({ systemPrompt }, ctx) => {
     if (!isMain(ctx)) return;
+    session.useModel(modelIdOf(ctx));
     const replaced = session.systemPromptFor(systemPrompt);
     const reminder = session.reminder();
     if (!replaced && !reminder) return;
@@ -62,10 +63,15 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
     getArgumentCompletions: (prefix) => argumentCompletionsOf(prefix, session.all()),
     handler: (args, ctx) => {
       current = ctx;
+      session.useModel(modelIdOf(ctx));
       const editor = new OmpEditor(() => ctx.ui, externalEditor.getEditorCommand, externalEditor.openEditorOnPath);
       return new PersonalityCommand(session, notices, new OmpPicker(() => ctx.ui), editor).run(args);
     },
   });
+}
+
+function modelIdOf({ model }: Pick<ExtensionContext, "model">): string | undefined {
+  return model && `${model.provider}/${model.id}`;
 }
 
 function isMain(ctx: Pick<ExtensionContext, "agent">): boolean {

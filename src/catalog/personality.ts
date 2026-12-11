@@ -10,6 +10,7 @@ export interface Personality {
   name: string;
   description?: string;
   reminder?: string;
+  models?: string[];
   text: string;
   path: string;
   source: Source;

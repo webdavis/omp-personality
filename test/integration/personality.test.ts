@@ -39,6 +39,30 @@ test("reminds the model of the personality's reminder next to each message, out 
   });
 });
 
+test("puts the personality whose models match omp's model in omp's prompt", async () => {
+  const { omp, catalog } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("claude"), models: ["anthropic/claude-*"] }], problems: [] };
+  omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
+  await omp.emit("session_start");
+
+  const result = (await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT })) as { systemPrompt: string[] };
+
+  expect(result.systemPrompt[0]).toContain("The claude personality.");
+});
+
+test("follows a switch of omp's model from the next message, on the prompt and the status line", async () => {
+  const { omp, catalog } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("gpt"), models: ["*gpt-5*"] }], problems: [] };
+  omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
+  await omp.emit("session_start");
+
+  omp.model = { provider: "openai", id: "gpt-5" };
+  const result = (await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT })) as { systemPrompt: string[] };
+
+  expect(result.systemPrompt[0]).toContain("The gpt personality.");
+  expect(omp.status).toBe("<accent>personality: gpt</accent>");
+});
+
 test("leaves a subagent's prompt to omp", async () => {
   const { omp } = makeSUT();
   await omp.emit("session_start");
@@ -130,6 +154,20 @@ test("shows the personality chosen in the session with /personality show", async
 
   expect(omp.notifications.at(-1)).toBe(
     "omp-personality: terse is in use, from /bundled/terse.md:\n\nThe terse personality.",
+  );
+});
+
+test("shows the personality matching the model omp switched to with /personality show", async () => {
+  const { omp, catalog } = makeSUT();
+  catalog.catalog = { personalities: [{ ...aPersonality("gpt"), models: ["*gpt-5*"] }], problems: [] };
+  omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
+  await omp.emit("session_start");
+  omp.model = { provider: "openai", id: "gpt-5" };
+
+  await omp.runCommand("personality", "show");
+
+  expect(omp.notifications.at(-1)).toBe(
+    "omp-personality: gpt is in use, from /bundled/gpt.md:\n\nThe gpt personality.",
   );
 });
 

@@ -19,6 +19,7 @@ export class PersonalitySession implements Personalities {
   private statusSettings!: StatusSettings;
   private reminders = true;
   private cwd = "";
+  private model: string | undefined;
 
   constructor(
     private readonly catalog: CatalogLoader,
@@ -28,8 +29,9 @@ export class PersonalitySession implements Personalities {
     private readonly status: ActiveStatus,
   ) {}
 
-  async start(cwd: string, entries: readonly SessionEntry[] = []): Promise<void> {
+  async start(cwd: string, entries: readonly SessionEntry[] = [], model?: string): Promise<void> {
     this.cwd = cwd;
+    this.model = model;
     await this.reload();
     const settings = await this.settings.resolve(cwd);
     this.defaults = settings.defaults;
@@ -37,6 +39,11 @@ export class PersonalitySession implements Personalities {
     this.choice = choiceOf(entries);
     this.statusSettings = settings.status;
     this.reminders = settings.reminders;
+    this.showStatus();
+  }
+
+  useModel(model: string | undefined): void {
+    this.model = model;
     this.showStatus();
   }
 
@@ -99,6 +106,11 @@ export class PersonalitySession implements Personalities {
   }
 
   active(): Personality | undefined {
-    return activePersonalityOf({ choice: this.choice, personalities: this.personalities, defaults: this.defaults });
+    return activePersonalityOf({
+      choice: this.choice,
+      personalities: this.personalities,
+      defaults: this.defaults,
+      model: this.model,
+    });
   }
 }

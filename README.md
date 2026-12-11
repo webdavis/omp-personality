@@ -24,6 +24,7 @@ uses.
 | Four included personalities    | `default`, `friendly` and `pragmatic` are the omp personalities. `terse` gives short replies                                           |
 | Status line                    | The status line at the bottom of the screen shows the personality that the agent uses. If the space is small, the name becomes shorter |
 | Reminders                      | A personality can send one short line to the agent with each message. This line helps the agent to obey the personality                |
+| Personality for a model        | A personality can give the names of the models that it is for. The agent uses that personality when omp uses one of these models       |
 
 ## Install
 
@@ -113,6 +114,32 @@ only the main agent gets the reminder.
 A reminder must be on one line. If it is not on one line, the extension ignores the file. The included `terse`
 personality has a reminder. To stop the reminders, set `reminders` to `false`.
 
+### Personalities for specified models
+
+A personality can give the names of the models that it is for. When omp uses one of these models, the agent uses that
+personality. It is not necessary to select it. Write the models below `models` at the top of the file:
+
+```markdown
+---
+description: Short replies for Claude and GPT-5
+models:
+  - anthropic/claude-*
+  - "*gpt-5*"
+---
+
+Pragmatic, direct senior engineer.
+```
+
+The name of a model is its provider, a slash and its ID, as omp gives it. Examples are `anthropic/claude-opus-4-5` and
+`openai/gpt-5`. A `*` agrees with all sequences of characters, and these characters can include the slash. Thus,
+`*gpt-5*` agrees with `openai/gpt-5` and with `openai/gpt-5-mini`. Put quotation marks around a name that starts with
+`*`. If `models` is not a list of names, the extension ignores the file.
+
+When you use `/model` to change the model, the personality for the new model starts with your next message. Two
+personalities in the same folder can agree with the model. Then the extension sorts the names of the two personalities
+and uses the first one. The included personalities do not give the names of models. Thus, this function occurs only with
+the personalities that you write.
+
 ### Personality folders
 
 | Folder                          | Who it is for                                                                   |
@@ -130,9 +157,13 @@ you use an omp profile, your folder is the agent folder of that profile, not `~/
 The agent uses the first item in this list that gives a personality:
 
 1. The personality that you selected in this session with `/personality <name>`, or `off`
-2. The default of this project, which you save with `--project`
-3. Your default, which you save with `--save`
-4. The omp personality.
+2. A personality in the project folder with `models` that agree with the model that omp uses
+3. The default of this project, which you save with `--project`
+4. A personality in your folder with `models` that agree with the model that omp uses
+5. Your default, which you save with `--save`
+6. The omp personality.
+
+The status line and `/personality show` always show the personality that this list gives.
 
 ### Status line
 
