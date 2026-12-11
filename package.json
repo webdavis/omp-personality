@@ -1,6 +1,6 @@
 {
   "name": "@webdavis/omp-personality",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Keep several personalities for omp's system prompt as Markdown files, and swap the active one mid-session.",
   "keywords": [
     "omp",
