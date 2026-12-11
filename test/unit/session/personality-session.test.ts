@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { PersonalitySession } from "../../../src/session/personality-session.ts";
+import { ActiveStatusSpy } from "../../helpers/active-status-spy.ts";
 import { CatalogLoaderStub } from "../../helpers/catalog-loader-stub.ts";
 import { ChoiceLogSpy } from "../../helpers/choice-log-spy.ts";
 import { NoticesSpy } from "../../helpers/notices-spy.ts";
@@ -91,7 +92,7 @@ test("starts from the latest choice recorded in the session", async () => {
 
 test("starts from the default personality saved for the session's project", async () => {
   const { sut, settings } = makeSUT();
-  settings.resolved = { defaults: { user: "friendly" }, notices: [] };
+  settings.resolved = { ...settings.resolved, defaults: { user: "friendly" } };
 
   await sut.start("/repo");
 
@@ -102,7 +103,7 @@ test("starts from the default personality saved for the session's project", asyn
 test("warns about the saved settings it could not use when the session starts", async () => {
   const { sut, settings, notices } = makeSUT();
   const notice = "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped.";
-  settings.resolved = { defaults: {}, notices: [notice] };
+  settings.resolved = { ...settings.resolved, notices: [notice] };
 
   await sut.start("/repo");
 
@@ -119,16 +120,51 @@ test("saves a default personality for the scope, and uses it from then on", asyn
   expect(sut.systemPromptFor(OMP_PROMPT)?.[0]).toContain("The terse personality.");
 });
 
+test("shows the active personality on the status line as the saved settings say, when the session starts", async () => {
+  const { sut, settings, status } = makeSUT();
+  settings.resolved = {
+    ...settings.resolved,
+    defaults: { user: "friendly" },
+    status: { showStatus: true, statusColor: "success" },
+  };
+
+  await sut.start("/repo");
+
+  expect(status.messages).toEqual([["friendly", { showStatus: true, statusColor: "success" }]]);
+});
+
+test("shows the active personality on the status line after each change", async () => {
+  const { sut, settings, status } = makeSUT();
+  const shown = { showStatus: true, statusColor: "success" };
+  settings.resolved = { ...settings.resolved, status: shown };
+  await sut.start("/repo");
+
+  sut.choose("terse");
+  sut.off();
+  await sut.saveDefault("user", "friendly");
+  sut.on();
+
+  expect(status.messages).toEqual([
+    [undefined, shown],
+    ["terse", shown],
+    [undefined, shown],
+    [undefined, shown],
+    ["terse", shown],
+  ]);
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();
   const settings = new SessionSettingsSpy();
   const notices = new NoticesSpy();
-  const sut = new PersonalitySession(catalog, log, settings, notices);
+  const status = new ActiveStatusSpy();
+  const sut = new PersonalitySession(catalog, log, settings, notices, status);
   trackForMemoryLeaks(sut, "PersonalitySession");
   trackForMemoryLeaks(catalog, "CatalogLoaderStub");
   trackForMemoryLeaks(log, "ChoiceLogSpy");
   trackForMemoryLeaks(settings, "SessionSettingsSpy");
   trackForMemoryLeaks(notices, "NoticesSpy");
-  return { sut, catalog, log, settings, notices };
+  trackForMemoryLeaks(status, "ActiveStatusSpy");
+  return { sut, catalog, log, settings, notices, status };
 }

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { personalityWith } from "../../src/personality.ts";
 import { CatalogLoaderStub } from "../helpers/catalog-loader-stub.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
+import { RoomSpy } from "../helpers/room-spy.ts";
 import { SessionSettingsSpy } from "../helpers/session-settings-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 
@@ -61,18 +62,33 @@ test("saves the personality chosen with --project as the project's default", asy
 
 test("warns about saved settings it could not use when the session starts", async () => {
   const { omp, settings } = makeSUT();
-  settings.resolved = { defaults: {}, notices: ["omp-personality: /repo/.omp/omp-personality.json cannot be read."] };
+  settings.resolved = {
+    ...settings.resolved,
+    notices: ["omp-personality: /repo/.omp/omp-personality.json cannot be read."],
+  };
 
   await omp.emit("session_start");
 
   expect(omp.notifications).toEqual(["omp-personality: /repo/.omp/omp-personality.json cannot be read."]);
 });
 
+test("shows the personality chosen with /personality on omp's status line, shortened to the room it has", async () => {
+  const { omp, room } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+  const whole = omp.status;
+
+  room.layOut([false, true, true]);
+
+  expect([whole, omp.status]).toEqual(["<accent>personality: terse</accent>", "<accent>p: terse</accent>"]);
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
   const settings = new SessionSettingsSpy();
-  personalityWith(omp as never, { catalog, settings });
+  const room = new RoomSpy();
+  personalityWith(omp as never, { catalog, settings, statusLineRoom: room });
   trackForMemoryLeaks(omp, "OmpSpy");
-  return { omp, catalog, settings };
+  return { omp, catalog, settings, room };
 }

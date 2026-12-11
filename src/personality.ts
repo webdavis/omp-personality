@@ -13,19 +13,25 @@ import type { SessionSettings } from "./session/session-settings.ts";
 import { NodeProjectSettings } from "./settings/node-project-settings.ts";
 import { OmpPluginSettings } from "./settings/omp-plugin-settings.ts";
 import { Settings } from "./settings/settings.ts";
+import { OmpStatusLineRoom } from "./status/omp-status-line-room.ts";
+import { OmpStatusSurface } from "./status/omp-status-surface.ts";
+import type { Room } from "./status/room.ts";
+import { StatusChip } from "./status/status-chip.ts";
 
 type Omp = Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry">;
 
 export interface Ports {
   catalog: CatalogLoader;
   settings: SessionSettings;
+  statusLineRoom: Room;
 }
 
-export function personalityWith(omp: Omp, { catalog, settings }: Ports): void {
+export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom }: Ports): void {
   let current: Pick<ExtensionContext, "ui"> | undefined;
   const notices = new OmpNotices(() => current!.ui);
   const log = { record: (choice: unknown) => omp.appendEntry(CHOICE_ENTRY, choice) };
-  const session = new PersonalitySession(catalog, log, settings, notices);
+  const status = new StatusChip(new OmpStatusSurface(() => current!.ui), statusLineRoom, notices);
+  const session = new PersonalitySession(catalog, log, settings, notices, status);
   const start = async (_event: unknown, ctx: ExtensionContext) => {
     if (!isMain(ctx)) return;
     current = ctx;
@@ -57,6 +63,7 @@ export default async function personality(omp: ExtensionAPI): Promise<void> {
   const { getConfigDirs } = await import("@oh-my-pi/pi-coding-agent/config");
   const { getPluginSettings } = await import("@oh-my-pi/pi-coding-agent/extensibility/plugins/loader");
   const { PluginManager } = await import("@oh-my-pi/pi-coding-agent/extensibility/plugins/manager");
+  const painters = await import("@oh-my-pi/pi-tui/term/paint");
   personalityWith(omp, {
     catalog: new PersonalityCatalog(
       new NodePersonalityFiles(),
@@ -67,5 +74,6 @@ export default async function personality(omp: ExtensionAPI): Promise<void> {
       new OmpPluginSettings(getPluginSettings, (cwd) => new PluginManager(cwd)),
       new NodeProjectSettings(),
     ),
+    statusLineRoom: new OmpStatusLineRoom(painters),
   });
 }

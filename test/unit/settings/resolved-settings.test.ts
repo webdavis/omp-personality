@@ -7,7 +7,7 @@ const PROJECT = "/repo/.omp/omp-personality.json";
 test("resolves no defaults with nothing stored", () => {
   const settings = resolvedSettingsOf({ stored: {}, from: USER }, { stored: {}, from: PROJECT });
 
-  expect(settings).toEqual({ defaults: {}, notices: [] });
+  expect(settings).toEqual({ defaults: {}, status: { showStatus: true, statusColor: "accent" }, notices: [] });
 });
 
 test("keeps the user's default and the project's default apart", () => {
@@ -32,5 +32,54 @@ test.each([
 
   const settings = from === USER ? resolvedSettingsOf(stored, empty) : resolvedSettingsOf(empty, stored);
 
-  expect(settings).toEqual({ defaults: {}, notices: [notice] });
+  expect([settings.defaults, settings.notices]).toEqual([{}, [notice]]);
+});
+
+test.each([
+  [{}, {}, true],
+  [{ showStatus: false }, {}, false],
+  [{ showStatus: false }, { showStatus: true }, true],
+])(
+  "shows the status chip as the project's showStatus says, else the user's, else does: %p %p",
+  (user, project, shown) => {
+    const settings = resolvedSettingsOf({ stored: user, from: USER }, { stored: project, from: PROJECT });
+
+    expect(settings.status.showStatus).toBe(shown);
+  },
+);
+
+test("skips a showStatus that is not true or false, falling back to the next one, with a notice naming where it is", () => {
+  const settings = resolvedSettingsOf(
+    { stored: { showStatus: false }, from: USER },
+    { stored: { showStatus: "no" }, from: PROJECT },
+  );
+
+  expect([settings.status.showStatus, settings.notices]).toEqual([
+    false,
+    ["omp-personality: showStatus in /repo/.omp/omp-personality.json must be true or false, so it is skipped."],
+  ]);
+});
+
+test.each([
+  [{}, {}, "accent"],
+  [{ statusColor: "success" }, {}, "success"],
+  [{ statusColor: "success" }, { statusColor: "warning" }, "warning"],
+])(
+  "colours the status chip as the project's statusColor says, else the user's, else accent: %p %p",
+  (user, project, color) => {
+    const settings = resolvedSettingsOf({ stored: user, from: USER }, { stored: project, from: PROJECT });
+
+    expect(settings.status.statusColor).toBe(color);
+  },
+);
+
+test("skips a statusColor that is no colour's name, with a notice naming where it is", () => {
+  const settings = resolvedSettingsOf({ stored: { statusColor: 3 }, from: USER }, { stored: {}, from: PROJECT });
+
+  expect([settings.status.statusColor, settings.notices]).toEqual([
+    "accent",
+    [
+      "omp-personality: statusColor in omp's plugin settings must be the name of a colour in omp's theme, so it is skipped.",
+    ],
+  ]);
 });

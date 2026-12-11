@@ -33,6 +33,16 @@
       "default": {
         "type": "string",
         "description": "The personality to use when a session has not chosen one. /personality <name> --save sets it."
+      },
+      "showStatus": {
+        "type": "boolean",
+        "default": true,
+        "description": "Show the active personality on the status line."
+      },
+      "statusColor": {
+        "type": "string",
+        "default": "accent",
+        "description": "The colour of omp's theme the status chip is drawn in, such as accent, success or warning."
       }
     }
   },
