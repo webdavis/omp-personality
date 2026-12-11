@@ -37,7 +37,7 @@ export class PersonalitySession implements SessionHooks, Personalities {
 
   async reload(): Promise<readonly string[]> {
     const { personalities, problems } = await this.catalog.load(this.state.cwd);
-    this.state = changed(this.state, { personalities });
+    this.become(changed(this.state, { personalities }));
     return problems;
   }
 

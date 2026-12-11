@@ -213,6 +213,17 @@ test("tells the status line the word count of each reply", async () => {
   expect(status.messages.slice(1)).toEqual([{ replyCounted: 3 }, { replyCounted: 1 }]);
 });
 
+test("tells the status line the personality a reloaded catalog resolves to", async () => {
+  const { sut, catalog, status } = makeSUT();
+  await sut.start("/repo");
+  sut.choose("terse");
+  catalog.catalog = { personalities: [aPersonality("friendly")], problems: [] };
+
+  await sut.reload();
+
+  expect(status.messages.at(-1)).toEqual({ personalityChanged: undefined });
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();

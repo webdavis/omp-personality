@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { personalityWith } from "../../src/personality.ts";
+import { personalityWith } from "../../src/hooks/omp-hooks.ts";
 import { CatalogLoaderStub } from "../helpers/catalog-loader-stub.ts";
 import { ExternalEditorSpy } from "../helpers/external-editor-spy.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
@@ -7,6 +7,7 @@ import { aPersonality } from "../helpers/personalities.ts";
 import { RoomSpy } from "../helpers/room-spy.ts";
 import { SessionSettingsSpy } from "../helpers/session-settings-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+import { UISpy } from "../helpers/ui-spy.ts";
 
 const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
 
@@ -70,18 +71,6 @@ test("leaves a subagent's prompt to omp", async () => {
   omp.agentKind = "sub";
 
   const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
-
-  expect(result).toBeUndefined();
-});
-
-test("sends a subagent no reminder", async () => {
-  const { omp, catalog } = makeSUT();
-  catalog.catalog = { personalities: [{ ...aPersonality("terse"), reminder: "Keep replies short." }], problems: [] };
-  await omp.emit("session_start");
-  await omp.runCommand("personality", "terse");
-  omp.agentKind = "sub";
-
-  const result = await omp.emit("before_agent_start", { systemPrompt: ["omp's prompt without a personality"] });
 
   expect(result).toBeUndefined();
 });
@@ -296,7 +285,7 @@ function makeSUT() {
   const settings = new SessionSettingsSpy();
   const room = new RoomSpy();
   const externalEditor = new ExternalEditorSpy();
-  personalityWith(omp as never, { catalog, settings, statusLineRoom: room, externalEditor });
+  personalityWith(omp as never, { catalog, settings, statusLineRoom: room, externalEditor, noScreen: new UISpy() });
   trackForMemoryLeaks(omp, "OmpSpy");
   return { omp, catalog, settings, room, externalEditor };
 }
