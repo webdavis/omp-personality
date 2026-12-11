@@ -20,6 +20,10 @@ test.each<[Problem | News, string]>([
     "omp-personality: /repo/.omp/omp-personality.json cannot be read, so its settings are skipped: Unexpected EOF",
   ],
   [
+    { kind: "unsaved default", scope: "user", from: "omp's plugin settings", reason: "EACCES" },
+    "omp-personality: your default cannot be saved in omp's plugin settings, so nothing changes: EACCES",
+  ],
+  [
     { kind: "invalid setting", setting: "default", from: "omp's plugin settings", expected: "personality" },
     "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped.",
   ],

@@ -26,8 +26,8 @@ export class PersonalityCommand {
 
   private async apply(input: CommandInput): Promise<void> {
     if ("off" in input) {
-      this.personalities.off();
-      if (input.save) await this.personalities.saveDefault(input.save, undefined);
+      const problem = await this.personalities.off(input.save);
+      if (problem) return this.notices.warn(problem);
       return this.notices.info({ kind: "off", cleared: input.save });
     }
     if ("on" in input) {
@@ -38,8 +38,8 @@ export class PersonalityCommand {
     if ("show" in input) return this.show(this.personalities.active());
     if ("edit" in input) return this.edit(input.edit);
     if ("problem" in input) return this.notices.warn(input.problem);
-    this.personalities.choose(input.name);
-    if (input.save) await this.personalities.saveDefault(input.save, input.name);
+    const problem = await this.personalities.choose(input.name, input.save);
+    if (problem) return this.notices.warn(problem);
     this.notices.info({ kind: "applies", name: input.name, savedAs: input.save });
   }
 

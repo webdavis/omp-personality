@@ -5,10 +5,9 @@ import type { Scope } from "../settings/settings.ts";
 export interface Personalities {
   all(): readonly Personality[];
   active(): Personality | undefined;
-  choose(name: string): void;
-  off(): void;
+  choose(name: string, save?: Scope): Promise<Problem | undefined>;
+  off(save?: Scope): Promise<Problem | undefined>;
   on(): string | undefined;
-  saveDefault(scope: Scope, name: string | undefined): Promise<void>;
   editablePathOf(name: string): Promise<string>;
   reload(): Promise<readonly Problem[]>;
 }

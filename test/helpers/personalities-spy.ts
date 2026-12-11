@@ -23,21 +23,19 @@ export class PersonalitiesSpy implements Personalities {
     return this.inUse;
   }
 
-  choose(name: string): void {
-    this.messages.push({ choose: name });
+  async choose(name: string, save?: Scope): Promise<Problem | undefined> {
+    this.messages.push({ choose: name, save });
+    return undefined;
   }
 
-  off(): void {
-    this.messages.push({ off: true });
+  async off(save?: Scope): Promise<Problem | undefined> {
+    this.messages.push({ off: true, save });
+    return undefined;
   }
 
   on(): string | undefined {
     this.messages.push({ on: true });
     return this.previous;
-  }
-
-  async saveDefault(scope: Scope, name: string | undefined): Promise<void> {
-    this.messages.push({ saveDefault: [scope, name] });
   }
 
   async editablePathOf(name: string): Promise<string> {
