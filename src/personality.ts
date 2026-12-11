@@ -48,8 +48,14 @@ export function personalityWith(omp: Omp, { catalog, settings, statusLineRoom, e
   omp.on("session_branch", start);
   omp.on("session_tree", start);
   omp.on("before_agent_start", ({ systemPrompt }, ctx) => {
-    const replaced = isMain(ctx) ? session.systemPromptFor(systemPrompt) : undefined;
-    return replaced && { systemPrompt: replaced };
+    if (!isMain(ctx)) return;
+    const replaced = session.systemPromptFor(systemPrompt);
+    const reminder = session.reminder();
+    if (!replaced && !reminder) return;
+    return {
+      systemPrompt: replaced,
+      message: reminder ? { customType: "omp-personality-reminder", content: reminder, display: false } : undefined,
+    };
   });
   omp.registerCommand("personality", {
     description: "Swap omp's personality for this session: /personality <name>, off, on, show or edit <name>",

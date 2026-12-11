@@ -17,6 +17,7 @@ export class PersonalitySession implements Personalities {
   private choice: Choice;
   private defaults: Defaults = {};
   private statusSettings!: StatusSettings;
+  private reminders = true;
   private cwd = "";
 
   constructor(
@@ -35,6 +36,7 @@ export class PersonalitySession implements Personalities {
     for (const notice of settings.notices) this.notices.warn(notice);
     this.choice = choiceOf(entries);
     this.statusSettings = settings.status;
+    this.reminders = settings.reminders;
     this.showStatus();
   }
 
@@ -86,6 +88,10 @@ export class PersonalitySession implements Personalities {
   systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {
     const active = this.active();
     return active && withPersonality(systemPrompt, active.text);
+  }
+
+  reminder(): string | undefined {
+    return this.reminders ? this.active()?.reminder : undefined;
   }
 
   private showStatus(): void {

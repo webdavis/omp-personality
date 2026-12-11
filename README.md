@@ -23,6 +23,7 @@ uses.
 | Personalities for a project    | Put personalities in the `.omp/personalities` folder of a project, and commit them with the code                                       |
 | Four included personalities    | `default`, `friendly` and `pragmatic` are the omp personalities. `terse` gives short replies                                           |
 | Status line                    | The status line at the bottom of the screen shows the personality that the agent uses. If the space is small, the name becomes shorter |
+| Reminders                      | A personality can send one short line to the agent with each message. This line helps the agent to obey the personality                |
 
 ## Install
 
@@ -88,6 +89,30 @@ description: Pragmatic, with replies kept short
 Pragmatic, direct senior engineer.
 ```
 
+### Reminders
+
+The agent reads its personality one time, at the top of its instructions. In a long session, the personality is far from
+the newest messages. Thus, the agent does not always obey the personality. For example, the replies slowly become longer
+when the personality tells the agent to keep them short.
+
+A reminder prevents this problem. A reminder is one line that the agent gets with each message that you send. Thus, the
+most important instruction of the personality is always near your words. Add the reminder to the top of the file of the
+personality:
+
+```markdown
+---
+reminder: Keep replies short, 1-3 sentences or at most 3 bullets, unless the owner asks for detail.
+---
+
+Pragmatic, direct senior engineer.
+```
+
+The extension sends the reminder only to the agent. You do not see the reminder in the chat. As with the personality,
+only the main agent gets the reminder.
+
+A reminder must be on one line. If it is not on one line, the extension ignores the file. The included `terse`
+personality has a reminder. To stop the reminders, set `reminders` to `false`.
+
 ### Personality folders
 
 | Folder                          | Who it is for                                                                   |
@@ -130,6 +155,7 @@ When the agent does not use a personality, the status line does not show text. I
 | `default`     | The personality that the agent uses when you did not select a personality in the session         | none     |
 | `showStatus`  | `true` shows the personality on the status line. `false` does not show it                        | `true`   |
 | `statusColor` | The color of the status line, from the omp theme. Examples are `accent`, `success` and `warning` | `accent` |
+| `reminders`   | `true` sends the reminder of the personality to the agent with each message. `false` stops it    | `true`   |
 
 You can save a setting in two locations:
 

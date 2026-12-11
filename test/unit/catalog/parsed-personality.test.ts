@@ -36,6 +36,12 @@ test("reads a personality's description from its frontmatter", () => {
   expect(parsed).toMatchObject({ personality: { description: "Pragmatic, with replies kept short" } });
 });
 
+test("reads a personality's reminder from its frontmatter", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({ reminder: "Keep replies short." }));
+
+  expect(parsed).toMatchObject({ personality: { reminder: "Keep replies short." } });
+});
+
 test("keeps the text without the blank lines around it", () => {
   const parsed = parsedPersonalityOf(A_FILE, holding({}, "\nPragmatic, direct senior engineer.\n\n"));
 
@@ -58,11 +64,21 @@ test("names the file as malformed when its frontmatter cannot be read", () => {
 test.each([
   ["name", { name: 7 }, "name must be text"],
   ["description", { description: ["short"] }, "description must be text"],
+  ["reminder", { reminder: 3 }, "reminder must be text"],
 ])("names the file as malformed when its %s has the wrong type", (_, fields, reason) => {
   const parsed = parsedPersonalityOf(A_FILE, holding(fields));
 
   expect(parsed).toEqual({
     problem: `omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: ${reason}`,
+  });
+});
+
+test("names the file as malformed when its reminder is more than one line", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({ reminder: "Keep replies short.\nAnd plain.\n" }));
+
+  expect(parsed).toEqual({
+    problem:
+      "omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: reminder must be one line",
   });
 });
 
