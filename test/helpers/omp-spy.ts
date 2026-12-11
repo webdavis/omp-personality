@@ -1,6 +1,15 @@
 type Handler = (event: never, ctx: never) => unknown;
-type CommandOptions = { handler: (args: string, ctx: never) => unknown };
+type CommandOptions = {
+  handler: (args: string, ctx: never) => unknown;
+  getArgumentCompletions?: (prefix: string) => { value: string }[] | null;
+};
 type Entry = { type: string; customType?: string; data?: unknown };
+type CustomFactory<T> = (
+  host: { suspend: <R>(run: () => Promise<R>) => Promise<R> },
+  theme: unknown,
+  keybindings: unknown,
+  done: (result: T) => void,
+) => unknown;
 
 export class OmpSpy {
   readonly notifications: string[] = [];
@@ -8,6 +17,7 @@ export class OmpSpy {
   entries: Entry[] = [];
   agentKind: "main" | "sub" = "main";
   cwd = "/repo";
+  selected: string | undefined;
   private readonly handlers = new Map<string, Handler>();
   private readonly commands = new Map<string, CommandOptions>();
 
@@ -31,6 +41,13 @@ export class OmpSpy {
     await this.commands.get(name)!.handler(args, this.context() as never);
   }
 
+  completionsFor(name: string, prefix: string): string[] | undefined {
+    return this.commands
+      .get(name)!
+      .getArgumentCompletions?.(prefix)
+      ?.map(({ value }) => value);
+  }
+
   private context() {
     return {
       cwd: this.cwd,
@@ -43,6 +60,12 @@ export class OmpSpy {
         },
         setStatus: (_key: string, text: string | undefined) => {
           this.status = text;
+        },
+        select: async () => this.selected,
+        custom: <T>(factory: CustomFactory<T>): Promise<T> => {
+          const { promise, resolve } = Promise.withResolvers<T>();
+          factory({ suspend: (run) => run() }, undefined, undefined, resolve);
+          return promise;
         },
         theme: {
           fg: (color: string, text: string) => `<${color}>${text}</${color}>`,

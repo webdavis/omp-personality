@@ -7,7 +7,8 @@ export function parsedPersonalityOf(file: PersonalityFile, frontmatter: Frontmat
   try {
     const { fields, body } = frontmatter(file.text);
     const name = textOf(fields, "name") ?? fileNameOf(file.path);
-    return { personality: { name, text: body.trim(), path: file.path, source: file.source } };
+    const description = textOf(fields, "description");
+    return { personality: { name, description, text: body.trim(), path: file.path, source: file.source } };
   } catch (error) {
     return { problem: `omp-personality: ${file.path} is malformed, so it is skipped: ${(error as Error).message}` };
   }

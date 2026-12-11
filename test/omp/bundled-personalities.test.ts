@@ -30,6 +30,25 @@ test(
   LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST,
 );
 
+test(
+  "describes omp's presets in omp's own words",
+  async () => {
+    const catalog = await loadTheBundledPersonalities();
+    const { cfgPersonality } = await import("@oh-my-pi/pi-coding-agent/session/settings");
+    const options = cfgPersonality.ui!.options as readonly { value: string; description?: string }[];
+    const ompDescriptions = Object.fromEntries(options.map((option) => [option.value, option.description]));
+
+    const descriptions = Object.fromEntries(catalog.personalities.map(({ name, description }) => [name, description]));
+
+    expect([descriptions.default, descriptions.friendly, descriptions.pragmatic]).toEqual([
+      ompDescriptions.default,
+      ompDescriptions.friendly,
+      ompDescriptions.pragmatic,
+    ]);
+  },
+  LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST,
+);
+
 async function loadTheBundledPersonalities() {
   const { parseFrontmatter } = await import("@oh-my-pi/pi-utils");
   const catalog = new PersonalityCatalog(new NodePersonalityFiles(), ompFrontmatterWith(parseFrontmatter), () => [

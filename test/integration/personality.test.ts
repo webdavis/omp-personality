@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 import { personalityWith } from "../../src/personality.ts";
 import { CatalogLoaderStub } from "../helpers/catalog-loader-stub.ts";
+import { ExternalEditorSpy } from "../helpers/external-editor-spy.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
+import { aPersonality } from "../helpers/personalities.ts";
 import { RoomSpy } from "../helpers/room-spy.ts";
 import { SessionSettingsSpy } from "../helpers/session-settings-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
@@ -83,12 +85,58 @@ test("shows the personality chosen with /personality on omp's status line, short
   expect([whole, omp.status]).toEqual(["<accent>personality: terse</accent>", "<accent>p: terse</accent>"]);
 });
 
+test("puts the personality picked in omp's selector in omp's prompt when /personality names none", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  omp.selected = "terse";
+
+  await omp.runCommand("personality");
+  const result = (await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT })) as { systemPrompt: string[] };
+
+  expect(result.systemPrompt[0]).toContain("The terse personality.");
+});
+
+test("shows the personality chosen in the session with /personality show", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  await omp.runCommand("personality", "show");
+
+  expect(omp.notifications.at(-1)).toBe(
+    "omp-personality: terse is in use, from /bundled/terse.md:\n\nThe terse personality.",
+  );
+});
+
+test("opens the personality's file in the editor with /personality edit, and uses what it says from the next message", async () => {
+  const { omp, catalog, externalEditor } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+  catalog.catalog = { personalities: [{ ...aPersonality("terse"), text: "The edited terse." }], problems: [] };
+
+  await omp.runCommand("personality", "edit terse");
+  const result = (await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT })) as { systemPrompt: string[] };
+
+  expect(externalEditor.messages).toEqual([["nvim", "/user/terse.md"]]);
+  expect(result.systemPrompt[0]).toContain("The edited terse.");
+});
+
+test("completes /personality with the personalities the session knows", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+
+  const completions = omp.completionsFor("personality", "edit ");
+
+  expect(completions).toEqual(["edit friendly ", "edit terse "]);
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
   const settings = new SessionSettingsSpy();
   const room = new RoomSpy();
-  personalityWith(omp as never, { catalog, settings, statusLineRoom: room });
+  const externalEditor = new ExternalEditorSpy();
+  personalityWith(omp as never, { catalog, settings, statusLineRoom: room, externalEditor });
   trackForMemoryLeaks(omp, "OmpSpy");
-  return { omp, catalog, settings, room };
+  return { omp, catalog, settings, room, externalEditor };
 }

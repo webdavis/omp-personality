@@ -7,4 +7,5 @@ export interface PersonalityFolder {
 
 export interface PersonalityFiles {
   read(folders: readonly PersonalityFolder[]): Promise<{ files: PersonalityFile[]; problems: string[] }>;
+  copy(path: string, folder: string): Promise<string>;
 }

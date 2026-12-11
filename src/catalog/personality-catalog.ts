@@ -25,4 +25,10 @@ export class PersonalityCatalog implements CatalogLoader {
       problems: [...read.problems, ...parsed.flatMap((each) => ("problem" in each ? [each.problem] : []))],
     };
   }
+
+  async editablePathOf(cwd: string, personality: Personality): Promise<string> {
+    if (personality.source !== "bundled") return personality.path;
+    const user = this.foldersOf(cwd).find(({ source }) => source === "user")!;
+    return this.files.copy(personality.path, user.path);
+  }
 }

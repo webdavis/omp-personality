@@ -29,13 +29,17 @@ export class PersonalitySession implements Personalities {
 
   async start(cwd: string, entries: readonly SessionEntry[] = []): Promise<void> {
     this.cwd = cwd;
-    this.personalities = (await this.catalog.load(cwd)).personalities;
+    await this.reload();
     const settings = await this.settings.resolve(cwd);
     this.defaults = settings.defaults;
     for (const notice of settings.notices) this.notices.warn(notice);
     this.choice = choiceOf(entries);
     this.statusSettings = settings.status;
     this.showStatus();
+  }
+
+  async reload(): Promise<void> {
+    this.personalities = (await this.catalog.load(this.cwd)).personalities;
   }
 
   choose(name: string): void {
@@ -68,8 +72,15 @@ export class PersonalitySession implements Personalities {
     this.showStatus();
   }
 
-  names(): string[] {
-    return this.personalities.map(({ name }) => name);
+  all(): readonly Personality[] {
+    return this.personalities;
+  }
+
+  editablePathOf(name: string): Promise<string> {
+    return this.catalog.editablePathOf(
+      this.cwd,
+      this.personalities.find((personality) => personality.name === name)!,
+    );
   }
 
   systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {
@@ -81,7 +92,7 @@ export class PersonalitySession implements Personalities {
     this.status.show(this.active()?.name, this.statusSettings);
   }
 
-  private active(): Personality | undefined {
+  active(): Personality | undefined {
     return activePersonalityOf({ choice: this.choice, personalities: this.personalities, defaults: this.defaults });
   }
 }

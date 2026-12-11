@@ -30,6 +30,12 @@ test("names a personality after its file when its frontmatter names none", () =>
   });
 });
 
+test("reads a personality's description from its frontmatter", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({ description: "Pragmatic, with replies kept short" }));
+
+  expect(parsed).toMatchObject({ personality: { description: "Pragmatic, with replies kept short" } });
+});
+
 test("keeps the text without the blank lines around it", () => {
   const parsed = parsedPersonalityOf(A_FILE, holding({}, "\nPragmatic, direct senior engineer.\n\n"));
 
@@ -49,16 +55,16 @@ test("names the file as malformed when its frontmatter cannot be read", () => {
   });
 });
 
-test.each([["name", { name: 7 }, "name must be text"]])(
-  "names the file as malformed when its %s has the wrong type",
-  (_, fields, reason) => {
-    const parsed = parsedPersonalityOf(A_FILE, holding(fields));
+test.each([
+  ["name", { name: 7 }, "name must be text"],
+  ["description", { description: ["short"] }, "description must be text"],
+])("names the file as malformed when its %s has the wrong type", (_, fields, reason) => {
+  const parsed = parsedPersonalityOf(A_FILE, holding(fields));
 
-    expect(parsed).toEqual({
-      problem: `omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: ${reason}`,
-    });
-  },
-);
+  expect(parsed).toEqual({
+    problem: `omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: ${reason}`,
+  });
+});
 
 function holding(fields: Record<string, unknown>, body = "Pragmatic, direct senior engineer."): Frontmatter {
   return () => ({ fields, body });

@@ -1,5 +1,6 @@
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { constants } from "node:fs";
+import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
+import { basename, join } from "node:path";
 import type { PersonalityFile } from "./personality.ts";
 import type { PersonalityFiles, PersonalityFolder } from "./personality-files.ts";
 
@@ -17,6 +18,13 @@ export class NodePersonalityFiles implements PersonalityFiles {
         );
       }
     return { files, problems };
+  }
+
+  async copy(path: string, folder: string): Promise<string> {
+    const copy = join(folder, basename(path));
+    await mkdir(folder, { recursive: true });
+    await copyFile(path, copy, constants.COPYFILE_EXCL);
+    return copy;
   }
 }
 

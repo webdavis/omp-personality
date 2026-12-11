@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { PersonalityCatalog } from "../../../src/catalog/personality-catalog.ts";
 import { bodyOnly } from "../../helpers/frontmatter-stub.ts";
 import { PersonalityFilesSpy } from "../../helpers/personality-files-spy.ts";
+import { aPersonality } from "../../helpers/personalities.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 test("loads the personalities in the folders for the project, the project's first", async () => {
@@ -14,7 +15,13 @@ test("loads the personalities in the folders for the project, the project's firs
 
   const catalog = await sut.load("/repo");
 
-  expect(files.messages).toEqual([[{ path: "/repo/.omp/personalities", source: "project" }]]);
+  expect(files.messages).toEqual([
+    [
+      { path: "/repo/.omp/personalities", source: "project" },
+      { path: "/agent/personalities", source: "user" },
+      { path: "/package/personalities", source: "bundled" },
+    ],
+  ]);
   expect(catalog).toEqual({
     personalities: [
       { name: "friendly", text: "User friendly.", path: "/agent/personalities/friendly.md", source: "user" },
@@ -37,10 +44,30 @@ test("names the files it skipped, unreadable or malformed", async () => {
   ]);
 });
 
+test.each(["project", "user"] as const)("edits a %s personality in its own file", async (source) => {
+  const { sut, files } = makeSUT();
+
+  const path = await sut.editablePathOf("/repo", aPersonality("terse", source));
+
+  expect(path).toBe(`/${source}/terse.md`);
+  expect(files.messages).toEqual([]);
+});
+
+test("copies a bundled personality into the user's folder, and edits the copy", async () => {
+  const { sut, files } = makeSUT();
+
+  const path = await sut.editablePathOf("/repo", aPersonality("terse", "bundled"));
+
+  expect(path).toBe("/agent/personalities/terse.md");
+  expect(files.messages).toEqual([{ copy: ["/bundled/terse.md", "/agent/personalities"] }]);
+});
+
 function makeSUT() {
   const files = new PersonalityFilesSpy();
   const sut = new PersonalityCatalog(files, bodyOnly, (cwd) => [
     { path: `${cwd}/.omp/personalities`, source: "project" },
+    { path: "/agent/personalities", source: "user" },
+    { path: "/package/personalities", source: "bundled" },
   ]);
   trackForMemoryLeaks(sut, "PersonalityCatalog");
   trackForMemoryLeaks(files, "PersonalityFilesSpy");
