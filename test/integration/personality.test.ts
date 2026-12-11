@@ -1,0 +1,42 @@
+import { expect, test } from "bun:test";
+import { personalityWith } from "../../src/personality.ts";
+import { CatalogLoaderStub } from "../helpers/catalog-loader-stub.ts";
+import { OmpSpy } from "../helpers/omp-spy.ts";
+import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+
+const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
+
+test("puts the personality chosen with /personality in omp's prompt from the next message", async () => {
+  const { omp, catalog } = makeSUT();
+  await omp.emit("session_start");
+  const before = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  await omp.runCommand("personality", "terse");
+  const after = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(catalog.messages).toEqual(["/repo"]);
+  expect(before).toBeUndefined();
+  expect(after).toEqual({
+    systemPrompt: ["# Engineering\n- Correctness.\n\n# Personality\nThe terse personality.\n\n⁂ Runtime\n- tools"],
+  });
+  expect(omp.notifications).toEqual(["omp-personality: terse applies from your next message."]);
+});
+
+test("leaves a subagent's prompt to omp", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+  omp.agentKind = "sub";
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(result).toBeUndefined();
+});
+
+function makeSUT() {
+  const omp = new OmpSpy();
+  const catalog = new CatalogLoaderStub();
+  personalityWith(omp as never, catalog);
+  trackForMemoryLeaks(omp, "OmpSpy");
+  return { omp, catalog };
+}

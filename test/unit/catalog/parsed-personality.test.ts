@@ -1,0 +1,65 @@
+import { expect, test } from "bun:test";
+import { parsedPersonalityOf } from "../../../src/catalog/parsed-personality.ts";
+import type { Frontmatter } from "../../../src/catalog/frontmatter.ts";
+
+const A_FILE = { path: "/repo/.omp/personalities/short.md", source: "project" as const, text: "the file's text" };
+
+test("reads a personality's name from its frontmatter, and its text from the body", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({ name: "terse" }));
+
+  expect(parsed).toEqual({
+    personality: {
+      name: "terse",
+      text: "Pragmatic, direct senior engineer.",
+      path: "/repo/.omp/personalities/short.md",
+      source: "project",
+    },
+  });
+});
+
+test("names a personality after its file when its frontmatter names none", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({}));
+
+  expect(parsed).toEqual({
+    personality: {
+      name: "short",
+      text: "Pragmatic, direct senior engineer.",
+      path: "/repo/.omp/personalities/short.md",
+      source: "project",
+    },
+  });
+});
+
+test("keeps the text without the blank lines around it", () => {
+  const parsed = parsedPersonalityOf(A_FILE, holding({}, "\nPragmatic, direct senior engineer.\n\n"));
+
+  expect(parsed).toMatchObject({ personality: { text: "Pragmatic, direct senior engineer." } });
+});
+
+test("names the file as malformed when its frontmatter cannot be read", () => {
+  const unreadable: Frontmatter = () => {
+    throw new Error("bad indentation of a mapping entry");
+  };
+
+  const parsed = parsedPersonalityOf(A_FILE, unreadable);
+
+  expect(parsed).toEqual({
+    problem:
+      "omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: bad indentation of a mapping entry",
+  });
+});
+
+test.each([["name", { name: 7 }, "name must be text"]])(
+  "names the file as malformed when its %s has the wrong type",
+  (_, fields, reason) => {
+    const parsed = parsedPersonalityOf(A_FILE, holding(fields));
+
+    expect(parsed).toEqual({
+      problem: `omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: ${reason}`,
+    });
+  },
+);
+
+function holding(fields: Record<string, unknown>, body = "Pragmatic, direct senior engineer."): Frontmatter {
+  return () => ({ fields, body });
+}

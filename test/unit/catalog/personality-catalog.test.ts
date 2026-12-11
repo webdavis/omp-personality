@@ -1,0 +1,48 @@
+import { expect, test } from "bun:test";
+import { PersonalityCatalog } from "../../../src/catalog/personality-catalog.ts";
+import { bodyOnly } from "../../helpers/frontmatter-stub.ts";
+import { PersonalityFilesSpy } from "../../helpers/personality-files-spy.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("loads the personalities in the folders for the project, the project's first", async () => {
+  const { sut, files } = makeSUT();
+  files.files = [
+    { path: "/repo/.omp/personalities/terse.md", source: "project", text: "Project terse." },
+    { path: "/agent/personalities/terse.md", source: "user", text: "User terse." },
+    { path: "/agent/personalities/friendly.md", source: "user", text: "User friendly." },
+  ];
+
+  const catalog = await sut.load("/repo");
+
+  expect(files.messages).toEqual([[{ path: "/repo/.omp/personalities", source: "project" }]]);
+  expect(catalog).toEqual({
+    personalities: [
+      { name: "friendly", text: "User friendly.", path: "/agent/personalities/friendly.md", source: "user" },
+      { name: "terse", text: "Project terse.", path: "/repo/.omp/personalities/terse.md", source: "project" },
+    ],
+    problems: [],
+  });
+});
+
+test("names the files it skipped, unreadable or malformed", async () => {
+  const { sut, files } = makeSUT();
+  files.problems = ["omp-personality: /agent/personalities/locked.md cannot be read, so it is skipped: EACCES"];
+  files.files = [{ path: "/agent/personalities/broken.md", source: "user", text: "---\nname: [" }];
+
+  const { problems } = await sut.load("/repo");
+
+  expect(problems).toEqual([
+    "omp-personality: /agent/personalities/locked.md cannot be read, so it is skipped: EACCES",
+    "omp-personality: /agent/personalities/broken.md is malformed, so it is skipped: unexpected end of the stream",
+  ]);
+});
+
+function makeSUT() {
+  const files = new PersonalityFilesSpy();
+  const sut = new PersonalityCatalog(files, bodyOnly, (cwd) => [
+    { path: `${cwd}/.omp/personalities`, source: "project" },
+  ]);
+  trackForMemoryLeaks(sut, "PersonalityCatalog");
+  trackForMemoryLeaks(files, "PersonalityFilesSpy");
+  return { sut, files };
+}

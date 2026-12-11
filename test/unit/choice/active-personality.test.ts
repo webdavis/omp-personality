@@ -1,0 +1,23 @@
+import { expect, test } from "bun:test";
+import { activePersonalityOf } from "../../../src/choice/active-personality.ts";
+import { aPersonality } from "../../helpers/personalities.ts";
+
+const CATALOG = [aPersonality("friendly"), aPersonality("terse")];
+
+test("is the personality chosen for the session", () => {
+  const active = activePersonalityOf({ choice: { name: "terse" }, personalities: CATALOG });
+
+  expect(active).toEqual(aPersonality("terse"));
+});
+
+test("is none when the session turned personalities off", () => {
+  const active = activePersonalityOf({ choice: { off: true, previous: "terse" }, personalities: CATALOG });
+
+  expect(active).toBeUndefined();
+});
+
+test("is none when the chosen personality is no longer in the catalog", () => {
+  const active = activePersonalityOf({ choice: { name: "pirate" }, personalities: CATALOG });
+
+  expect(active).toBeUndefined();
+});

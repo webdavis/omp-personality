@@ -1,0 +1,48 @@
+import type { CatalogLoader } from "../catalog/catalog-loader.ts";
+import type { Personality } from "../catalog/personality.ts";
+import { activePersonalityOf } from "../choice/active-personality.ts";
+import type { Choice } from "../choice/choice.ts";
+import type { Personalities } from "../command/personalities.ts";
+import { withPersonality } from "../prompt/personality-block.ts";
+
+export class PersonalitySession implements Personalities {
+  private personalities: readonly Personality[] = [];
+  private choice: Choice;
+
+  constructor(private readonly catalog: CatalogLoader) {}
+
+  async start(cwd: string): Promise<void> {
+    this.personalities = (await this.catalog.load(cwd)).personalities;
+  }
+
+  choose(name: string): void {
+    this.choice = { name };
+  }
+
+  off(): void {
+    this.choice = { off: true, previous: this.previous() ?? this.active()?.name };
+  }
+
+  on(): string | undefined {
+    const previous = this.previous();
+    if (previous) this.choose(previous);
+    return previous;
+  }
+
+  private previous(): string | undefined {
+    return this.choice && "off" in this.choice ? this.choice.previous : undefined;
+  }
+
+  names(): string[] {
+    return this.personalities.map(({ name }) => name);
+  }
+
+  systemPromptFor(systemPrompt: readonly string[]): string[] | undefined {
+    const active = this.active();
+    return active && withPersonality(systemPrompt, active.text);
+  }
+
+  private active(): Personality | undefined {
+    return activePersonalityOf({ choice: this.choice, personalities: this.personalities });
+  }
+}

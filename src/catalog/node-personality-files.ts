@@ -1,0 +1,29 @@
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import type { PersonalityFile } from "./personality.ts";
+import type { PersonalityFiles, PersonalityFolder } from "./personality-files.ts";
+
+export class NodePersonalityFiles implements PersonalityFiles {
+  async read(folders: readonly PersonalityFolder[]): Promise<{ files: PersonalityFile[]; problems: string[] }> {
+    const files: PersonalityFile[] = [];
+    const problems: string[] = [];
+    for (const { path, source } of folders)
+      for (const name of await markdownNamesIn(path)) {
+        const file = join(path, name);
+        await readFile(file, "utf8").then(
+          (text) => files.push({ path: file, source, text }),
+          (error: NodeJS.ErrnoException) =>
+            problems.push(`omp-personality: ${file} cannot be read, so it is skipped: ${error.code ?? error.message}`),
+        );
+      }
+    return { files, problems };
+  }
+}
+
+async function markdownNamesIn(folder: string): Promise<string[]> {
+  const names = await readdir(folder).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
+  return names.filter((name) => name.endsWith(".md")).sort();
+}

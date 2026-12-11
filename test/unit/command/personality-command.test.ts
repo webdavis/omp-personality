@@ -1,0 +1,64 @@
+import { expect, test } from "bun:test";
+import { PersonalityCommand } from "../../../src/command/personality-command.ts";
+import { NoticesSpy } from "../../helpers/notices-spy.ts";
+import { PersonalitiesSpy } from "../../helpers/personalities-spy.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("chooses the named personality for the session, and says when it applies", async () => {
+  const { sut, personalities, notices } = makeSUT();
+
+  await sut.run("terse");
+
+  expect(personalities.messages).toEqual([{ choose: "terse" }]);
+  expect(notices.messages).toEqual([{ info: "omp-personality: terse applies from your next message." }]);
+});
+
+test("turns personalities off for the session, and says omp's own applies", async () => {
+  const { sut, personalities, notices } = makeSUT();
+
+  await sut.run("off");
+
+  expect(personalities.messages).toEqual([{ off: true }]);
+  expect(notices.messages).toEqual([
+    { info: "omp-personality: off. omp's own personality applies from your next message." },
+  ]);
+});
+
+test("turns the last active personality back on, and says when it applies", async () => {
+  const { sut, personalities, notices } = makeSUT();
+
+  await sut.run("on");
+
+  expect(personalities.messages).toEqual([{ on: true }]);
+  expect(notices.messages).toEqual([{ info: "omp-personality: terse applies from your next message." }]);
+});
+
+test("says nothing changes when no personality was on before", async () => {
+  const { sut, personalities, notices } = makeSUT();
+  personalities.previous = undefined;
+
+  await sut.run("on");
+
+  expect(notices.messages).toEqual([{ warn: "omp-personality: no personality was on before, so nothing changes." }]);
+});
+
+test("names the choices and changes nothing for a personality it does not know", async () => {
+  const { sut, personalities, notices } = makeSUT();
+
+  await sut.run("pirate");
+
+  expect(personalities.messages).toEqual([]);
+  expect(notices.messages).toEqual([
+    { warn: 'omp-personality: there is no personality named "pirate". Choose one of: friendly, terse, off, on.' },
+  ]);
+});
+
+function makeSUT() {
+  const personalities = new PersonalitiesSpy();
+  const notices = new NoticesSpy();
+  const sut = new PersonalityCommand(personalities, notices);
+  trackForMemoryLeaks(sut, "PersonalityCommand");
+  trackForMemoryLeaks(personalities, "PersonalitiesSpy");
+  trackForMemoryLeaks(notices, "NoticesSpy");
+  return { sut, personalities, notices };
+}

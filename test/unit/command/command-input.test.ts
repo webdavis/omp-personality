@@ -1,0 +1,28 @@
+import { expect, test } from "bun:test";
+import { commandInputOf } from "../../../src/command/command-input.ts";
+
+const NAMES = ["default", "friendly", "terse"];
+
+test("reads a personality's name", () => {
+  expect(commandInputOf(" terse ", NAMES)).toEqual({ name: "terse" });
+});
+
+test.each([
+  ["off", { off: true } as const],
+  ["on", { on: true } as const],
+])("reads %s", (args, input) => {
+  expect(commandInputOf(args, NAMES)).toEqual(input);
+});
+
+test("names the choices for a personality it does not know", () => {
+  expect(commandInputOf("pirate", NAMES)).toEqual({
+    problem:
+      'omp-personality: there is no personality named "pirate". Choose one of: default, friendly, terse, off, on.',
+  });
+});
+
+test("asks for a personality's name when given none", () => {
+  expect(commandInputOf("  ", NAMES)).toEqual({
+    problem: "omp-personality: name a personality. Choose one of: default, friendly, terse, off, on.",
+  });
+});
