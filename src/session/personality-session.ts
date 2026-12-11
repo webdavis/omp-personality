@@ -4,13 +4,12 @@ import { type Choice, type ChoiceLog, missingDefaultsOf, type SessionEntry } fro
 import type { Personalities } from "../command/personalities.ts";
 import type { Notices } from "../notices/notices.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
-import { averageOf } from "../reply-length/reply-lengths.ts";
 import { wordsIn } from "../reply-length/words.ts";
 import type { Scope } from "../settings/settings.ts";
 import type { ActiveStatus } from "./active-status.ts";
 import type { SessionHooks } from "./session-hooks.ts";
 import type { SessionSettings } from "./session-settings.ts";
-import { changed, replied, type SessionState, startedState, UNSTARTED } from "./session-state.ts";
+import { changed, type SessionState, startedState, UNSTARTED } from "./session-state.ts";
 
 export class PersonalitySession implements SessionHooks, Personalities {
   private state = UNSTARTED;
@@ -28,7 +27,8 @@ export class PersonalitySession implements SessionHooks, Personalities {
     const settings = await this.settings.resolve(cwd);
     const started = startedState({ cwd, personalities, settings, entries, model });
     for (const notice of [...problems, ...settings.notices, ...missingDefaultsOf(started)]) this.notices.warn(notice);
-    this.become(started);
+    this.state = started;
+    this.status.started(settings, started.active?.name);
   }
 
   useModel(model: string | undefined): void {
@@ -92,7 +92,7 @@ export class PersonalitySession implements SessionHooks, Personalities {
   }
 
   replied(reply: string): void {
-    this.become(replied(this.state, wordsIn(reply)));
+    this.status.replyCounted(wordsIn(reply));
   }
 
   private make(choice: Choice): void {
@@ -102,7 +102,6 @@ export class PersonalitySession implements SessionHooks, Personalities {
 
   private become(state: SessionState): void {
     this.state = state;
-    const { active, status, replyLength, replyLengths } = state;
-    this.status.show(active?.name, status, replyLength.show ? averageOf(replyLengths) : undefined);
+    this.status.personalityChanged(state.active?.name);
   }
 }
