@@ -1,10 +1,6 @@
 import type { CatalogLoader } from "../catalog/catalog-loader.ts";
 import type { Personality } from "../catalog/personality.ts";
-import { activePersonalityOf } from "../choice/active-personality.ts";
-import type { Choice } from "../choice/choice.ts";
-import { missingDefaultsOf } from "../choice/missing-defaults.ts";
-import type { ChoiceLog } from "../choice/choice-log.ts";
-import { choiceOf, type SessionEntry } from "../choice/session-entries.ts";
+import { Choice, type ChoiceLog, missingDefaultsOf, type SessionEntry } from "../choice/choice.ts";
 import type { Personalities } from "../command/personalities.ts";
 import type { Notices } from "../notices/notices.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
@@ -17,7 +13,7 @@ import type { SessionSettings } from "./session-settings.ts";
 
 export class PersonalitySession implements Personalities {
   private personalities: readonly Personality[] = [];
-  private choice: Choice;
+  private choice = Choice.NONE;
   private defaults: Defaults = {};
   private statusSettings!: StatusSettings;
   private reminders = true;
@@ -40,9 +36,9 @@ export class PersonalitySession implements Personalities {
     const problems = await this.reload();
     const settings = await this.settings.resolve(cwd);
     this.defaults = settings.defaults;
-    const missingDefaults = missingDefaultsOf(this.defaults, this.personalities);
+    const missingDefaults = missingDefaultsOf({ personalities: this.personalities, defaults: this.defaults });
     for (const notice of [...problems, ...settings.notices, ...missingDefaults]) this.notices.warn(notice);
-    this.choice = choiceOf(entries);
+    this.choice = Choice.restoredFrom(entries);
     this.statusSettings = settings.status;
     this.reminders = settings.reminders;
     this.replyLength = settings.replyLength;
@@ -62,27 +58,23 @@ export class PersonalitySession implements Personalities {
   }
 
   choose(name: string): void {
-    this.make({ name });
+    this.make(this.choice.choose(name));
   }
 
   off(): void {
-    this.make({ off: true, previous: this.previous() ?? this.active()?.name });
+    this.make(this.choice.off(this.active()));
+  }
+
+  on(): string | undefined {
+    const on = this.choice.on();
+    if (on) this.make(on);
+    return on?.chosen;
   }
 
   private make(choice: Choice): void {
     this.choice = choice;
-    this.log.record(choice);
+    choice.recordIn(this.log);
     this.showStatus();
-  }
-
-  on(): string | undefined {
-    const previous = this.previous();
-    if (previous) this.choose(previous);
-    return previous;
-  }
-
-  private previous(): string | undefined {
-    return this.choice && "off" in this.choice ? this.choice.previous : undefined;
   }
 
   async saveDefault(scope: Scope, name: string | undefined): Promise<void> {
@@ -128,11 +120,6 @@ export class PersonalitySession implements Personalities {
   }
 
   active(): Personality | undefined {
-    return activePersonalityOf({
-      choice: this.choice,
-      personalities: this.personalities,
-      defaults: this.defaults,
-      model: this.model,
-    });
+    return this.choice.activeIn({ personalities: this.personalities, defaults: this.defaults, model: this.model });
   }
 }

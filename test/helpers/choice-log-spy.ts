@@ -1,10 +1,9 @@
-import type { Choice } from "../../src/choice/choice.ts";
-import type { ChoiceLog } from "../../src/choice/choice-log.ts";
+import type { ChoiceLog, RecordedChoice } from "../../src/choice/choice.ts";
 
 export class ChoiceLogSpy implements ChoiceLog {
-  readonly messages: Choice[] = [];
+  readonly messages: RecordedChoice[] = [];
 
-  record(choice: Choice): void {
+  record(choice: RecordedChoice): void {
     this.messages.push(choice);
   }
 }

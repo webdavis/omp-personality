@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { CHOICE_ENTRY, choiceOf } from "../../src/choice/session-entries.ts";
+import { Choice, CHOICE_ENTRY } from "../../src/choice/choice.ts";
 
 const LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST = 5_000;
 
@@ -11,7 +11,7 @@ test(
 
     session.appendCustomEntry(CHOICE_ENTRY, { off: true, previous: "terse" });
 
-    expect(choiceOf(session.getBranch())).toEqual({ off: true, previous: "terse" });
+    expect(Choice.restoredFrom(session.getBranch()).on()?.chosen).toBe("terse");
   },
   LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST,
 );

@@ -1,6 +1,4 @@
-import type { Personality, Source } from "./personality.ts";
-
-const SOURCES_FIRST_WINS: readonly Source[] = ["project", "user", "bundled"];
+import { type Personality, SOURCES_FIRST_WINS } from "./personality.ts";
 
 export function catalogOf(personalities: readonly Personality[]): Personality[] {
   const byName = new Map<string, Personality>();

@@ -1,5 +1,7 @@
 export type Source = "project" | "user" | "bundled";
 
+export const SOURCES_FIRST_WINS: readonly Source[] = ["project", "user", "bundled"];
+
 export interface PersonalityFile {
   path: string;
   source: Source;
