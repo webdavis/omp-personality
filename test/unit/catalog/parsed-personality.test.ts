@@ -62,8 +62,11 @@ test("names the file as malformed when its frontmatter cannot be read", () => {
   const parsed = parsedPersonalityOf(A_FILE, unreadable);
 
   expect(parsed).toEqual({
-    problem:
-      "omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: bad indentation of a mapping entry",
+    problem: {
+      kind: "malformed file",
+      path: "/repo/.omp/personalities/short.md",
+      reason: "bad indentation of a mapping entry",
+    },
   });
 });
 
@@ -75,7 +78,7 @@ test.each([
   const parsed = parsedPersonalityOf(A_FILE, holding(fields));
 
   expect(parsed).toEqual({
-    problem: `omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: ${reason}`,
+    problem: { kind: "malformed file", path: "/repo/.omp/personalities/short.md", reason },
   });
 });
 
@@ -83,8 +86,7 @@ test("names the file as malformed when its reminder is more than one line", () =
   const parsed = parsedPersonalityOf(A_FILE, holding({ reminder: "Keep replies short.\nAnd plain.\n" }));
 
   expect(parsed).toEqual({
-    problem:
-      "omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: reminder must be one line",
+    problem: { kind: "malformed file", path: "/repo/.omp/personalities/short.md", reason: "reminder must be one line" },
   });
 });
 
@@ -95,8 +97,11 @@ test.each([
   const parsed = parsedPersonalityOf(A_FILE, holding(fields));
 
   expect(parsed).toEqual({
-    problem:
-      "omp-personality: /repo/.omp/personalities/short.md is malformed, so it is skipped: models must be a list of model ids",
+    problem: {
+      kind: "malformed file",
+      path: "/repo/.omp/personalities/short.md",
+      reason: "models must be a list of model ids",
+    },
   });
 });
 

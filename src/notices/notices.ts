@@ -1,4 +1,6 @@
+import type { News, Problem } from "./notice.ts";
+
 export interface Notices {
-  info(message: string): void;
-  warn(message: string): void;
+  info(news: News): void;
+  warn(problem: Problem): void;
 }

@@ -30,11 +30,7 @@ test("leaves omp's prompt to omp, and says how to fix it, when the prompt has no
   const prompt = sut.systemPromptFor(["# Engineering\n- Correctness.\n\n⁂ Runtime\n- tools"]);
 
   expect(prompt).toBeUndefined();
-  expect(notices.messages).toEqual([
-    {
-      warn: "omp-personality: omp's prompt has no personality to swap, so terse cannot apply and omp's prompt stays as it is. omp's personality setting is probably none. Set it to default with: omp config set personality default",
-    },
-  ]);
+  expect(notices.messages).toEqual([{ warn: { kind: "no personality block", name: "terse" } }]);
 });
 
 test("leaves omp's prompt to omp once the session turns personalities off", async () => {
@@ -127,7 +123,11 @@ test("starts from the personality whose models match the model the session start
 
 test("warns about the personality files the catalog skipped when the session starts", async () => {
   const { sut, catalog, notices } = makeSUT();
-  const problem = "omp-personality: /user/terse.md is malformed, so it is skipped: models must be a list of model ids";
+  const problem = {
+    kind: "malformed file",
+    path: "/user/terse.md",
+    reason: "models must be a list of model ids",
+  } as const;
   catalog.catalog = { personalities: [aPersonality("friendly")], problems: [problem] };
 
   await sut.start("/repo");
@@ -141,20 +141,23 @@ test("warns about a saved default that names no personality, and uses none for i
 
   await sut.start("/repo");
 
-  expect(notices.messages).toEqual([
-    { warn: 'omp-personality: there is no personality named "pirate", so your default is skipped.' },
-  ]);
+  expect(notices.messages).toEqual([{ warn: { kind: "missing default", name: "pirate", scope: "user" } }]);
   expect(sut.systemPromptFor(OMP_PROMPT)).toBeUndefined();
 });
 
 test("warns about the saved settings it could not use when the session starts", async () => {
   const { sut, settings, notices } = makeSUT();
-  const notice = "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped.";
-  settings.resolved = { ...settings.resolved, notices: [notice] };
+  const problem = {
+    kind: "invalid setting",
+    setting: "default",
+    from: "omp's plugin settings",
+    expected: "personality",
+  } as const;
+  settings.resolved = { ...settings.resolved, problems: [problem] };
 
   await sut.start("/repo");
 
-  expect(notices.messages).toEqual([{ warn: notice }]);
+  expect(notices.messages).toEqual([{ warn: problem }]);
 });
 
 test("saves a default personality for the scope, and uses it from then on", async () => {

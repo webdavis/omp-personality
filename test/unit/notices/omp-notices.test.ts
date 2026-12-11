@@ -6,7 +6,7 @@ import { UISpy } from "../../helpers/ui-spy.ts";
 test("shows information as an omp info notice", () => {
   const { sut, ui } = makeSUT();
 
-  sut.info("omp-personality: terse applies from your next message.");
+  sut.info({ kind: "applies", name: "terse" });
 
   expect(ui.messages).toEqual([{ notify: ["omp-personality: terse applies from your next message.", "info"] }]);
 });
@@ -14,7 +14,7 @@ test("shows information as an omp info notice", () => {
 test("shows a warning as an omp warning notice", () => {
   const { sut, ui } = makeSUT();
 
-  sut.warn("omp-personality: no personality was on before, so nothing changes.");
+  sut.warn({ kind: "nothing to turn on" });
 
   expect(ui.messages).toEqual([
     { notify: ["omp-personality: no personality was on before, so nothing changes.", "warning"] },

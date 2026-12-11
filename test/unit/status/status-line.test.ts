@@ -138,9 +138,7 @@ test("draws the chip in accent, and warns, while omp's theme has no colour by th
   sut.started({ ...SETTINGS, status: { showStatus: true, statusColor: "teal" } }, "terse");
 
   expect(surface.messages).toEqual([{ show: { text: "personality: terse", color: "accent" } }]);
-  expect(notices.messages).toEqual([
-    { warn: "omp-personality: statusColor teal is no colour in omp's theme, so the chip is drawn in accent." },
-  ]);
+  expect(notices.messages).toEqual([{ warn: { kind: "unknown colour", colour: "teal" } }]);
 });
 
 function makeSUT() {

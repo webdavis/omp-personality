@@ -45,7 +45,7 @@ test("skips a file it cannot read, naming it", async () => {
 
   expect(read).toEqual({
     files: [{ path: join(user, "friendly.md"), source: "user", text: "Warm replies." }],
-    problems: [`omp-personality: ${join(user, "broken.md")} cannot be read, so it is skipped: EISDIR`],
+    problems: [{ kind: "unreadable file", path: join(user, "broken.md"), reason: "EISDIR" }],
   });
 });
 
@@ -61,7 +61,7 @@ test("skips a folder it cannot read, naming it, and reads the other folders", as
 
   expect(read).toEqual({
     files: [{ path: join(user, "friendly.md"), source: "user", text: "Warm replies." }],
-    problems: [`omp-personality: ${project} cannot be read, so its personalities are skipped: ENOTDIR`],
+    problems: [{ kind: "unreadable folder", path: project, reason: "ENOTDIR" }],
   });
 });
 

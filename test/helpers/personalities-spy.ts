@@ -1,5 +1,6 @@
 import type { Personality } from "../../src/catalog/personality.ts";
 import type { Personalities } from "../../src/command/personalities.ts";
+import type { Problem } from "../../src/notices/notice.ts";
 import type { Scope } from "../../src/settings/settings.ts";
 import { aPersonality } from "./personalities.ts";
 
@@ -7,7 +8,7 @@ export class PersonalitiesSpy implements Personalities {
   readonly messages: object[] = [];
   previous: string | undefined = "terse";
   inUse: Personality | undefined = aPersonality("terse");
-  problems: string[] = [];
+  problems: Problem[] = [];
 
   all(): readonly Personality[] {
     return [aPersonality("friendly"), { ...aPersonality("terse"), description: "Pragmatic, with replies kept short" }];
@@ -39,7 +40,7 @@ export class PersonalitiesSpy implements Personalities {
     return `/user/${name}.md`;
   }
 
-  async reload(): Promise<readonly string[]> {
+  async reload(): Promise<readonly Problem[]> {
     this.messages.push({ reload: true });
     return this.problems;
   }

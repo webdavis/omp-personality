@@ -1,3 +1,4 @@
+import type { Problem } from "../notices/notice.ts";
 import type { Scope } from "../settings/settings.ts";
 
 export type CommandInput =
@@ -6,7 +7,7 @@ export type CommandInput =
   | { on: true }
   | { show: true }
   | { edit: string }
-  | { problem: string };
+  | { problem: Problem };
 
 const SCOPE_OF_FLAG: Record<string, Scope> = { "--save": "user", "--project": "project" };
 
@@ -18,25 +19,26 @@ export function commandInputOf(args: string, names: readonly string[]): CommandI
   const flags = words.filter((word) => word.startsWith("--"));
   const input = words.filter((word) => !word.startsWith("--")).join(" ");
   const unknown = flags.find((flag) => !(flag in SCOPE_OF_FLAG));
-  if (unknown) return { problem: `omp-personality: /personality has no option "${unknown}". Use --save or --project.` };
-  if (flags.length > 1) return { problem: "omp-personality: use one of --save or --project, not both." };
+  if (unknown) return { problem: { kind: "unknown option", option: unknown } };
+  if (flags.length > 1) return { problem: { kind: "both scopes" } };
   const save = flags[0] === undefined ? {} : { save: SCOPE_OF_FLAG[flags[0]]! };
   if (input === "off") return { off: true, ...save };
   const [subcommand = ""] = input.split(" ");
   if (["on", "show", "edit"].includes(subcommand) && flags.length > 0)
-    return { problem: `omp-personality: ${subcommand} takes no option.` };
+    return { problem: { kind: "option after subcommand", subcommand } };
   if (input === "on") return { on: true };
   if (input === "show") return { show: true };
   if (subcommand === "edit") return editInputOf(input.slice("edit ".length), names);
   if (names.includes(input)) return { name: input, ...save };
-  const choices = `Choose one of: ${[...names, "off", "on"].join(", ")}.`;
-  if (input === "") return { problem: `omp-personality: name a personality. ${choices}` };
-  return { problem: `omp-personality: there is no personality named "${input}". ${choices}` };
+  return { problem: nameProblemOf(input, [...names, "off", "on"], false) };
 }
 
 function editInputOf(name: string, names: readonly string[]): CommandInput {
   if (names.includes(name)) return { edit: name };
-  const choices = `Choose one of: ${names.join(", ")}.`;
-  if (name === "") return { problem: `omp-personality: name a personality to edit. ${choices}` };
-  return { problem: `omp-personality: there is no personality named "${name}". ${choices}` };
+  return { problem: nameProblemOf(name, names, true) };
+}
+
+function nameProblemOf(name: string, choices: readonly string[], editing: boolean): Problem {
+  if (name === "") return { kind: "no name", choices, editing };
+  return { kind: "unknown name", name, choices };
 }

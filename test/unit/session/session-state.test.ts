@@ -55,7 +55,7 @@ function startedWith({
       status: { showStatus: true, statusColor: "accent" },
       reminders: true,
       replyLength: { show: true, over: 5 },
-      notices: [],
+      problems: [],
       ...settings,
     },
     entries: [],

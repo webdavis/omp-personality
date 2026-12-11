@@ -115,32 +115,36 @@ test("warns about saved settings it could not use when the session starts", asyn
   const { omp, settings } = makeSUT();
   settings.resolved = {
     ...settings.resolved,
-    notices: ["omp-personality: /repo/.omp/omp-personality.json cannot be read."],
+    problems: [{ kind: "unreadable settings", from: "/repo/.omp/omp-personality.json", reason: "EACCES" }],
   };
 
   await omp.emit("session_start");
 
-  expect(omp.notifications).toEqual(["omp-personality: /repo/.omp/omp-personality.json cannot be read."]);
+  expect(omp.notifications).toEqual([
+    "omp-personality: /repo/.omp/omp-personality.json cannot be read, so its settings are skipped: EACCES",
+  ]);
 });
 
 test("warns about the saved settings it could not use once in a session", async () => {
   const { omp, settings } = makeSUT();
   settings.resolved = {
     ...settings.resolved,
-    notices: ["omp-personality: /repo/.omp/omp-personality.json cannot be read."],
+    problems: [{ kind: "unreadable settings", from: "/repo/.omp/omp-personality.json", reason: "EACCES" }],
   };
   await omp.emit("session_start");
 
   await omp.emit("session_tree");
 
-  expect(omp.notifications).toEqual(["omp-personality: /repo/.omp/omp-personality.json cannot be read."]);
+  expect(omp.notifications).toEqual([
+    "omp-personality: /repo/.omp/omp-personality.json cannot be read, so its settings are skipped: EACCES",
+  ]);
 });
 
 test("warns about the saved settings it could not use again in the session switched to", async () => {
   const { omp, settings } = makeSUT();
   settings.resolved = {
     ...settings.resolved,
-    notices: ["omp-personality: /repo/.omp/omp-personality.json cannot be read."],
+    problems: [{ kind: "unreadable settings", from: "/repo/.omp/omp-personality.json", reason: "EACCES" }],
   };
   await omp.emit("session_start");
   omp.sessionId = "second";
@@ -148,8 +152,8 @@ test("warns about the saved settings it could not use again in the session switc
   await omp.emit("session_switch");
 
   expect(omp.notifications).toEqual([
-    "omp-personality: /repo/.omp/omp-personality.json cannot be read.",
-    "omp-personality: /repo/.omp/omp-personality.json cannot be read.",
+    "omp-personality: /repo/.omp/omp-personality.json cannot be read, so its settings are skipped: EACCES",
+    "omp-personality: /repo/.omp/omp-personality.json cannot be read, so its settings are skipped: EACCES",
   ]);
 });
 

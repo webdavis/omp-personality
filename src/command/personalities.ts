@@ -1,4 +1,5 @@
 import type { Personality } from "../catalog/personality.ts";
+import type { Problem } from "../notices/notice.ts";
 import type { Scope } from "../settings/settings.ts";
 
 export interface Personalities {
@@ -9,5 +10,5 @@ export interface Personalities {
   on(): string | undefined;
   saveDefault(scope: Scope, name: string | undefined): Promise<void>;
   editablePathOf(name: string): Promise<string>;
-  reload(): Promise<readonly string[]>;
+  reload(): Promise<readonly Problem[]>;
 }

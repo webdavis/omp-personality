@@ -18,9 +18,7 @@ test("names the problem and opens nothing when no editor is set", async () => {
 
   const opened = await sut.open("/agent/personalities/terse.md");
 
-  expect(opened).toEqual({
-    problem: "omp-personality: set $VISUAL or $EDITOR to the editor to open personalities in.",
-  });
+  expect(opened).toEqual({ problem: { kind: "no editor" } });
   expect(ui.messages).toEqual([]);
 });
 
@@ -30,10 +28,7 @@ test("names the problem when the editor exits with an error", async () => {
 
   const opened = await sut.open("/agent/personalities/terse.md");
 
-  expect(opened).toEqual({
-    problem:
-      "omp-personality: the editor exited with code 1, and /agent/personalities/terse.md keeps whatever it saved.",
-  });
+  expect(opened).toEqual({ problem: { kind: "editor failed", path: "/agent/personalities/terse.md", exitCode: 1 } });
 });
 
 test("names the problem when omp has no screen to open an editor on", async () => {
@@ -42,7 +37,7 @@ test("names the problem when omp has no screen to open an editor on", async () =
 
   const opened = await sut.open("/agent/personalities/terse.md");
 
-  expect(opened).toEqual({ problem: "omp-personality: omp has no screen here to open an editor on." });
+  expect(opened).toEqual({ problem: { kind: "no screen" } });
 });
 
 function makeSUT() {

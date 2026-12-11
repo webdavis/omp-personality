@@ -33,14 +33,14 @@ test("loads the personalities in the folders for the project, the project's firs
 
 test("names the files it skipped, unreadable or malformed", async () => {
   const { sut, files } = makeSUT();
-  files.problems = ["omp-personality: /agent/personalities/locked.md cannot be read, so it is skipped: EACCES"];
+  files.problems = [{ kind: "unreadable file", path: "/agent/personalities/locked.md", reason: "EACCES" }];
   files.files = [{ path: "/agent/personalities/broken.md", source: "user", text: "---\nname: [" }];
 
   const { problems } = await sut.load("/repo");
 
   expect(problems).toEqual([
-    "omp-personality: /agent/personalities/locked.md cannot be read, so it is skipped: EACCES",
-    "omp-personality: /agent/personalities/broken.md is malformed, so it is skipped: unexpected end of the stream",
+    { kind: "unreadable file", path: "/agent/personalities/locked.md", reason: "EACCES" },
+    { kind: "malformed file", path: "/agent/personalities/broken.md", reason: "unexpected end of the stream" },
   ]);
 });
 

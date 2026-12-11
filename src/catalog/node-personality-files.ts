@@ -1,20 +1,21 @@
 import { constants } from "node:fs";
 import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import type { Problem } from "../notices/notice.ts";
 import type { PersonalityFile } from "./personality.ts";
 import type { PersonalityFiles, PersonalityFolder } from "./personality-files.ts";
 
 export class NodePersonalityFiles implements PersonalityFiles {
-  async read(folders: readonly PersonalityFolder[]): Promise<{ files: PersonalityFile[]; problems: string[] }> {
+  async read(folders: readonly PersonalityFolder[]): Promise<{ files: PersonalityFile[]; problems: Problem[] }> {
     const files: PersonalityFile[] = [];
-    const problems: string[] = [];
+    const problems: Problem[] = [];
     for (const { path, source } of folders)
       for (const name of await markdownNamesIn(path, problems)) {
         const file = join(path, name);
         await readFile(file, "utf8").then(
           (text) => files.push({ path: file, source, text }),
           (error: NodeJS.ErrnoException) =>
-            problems.push(`omp-personality: ${file} cannot be read, so it is skipped: ${error.code ?? error.message}`),
+            problems.push({ kind: "unreadable file", path: file, reason: error.code ?? error.message }),
         );
       }
     return { files, problems };
@@ -30,12 +31,10 @@ export class NodePersonalityFiles implements PersonalityFiles {
   }
 }
 
-async function markdownNamesIn(folder: string, problems: string[]): Promise<string[]> {
+async function markdownNamesIn(folder: string, problems: Problem[]): Promise<string[]> {
   const names = await readdir(folder).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== "ENOENT")
-      problems.push(
-        `omp-personality: ${folder} cannot be read, so its personalities are skipped: ${error.code ?? error.message}`,
-      );
+      problems.push({ kind: "unreadable folder", path: folder, reason: error.code ?? error.message });
     return [];
   });
   return names.filter((name) => name.endsWith(".md")).sort();

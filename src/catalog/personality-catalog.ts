@@ -1,3 +1,4 @@
+import type { Problem } from "../notices/notice.ts";
 import type { CatalogLoader } from "./catalog-loader.ts";
 import { catalogOf } from "./catalog.ts";
 import type { Frontmatter } from "./frontmatter.ts";
@@ -7,7 +8,7 @@ import type { PersonalityFiles, PersonalityFolder } from "./personality-files.ts
 
 export interface LoadedCatalog {
   personalities: Personality[];
-  problems: string[];
+  problems: Problem[];
 }
 
 export class PersonalityCatalog implements CatalogLoader {

@@ -12,7 +12,7 @@ test("resolves no defaults with nothing stored", () => {
     status: { showStatus: true, statusColor: "accent" },
     reminders: true,
     replyLength: { show: true, over: 5 },
-    notices: [],
+    problems: [],
   });
 });
 
@@ -26,19 +26,18 @@ test("keeps the user's default and the project's default apart", () => {
 });
 
 test.each([
-  [7, USER, "omp-personality: default in omp's plugin settings must be a personality's name, so it is skipped."],
-  [
-    "",
-    PROJECT,
-    "omp-personality: default in /repo/.omp/omp-personality.json must be a personality's name, so it is skipped.",
-  ],
-])("skips a default of %p in %s, with a notice naming where it is", (value, from, notice) => {
+  [7, USER],
+  ["", PROJECT],
+])("skips a default of %p in %s, with a notice naming where it is", (value, from) => {
   const stored = { stored: { default: value }, from };
   const empty = { stored: {}, from: from === USER ? PROJECT : USER };
 
   const settings = from === USER ? resolvedSettingsOf(stored, empty) : resolvedSettingsOf(empty, stored);
 
-  expect([settings.defaults, settings.notices]).toEqual([{}, [notice]]);
+  expect([settings.defaults, settings.problems]).toEqual([
+    {},
+    [{ kind: "invalid setting", setting: "default", from, expected: "personality" }],
+  ]);
 });
 
 test.each([
@@ -60,9 +59,9 @@ test("skips a showStatus that is not true or false, falling back to the next one
     { stored: { showStatus: "no" }, from: PROJECT },
   );
 
-  expect([settings.status.showStatus, settings.notices]).toEqual([
+  expect([settings.status.showStatus, settings.problems]).toEqual([
     false,
-    ["omp-personality: showStatus in /repo/.omp/omp-personality.json must be true or false, so it is skipped."],
+    [{ kind: "invalid setting", setting: "showStatus", from: PROJECT, expected: "boolean" }],
   ]);
 });
 
@@ -82,11 +81,9 @@ test.each([
 test("skips a statusColor that is no colour's name, with a notice naming where it is", () => {
   const settings = resolvedSettingsOf({ stored: { statusColor: 3 }, from: USER }, { stored: {}, from: PROJECT });
 
-  expect([settings.status.statusColor, settings.notices]).toEqual([
+  expect([settings.status.statusColor, settings.problems]).toEqual([
     "accent",
-    [
-      "omp-personality: statusColor in omp's plugin settings must be the name of a colour in omp's theme, so it is skipped.",
-    ],
+    [{ kind: "invalid setting", setting: "statusColor", from: USER, expected: "colour" }],
   ]);
 });
 
@@ -106,9 +103,9 @@ test("skips a reminders that is not true or false, falling back to the next one,
     { stored: { reminders: "off" }, from: PROJECT },
   );
 
-  expect([settings.reminders, settings.notices]).toEqual([
+  expect([settings.reminders, settings.problems]).toEqual([
     false,
-    ["omp-personality: reminders in /repo/.omp/omp-personality.json must be true or false, so it is skipped."],
+    [{ kind: "invalid setting", setting: "reminders", from: PROJECT, expected: "boolean" }],
   ]);
 });
 
@@ -131,9 +128,9 @@ test("skips a showReplyLength that is not true or false, falling back to the nex
     { stored: { showReplyLength: 1 }, from: PROJECT },
   );
 
-  expect([settings.replyLength.show, settings.notices]).toEqual([
+  expect([settings.replyLength.show, settings.problems]).toEqual([
     false,
-    ["omp-personality: showReplyLength in /repo/.omp/omp-personality.json must be true or false, so it is skipped."],
+    [{ kind: "invalid setting", setting: "showReplyLength", from: PROJECT, expected: "boolean" }],
   ]);
 });
 
@@ -158,11 +155,9 @@ test.each([0, -2, 2.5, "5"])(
       { stored: { replyLengthOver: value }, from: PROJECT },
     );
 
-    expect([settings.replyLength.over, settings.notices]).toEqual([
+    expect([settings.replyLength.over, settings.problems]).toEqual([
       3,
-      [
-        "omp-personality: replyLengthOver in /repo/.omp/omp-personality.json must be a whole number above 0, so it is skipped.",
-      ],
+      [{ kind: "invalid setting", setting: "replyLengthOver", from: PROJECT, expected: "count" }],
     ]);
   },
 );

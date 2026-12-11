@@ -12,7 +12,7 @@ test("chooses the named personality for the session, and says when it applies", 
   await sut.run("terse");
 
   expect(personalities.messages).toEqual([{ choose: "terse" }]);
-  expect(notices.messages).toEqual([{ info: "omp-personality: terse applies from your next message." }]);
+  expect(notices.messages).toEqual([{ info: { kind: "applies", name: "terse" } }]);
 });
 
 test("turns personalities off for the session, and says omp's own applies", async () => {
@@ -21,9 +21,7 @@ test("turns personalities off for the session, and says omp's own applies", asyn
   await sut.run("off");
 
   expect(personalities.messages).toEqual([{ off: true }]);
-  expect(notices.messages).toEqual([
-    { info: "omp-personality: off. omp's own personality applies from your next message." },
-  ]);
+  expect(notices.messages).toEqual([{ info: { kind: "off" } }]);
 });
 
 test("turns the last active personality back on, and says when it applies", async () => {
@@ -32,7 +30,7 @@ test("turns the last active personality back on, and says when it applies", asyn
   await sut.run("on");
 
   expect(personalities.messages).toEqual([{ on: true }]);
-  expect(notices.messages).toEqual([{ info: "omp-personality: terse applies from your next message." }]);
+  expect(notices.messages).toEqual([{ info: { kind: "applies", name: "terse" } }]);
 });
 
 test("says nothing changes when no personality was on before", async () => {
@@ -41,7 +39,7 @@ test("says nothing changes when no personality was on before", async () => {
 
   await sut.run("on");
 
-  expect(notices.messages).toEqual([{ warn: "omp-personality: no personality was on before, so nothing changes." }]);
+  expect(notices.messages).toEqual([{ warn: { kind: "nothing to turn on" } }]);
 });
 
 test("names the choices and changes nothing for a personality it does not know", async () => {
@@ -51,13 +49,13 @@ test("names the choices and changes nothing for a personality it does not know",
 
   expect(personalities.messages).toEqual([]);
   expect(notices.messages).toEqual([
-    { warn: 'omp-personality: there is no personality named "pirate". Choose one of: friendly, terse, off, on.' },
+    { warn: { kind: "unknown name", name: "pirate", choices: ["friendly", "terse", "off", "on"] } },
   ]);
 });
 
 test.each([
-  ["--save", "user", "omp-personality: terse applies from your next message, and is now your default."],
-  ["--project", "project", "omp-personality: terse applies from your next message, and is now this project's default."],
+  ["--save", "user", { kind: "applies", name: "terse", savedAs: "user" }] as const,
+  ["--project", "project", { kind: "applies", name: "terse", savedAs: "project" }] as const,
 ])("chooses the personality and saves it as the default with %s", async (flag, scope, notice) => {
   const { sut, personalities, notices } = makeSUT();
 
@@ -68,16 +66,8 @@ test.each([
 });
 
 test.each([
-  [
-    "--save",
-    "user",
-    "omp-personality: off. omp's own personality applies from your next message, and your default is cleared.",
-  ],
-  [
-    "--project",
-    "project",
-    "omp-personality: off. omp's own personality applies from your next message, and this project's default is cleared.",
-  ],
+  ["--save", "user", { kind: "off", cleared: "user" }] as const,
+  ["--project", "project", { kind: "off", cleared: "project" }] as const,
 ])("turns personalities off and clears the default with %s", async (flag, scope, notice) => {
   const { sut, personalities, notices } = makeSUT();
 
@@ -103,7 +93,7 @@ test("lists the personalities with their descriptions, plus off, in a picker, an
     ],
   ]);
   expect(personalities.messages).toEqual([{ choose: "terse" }]);
-  expect(notices.messages).toEqual([{ info: "omp-personality: terse applies from your next message." }]);
+  expect(notices.messages).toEqual([{ info: { kind: "applies", name: "terse" } }]);
 });
 
 test("changes nothing when the picker is closed without a pick", async () => {
@@ -122,7 +112,7 @@ test("shows the name, the file and the text of the personality in use", async ()
 
   expect(personalities.messages).toEqual([]);
   expect(notices.messages).toEqual([
-    { info: "omp-personality: terse is in use, from /bundled/terse.md:\n\nThe terse personality." },
+    { info: { kind: "in use", name: "terse", path: "/bundled/terse.md", text: "The terse personality." } },
   ]);
 });
 
@@ -132,7 +122,7 @@ test("says omp's own personality is in use while personalities are off", async (
 
   await sut.run("show");
 
-  expect(notices.messages).toEqual([{ info: "omp-personality: off. omp's own personality is in use." }]);
+  expect(notices.messages).toEqual([{ info: { kind: "off in use" } }]);
 });
 
 test("opens the personality's file in the editor, and reloads the personalities once the editor closes", async () => {
@@ -141,35 +131,31 @@ test("opens the personality's file in the editor, and reloads the personalities 
   await sut.run("edit terse");
 
   expect(personalities.messages).toEqual([{ editablePathOf: "terse" }, { open: "/user/terse.md" }, { reload: true }]);
-  expect(notices.messages).toEqual([
-    { info: "omp-personality: closed /user/terse.md. Changes to terse apply from your next message." },
-  ]);
+  expect(notices.messages).toEqual([{ info: { kind: "closed", name: "terse", path: "/user/terse.md" } }]);
 });
 
 test("warns, in place of saying when the changes apply, when the edited file became malformed", async () => {
   const { sut, personalities, notices } = makeSUT();
   personalities.problems = [
-    "omp-personality: /user/friendly.md is malformed, so it is skipped: description must be text",
-    "omp-personality: /user/terse.md is malformed, so it is skipped: reminder must be one line",
+    { kind: "malformed file", path: "/user/friendly.md", reason: "description must be text" },
+    { kind: "malformed file", path: "/user/terse.md", reason: "reminder must be one line" },
   ];
 
   await sut.run("edit terse");
 
   expect(notices.messages).toEqual([
-    { warn: "omp-personality: /user/terse.md is malformed, so it is skipped: reminder must be one line" },
+    { warn: { kind: "malformed file", path: "/user/terse.md", reason: "reminder must be one line" } },
   ]);
 });
 
 test("names the problem, and reloads nothing, when the editor could not open the file", async () => {
   const { sut, personalities, editor, notices } = makeSUT();
-  editor.opened = { problem: "omp-personality: set $VISUAL or $EDITOR to the editor to open personalities in." };
+  editor.opened = { problem: { kind: "no editor" } };
 
   await sut.run("edit terse");
 
   expect(personalities.messages).toEqual([{ editablePathOf: "terse" }, { open: "/user/terse.md" }]);
-  expect(notices.messages).toEqual([
-    { warn: "omp-personality: set $VISUAL or $EDITOR to the editor to open personalities in." },
-  ]);
+  expect(notices.messages).toEqual([{ warn: { kind: "no editor" } }]);
 });
 
 function makeSUT() {

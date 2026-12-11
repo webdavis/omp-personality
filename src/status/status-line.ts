@@ -55,9 +55,7 @@ export class StatusLine implements ActiveStatus {
 
   private colorOf(color: string): string {
     if (this.surface.knows(color)) return color;
-    this.notices.warn(
-      `omp-personality: statusColor ${color} is no colour in omp's theme, so the chip is drawn in accent.`,
-    );
+    this.notices.warn({ kind: "unknown colour", colour: color });
     return "accent";
   }
 
