@@ -129,7 +129,7 @@ test("shows the personality chosen with /personality on omp's status line, short
   await omp.runCommand("personality", "terse");
   const whole = omp.status;
 
-  room.layOut([false, true, true]);
+  room.layOut([false, false, true, true]);
 
   expect([whole, omp.status]).toEqual(["<accent>personality: terse</accent>", "<accent>p: terse</accent>"]);
 });
@@ -193,6 +193,47 @@ test("completes /personality with the personalities the session knows", async ()
   expect(completions).toEqual(["edit friendly ", "edit terse "]);
 });
 
+test("shows the average length of the agent's replies on omp's status line after each reply", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  await omp.emit("agent_end", { messages: aConversationEndingWith("Renamed notes.md to todo.md.") });
+
+  expect(omp.status).toBe("<accent>personality: terse · 4w</accent>");
+});
+
+test("counts no subagent's reply", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+  omp.agentKind = "sub";
+
+  await omp.emit("agent_end", { messages: aConversationEndingWith("Renamed notes.md to todo.md.") });
+
+  expect(omp.status).toBe("<accent>personality: terse</accent>");
+});
+
+test("counts no reply while omp means to carry on with the run", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  await omp.emit("agent_end", { messages: aConversationEndingWith("Renaming it."), willContinue: true });
+
+  expect(omp.status).toBe("<accent>personality: terse</accent>");
+});
+
+test("leaves the reply length as it is when the run ends without a reply", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.runCommand("personality", "terse");
+
+  await omp.emit("agent_end", { messages: [{ role: "user", content: "Rename the file." }] });
+
+  expect(omp.status).toBe("<accent>personality: terse</accent>");
+});
+
 function makeSUT() {
   const omp = new OmpSpy();
   const catalog = new CatalogLoaderStub();
@@ -202,4 +243,11 @@ function makeSUT() {
   personalityWith(omp as never, { catalog, settings, statusLineRoom: room, externalEditor });
   trackForMemoryLeaks(omp, "OmpSpy");
   return { omp, catalog, settings, room, externalEditor };
+}
+
+function aConversationEndingWith(reply: string) {
+  return [
+    { role: "user", content: "Rename the file." },
+    { role: "assistant", content: [{ type: "text", text: reply }] },
+  ];
 }

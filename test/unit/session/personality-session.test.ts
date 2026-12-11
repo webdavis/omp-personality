@@ -237,6 +237,52 @@ test("reminds of nothing while the saved settings turn reminders off", async () 
   expect(sut.reminder()).toBeUndefined();
 });
 
+test("shows the average word count of the replies on the status line after each reply", async () => {
+  const { sut, status } = makeSUT();
+  await sut.start("/repo");
+  sut.choose("terse");
+
+  sut.replied("Renamed the file.");
+  sut.replied("Done.");
+
+  expect(status.messages.slice(-2).map(([name, , replyLength]) => [name, replyLength])).toEqual([
+    ["terse", 3],
+    ["terse", 2],
+  ]);
+});
+
+test("averages only the last replies the saved settings say", async () => {
+  const { sut, settings, status } = makeSUT();
+  settings.resolved = { ...settings.resolved, replyLength: { show: true, over: 2 } };
+  await sut.start("/repo");
+
+  sut.replied("One two three four five six.");
+  sut.replied("One two.");
+  sut.replied("One two three four.");
+
+  expect(status.messages.at(-1)?.[2]).toBe(3);
+});
+
+test("shows no reply length while the saved settings turn it off", async () => {
+  const { sut, settings, status } = makeSUT();
+  settings.resolved = { ...settings.resolved, replyLength: { show: false, over: 5 } };
+  await sut.start("/repo");
+
+  sut.replied("Renamed the file.");
+
+  expect(status.messages.at(-1)?.[2]).toBeUndefined();
+});
+
+test("forgets the replies of the session before when a session starts", async () => {
+  const { sut, status } = makeSUT();
+  await sut.start("/repo");
+  sut.replied("Renamed the file.");
+
+  await sut.start("/repo");
+
+  expect(status.messages.at(-1)?.[2]).toBeUndefined();
+});
+
 function makeSUT() {
   const catalog = new CatalogLoaderStub();
   const log = new ChoiceLogSpy();

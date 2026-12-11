@@ -25,6 +25,7 @@ uses.
 | Status line                    | The status line at the bottom of the screen shows the personality that the agent uses. If the space is small, the name becomes shorter |
 | Reminders                      | A personality can send one short line to the agent with each message. This line helps the agent to obey the personality                |
 | Personality for a model        | A personality can give the names of the models that it is for. The agent uses that personality when omp uses one of these models       |
+| Reply length                   | The status line shows the average number of words in the last replies of the agent                                                     |
 
 ## Install
 
@@ -167,26 +168,36 @@ The status line and `/personality show` always show the personality that this li
 
 ### Status line
 
-When the agent uses a personality, the omp status line at the bottom of the screen shows its name. If the status line
-does not have sufficient space, the name becomes shorter:
+When the agent uses a personality, the omp status line at the bottom of the screen shows its name. After the name, it
+shows the average length of the last replies of the agent, in words. If the status line does not have sufficient space,
+it first removes the reply length. Then the name becomes shorter:
 
-| Text on the status line | Condition                                |
-| ----------------------- | ---------------------------------------- |
-| `personality: terse`    | There is space for all the text          |
-| `p: terse`              | There is space for the name only         |
-| `p: t`                  | There is space for the first letter only |
+| Text on the status line    | Condition                                |
+| -------------------------- | ---------------------------------------- |
+| `personality: terse · 42w` | There is space for all the text          |
+| `personality: terse`       | There is space for the full label only   |
+| `p: terse`                 | There is space for the name only         |
+| `p: t`                     | There is space for the first letter only |
 
-When the agent does not use a personality, the status line does not show text. If there is not sufficient space for
-`p: t`, omp does not show the text.
+When the agent does not use a personality, the status line shows only the reply length, for example `42w`. Thus, you can
+compare the length of replies with a personality and without a personality. If the agent did not give a reply, or if
+`showReplyLength` is `false`, the status line does not show text. If there is not sufficient space for `p: t`, omp does
+not show the text.
+
+The reply length counts the words in the text of the reply that the main agent gives at the end of its work. It does not
+count the code in fenced code blocks, the thinking of the agent, or the replies of subagents. The reply length is the
+average of the last 5 replies, as a whole number of words. `replyLengthOver` changes the number of replies.
 
 ## Settings
 
-| Setting       | Function                                                                                         | Default  |
-| ------------- | ------------------------------------------------------------------------------------------------ | -------- |
-| `default`     | The personality that the agent uses when you did not select a personality in the session         | none     |
-| `showStatus`  | `true` shows the personality on the status line. `false` does not show it                        | `true`   |
-| `statusColor` | The color of the status line, from the omp theme. Examples are `accent`, `success` and `warning` | `accent` |
-| `reminders`   | `true` sends the reminder of the personality to the agent with each message. `false` stops it    | `true`   |
+| Setting           | Function                                                                                                      | Default  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- | -------- |
+| `default`         | The personality that the agent uses when you did not select a personality in the session                      | none     |
+| `showStatus`      | `true` shows the personality on the status line. `false` does not show it                                     | `true`   |
+| `statusColor`     | The color of the status line, from the omp theme. Examples are `accent`, `success` and `warning`              | `accent` |
+| `reminders`       | `true` sends the reminder of the personality to the agent with each message. `false` stops it                 | `true`   |
+| `showReplyLength` | `true` shows the average length of the last replies of the agent on the status line. `false` does not show it | `true`   |
+| `replyLengthOver` | The number of the last replies of the agent that the reply length uses. It must be a whole number more than 0 | `5`      |
 
 You can save a setting in two locations:
 

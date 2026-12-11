@@ -7,7 +7,9 @@ import { choiceOf, type SessionEntry } from "../choice/session-entries.ts";
 import type { Personalities } from "../command/personalities.ts";
 import type { Notices } from "../notices/notices.ts";
 import { withPersonality } from "../prompt/personality-block.ts";
-import type { Defaults, StatusSettings } from "../settings/resolved-settings.ts";
+import { averageOf, withReply } from "../reply-length/reply-lengths.ts";
+import { wordsIn } from "../reply-length/words.ts";
+import type { Defaults, ReplyLengthSettings, StatusSettings } from "../settings/resolved-settings.ts";
 import type { Scope } from "../settings/settings.ts";
 import type { ActiveStatus } from "./active-status.ts";
 import type { SessionSettings } from "./session-settings.ts";
@@ -18,6 +20,8 @@ export class PersonalitySession implements Personalities {
   private defaults: Defaults = {};
   private statusSettings!: StatusSettings;
   private reminders = true;
+  private replyLength!: ReplyLengthSettings;
+  private replyLengths: number[] = [];
   private cwd = "";
   private model: string | undefined;
 
@@ -39,6 +43,8 @@ export class PersonalitySession implements Personalities {
     this.choice = choiceOf(entries);
     this.statusSettings = settings.status;
     this.reminders = settings.reminders;
+    this.replyLength = settings.replyLength;
+    this.replyLengths = [];
     this.showStatus();
   }
 
@@ -101,8 +107,14 @@ export class PersonalitySession implements Personalities {
     return this.reminders ? this.active()?.reminder : undefined;
   }
 
+  replied(reply: string): void {
+    this.replyLengths = withReply(this.replyLengths, wordsIn(reply), this.replyLength.over);
+    this.showStatus();
+  }
+
   private showStatus(): void {
-    this.status.show(this.active()?.name, this.statusSettings);
+    const replyLength = this.replyLength.show ? averageOf(this.replyLengths) : undefined;
+    this.status.show(this.active()?.name, this.statusSettings, replyLength);
   }
 
   active(): Personality | undefined {
