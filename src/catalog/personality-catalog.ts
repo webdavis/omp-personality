@@ -1,5 +1,4 @@
 import type { Problem } from "../notices/notice.ts";
-import type { CatalogLoader } from "./catalog-loader.ts";
 import { catalogOf } from "./catalog.ts";
 import type { Frontmatter } from "./frontmatter.ts";
 import { parsedPersonalityOf } from "./parsed-personality.ts";
@@ -11,7 +10,7 @@ export interface LoadedCatalog {
   problems: Problem[];
 }
 
-export class PersonalityCatalog implements CatalogLoader {
+export class PersonalityCatalog {
   constructor(
     private readonly files: PersonalityFiles,
     private readonly frontmatter: Frontmatter,

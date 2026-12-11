@@ -1,4 +1,4 @@
-import type { CatalogLoader } from "../catalog/catalog-loader.ts";
+import type { PersonalityCatalog } from "../catalog/personality-catalog.ts";
 import type { Personality } from "../catalog/personality.ts";
 import { type Choice, type ChoiceLog, missingDefaultsOf, type SessionEntry } from "../choice/choice.ts";
 import type { Personalities } from "../command/personalities.ts";
@@ -16,7 +16,7 @@ export class PersonalitySession implements SessionHooks, Personalities {
   private state = UNSTARTED;
 
   constructor(
-    private readonly catalog: CatalogLoader,
+    private readonly catalog: Pick<PersonalityCatalog, "load" | "editablePathOf">,
     private readonly log: ChoiceLog,
     private readonly settings: SessionSettings,
     private readonly notices: Notices,
