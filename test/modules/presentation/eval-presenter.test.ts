@@ -73,6 +73,18 @@ test("averages only the words when no reply has a score", () => {
   expect(documents.documents[0]).toEndWith("| What is a closure? | 30 | - |  |\n\nAverage: 30 words, no score.");
 });
 
+test("tells how many calls the eval makes to which model before it starts, and how to stop it", () => {
+  const { sut, view } = makeSUT();
+
+  sut.starting("terse", "anthropic/claude-opus-4-5", 11);
+
+  expect(view.messages).toEqual([
+    {
+      info: "omp-personality: evaluating terse with 11 calls to anthropic/claude-opus-4-5, one at a time. Press Esc to stop.",
+    },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const documents = new DocumentViewSpy();

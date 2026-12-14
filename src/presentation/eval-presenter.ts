@@ -11,7 +11,11 @@ export class EvalPresenter implements EvalOutput {
     private readonly documents: DocumentView,
   ) {}
 
-  starting(_name: string, _model: string, _calls: number): void {}
+  starting(name: string, model: string, calls: number): void {
+    this.view.info(
+      `omp-personality: evaluating ${name} with ${calls} calls to ${model}, one at a time. Press Esc to stop.`,
+    );
+  }
 
   report(outcome: EvalOutcome): void {
     if ("problem" in outcome) return;
