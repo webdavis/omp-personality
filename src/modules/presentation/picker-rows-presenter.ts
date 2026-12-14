@@ -14,7 +14,11 @@ export class PickerRowsPresenter implements PickerRows {
           description: description === undefined ? PLACE[place] : `${description} · ${PLACE[place]}`,
           pick: { choose: name },
         })),
-        { label: "omp's own personality", description: "turn the personality off", pick: { off: true } },
+        {
+          label: inUse === undefined ? "omp's own personality (in use)" : "omp's own personality",
+          description: "turn the personality off",
+          pick: { off: true },
+        },
       ],
     };
   }

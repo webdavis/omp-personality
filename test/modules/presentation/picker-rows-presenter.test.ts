@@ -20,7 +20,7 @@ test("offers each personality with its description and where it lives, then omp'
       { label: "friendly", description: "in this project", pick: { choose: "friendly" } },
       { label: "terse", description: "Pragmatic · in your personalities", pick: { choose: "terse" } },
       { label: "plain", description: "Plain replies · shipped", pick: { choose: "plain" } },
-      { label: "omp's own personality", description: "turn the personality off", pick: { off: true } },
+      { label: "omp's own personality (in use)", description: "turn the personality off", pick: { off: true } },
     ],
   });
 });
@@ -37,6 +37,14 @@ test("marks the personality in use", () => {
   );
 
   expect(menu.rows.map(({ label }) => label)).toEqual(["friendly", "terse (in use)", "omp's own personality"]);
+});
+
+test("marks omp's own personality while no personality is in use", () => {
+  const sut = makeSUT();
+
+  const menu = sut.menuOf([{ name: "terse", description: undefined, place: "user" }], undefined);
+
+  expect(menu.rows.map(({ label }) => label)).toEqual(["terse", "omp's own personality (in use)"]);
 });
 
 function makeSUT() {
