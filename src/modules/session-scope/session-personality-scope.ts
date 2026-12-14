@@ -18,6 +18,8 @@ export class SessionPersonalityScope implements PersonalityScope, SettablePerson
   }
 
   pause(previous: string | undefined): void {
-    this.history.record({ off: true, previous });
+    const latest = this.history.latest();
+    const earlier = latest && "off" in latest ? latest.previous : undefined;
+    this.history.record({ off: true, previous: earlier ?? previous });
   }
 }
