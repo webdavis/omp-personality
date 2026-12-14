@@ -17,7 +17,8 @@ export class PersonalityEval {
   ) {}
 
   async run(name: string, limit: number, listener: EvalListener): Promise<EvalOutcome> {
-    const personality = (await this.store.retrieve(name))!;
+    const personality = await this.store.retrieve(name);
+    if (!personality) return { problem: "unavailable" };
     const connection = await this.model.connect();
     if ("problem" in connection) return connection;
     const prompts = this.prompts.list().slice(0, limit);

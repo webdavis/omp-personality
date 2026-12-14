@@ -103,6 +103,15 @@ test.each([
   expect([outcome, listener.started]).toEqual([problem, []]);
 });
 
+test("runs nothing, and reaches no model, for a personality the store cannot give", async () => {
+  const connection = new ModelConnectionFake();
+  const { sut, listener } = makeSUT(connection);
+
+  const outcome = await sut.run("gone", 3, listener);
+
+  expect([outcome, listener.started, connection.calls]).toEqual([{ problem: "unavailable" }, [], []]);
+});
+
 function makeSUT(connection: ModelConnectionFake | ConnectProblem) {
   const listener = new EvalListenerSpy();
   const sut = new PersonalityEval(
