@@ -1,0 +1,26 @@
+import { expect, test } from "bun:test";
+import { EditSubcommand } from "../../../src/modules/command/edit-subcommand.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { EditOutputSpy } from "../helpers/edit-output-spy.ts";
+import { EditablePersonalitiesSpy } from "../helpers/editable-personalities-spy.ts";
+import { EditorStub } from "../helpers/editor-stub.ts";
+import { PersonalityListingStub } from "../helpers/personality-listing-stub.ts";
+
+const TERSE = { name: "terse", description: undefined, place: "shipped" as const, path: "/package/terse.md" };
+
+test("opens the personality's editable file in the editor, checks it once closed and tells it closed", async () => {
+  const { sut, files, editor, output } = makeSUT();
+
+  await sut.run({ words: ["terse"], scope: undefined, usage: [] });
+
+  expect(files.messages).toEqual([{ editablePath: "terse" }, { check: "/home/terse.md" }]);
+  expect(editor.opened).toEqual(["/home/terse.md"]);
+  expect(output.messages).toEqual([{ closed: "terse", path: "/home/terse.md" }]);
+});
+
+function makeSUT(files = new EditablePersonalitiesSpy(), editor = new EditorStub()) {
+  const output = new EditOutputSpy();
+  const sut = new EditSubcommand(new PersonalityListingStub([TERSE]), files, editor, output);
+  trackForMemoryLeaks(sut, "EditSubcommand");
+  return { sut, files, editor, output };
+}

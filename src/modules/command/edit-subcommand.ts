@@ -1,0 +1,27 @@
+import type { EditOutput } from "../presentation/edit-output.ts";
+import type { EditablePersonalities } from "./editable-personalities.ts";
+import type { Editor } from "./editor.ts";
+import type { PersonalityListing } from "./personality-listing.ts";
+import type { Subcommand } from "./subcommand.ts";
+import type { SubcommandInput } from "./subcommand-input.ts";
+
+export class EditSubcommand implements Subcommand {
+  readonly word = "edit";
+  readonly takesScope = false;
+
+  constructor(
+    private readonly listing: PersonalityListing,
+    private readonly files: EditablePersonalities,
+    private readonly editor: Editor,
+    private readonly output: EditOutput,
+  ) {}
+
+  async run({ words }: SubcommandInput): Promise<void> {
+    const name = words.join(" ");
+    const listed = this.listing.list().find((each) => each.name === name)!;
+    const path = (await this.files.editablePath(listed))!;
+    await this.editor.open(path);
+    this.files.check(path);
+    this.output.closed(name, path);
+  }
+}
