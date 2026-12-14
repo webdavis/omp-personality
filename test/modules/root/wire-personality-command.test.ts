@@ -54,14 +54,15 @@ test("/personality --project warns that it takes no scope flag, with the usage",
   ]);
 });
 
-test("/personality nonsense warns that there is no such subcommand, with the usage", async () => {
+test("/personality nonsense warns that no personality has the name, with the names to choose from", async () => {
   const { omp } = makeSUT();
+  aFile(shipped, "terse.md", "Short replies.\n");
 
   await omp.runCommand("personality", "nonsense");
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: there is no /personality nonsense. Usage: /personality, /personality show, /personality <name>.",
+      text: 'omp-personality: there is no personality named "nonsense". Choose one of: terse.',
       type: "warning",
     },
   ]);
