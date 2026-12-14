@@ -15,6 +15,16 @@ test(
   LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST,
 );
 
+test(
+  "rejects frontmatter omp's parser cannot read",
+  async () => {
+    const sut = await makeSUT();
+
+    expect(() => sut.parse("---\nreminder: Keep it short.\n  description: a misplaced line\n---\nShort.\n")).toThrow();
+  },
+  LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST,
+);
+
 async function makeSUT() {
   return new OmpFrontmatterParser(await import("@oh-my-pi/pi-utils"));
 }
