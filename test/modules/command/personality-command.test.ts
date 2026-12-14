@@ -43,6 +43,17 @@ test("reports a scope flag on a subcommand that takes no scope, with the usage, 
   expect(problems.problems).toEqual([{ kind: "scope not taken", word: "", flag: "--project", usage: USAGE }]);
 });
 
+test("hands the scope to a subcommand that takes one, and lists the scope flags in its usage", async () => {
+  const save = new SubcommandSpy("save", "", true);
+  const sut = new PersonalityCommand([save], new SubcommandSpy(""), new CommandLine(), new CommandProblemOutputSpy());
+
+  await sut.run("save terse --user");
+
+  expect(save.inputs).toEqual([
+    { words: ["terse"], scope: "user", usage: [{ word: "save", flags: ["--project", "--user"] }] },
+  ]);
+});
+
 function makeSUT() {
   const summary = new SubcommandSpy("");
   const show = new SubcommandSpy("show", "Show the personality in use");

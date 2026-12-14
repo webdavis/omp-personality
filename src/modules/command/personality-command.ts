@@ -19,11 +19,13 @@ export class PersonalityCommand {
     const usage = this.usage();
     if (flag && !(subcommand ?? this.fallback).takesScope)
       return this.problems.report({ kind: "scope not taken", word, flag: flag.flag, usage });
-    if (!subcommand) return this.fallback.run({ words, scope: undefined, usage });
-    await subcommand.run({ words: rest, scope: undefined, usage });
+    const scope = flag?.scope;
+    if (!subcommand) return this.fallback.run({ words, scope, usage });
+    await subcommand.run({ words: rest, scope, usage });
   }
 
   private usage(): UsageEntry[] {
-    return this.subcommands.map(({ word }) => ({ word, flags: [] }));
+    const flags = this.line.flags.map(({ flag }) => flag);
+    return this.subcommands.map(({ word, takesScope }) => ({ word, flags: takesScope ? flags : [] }));
   }
 }
