@@ -13,6 +13,14 @@ test("shows the name, the file and the full text of the personality in use", () 
   ]);
 });
 
+test("shows the name and the full text of the personality in use when its file is not known", () => {
+  const { sut, view } = makeSUT();
+
+  sut.inUse({ name: "terse", path: undefined, instructions: "Short replies." });
+
+  expect(view.messages).toEqual([{ info: "omp-personality: terse is in use:\n\nShort replies." }]);
+});
+
 test("shows that omp's own personality is in use when none is selected", () => {
   const { sut, view } = makeSUT();
 

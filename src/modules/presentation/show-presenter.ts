@@ -6,7 +6,7 @@ export class ShowPresenter implements ShowOutput {
   constructor(private readonly view: MessageView) {}
 
   inUse({ name, path, instructions }: ShownPersonality): void {
-    this.view.info(`omp-personality: ${name} is in use, from ${path}:\n\n${instructions}`);
+    this.view.info(`omp-personality: ${name} is in use${path ? `, from ${path}` : ""}:\n\n${instructions}`);
   }
 
   ompsOwn(): void {
