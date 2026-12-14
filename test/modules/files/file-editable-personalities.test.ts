@@ -162,6 +162,15 @@ test.each([
   expect(sut.untouched("/home/personalities/pirate.md", "Arr.\n")).toBe(untouched);
 });
 
+test("removes a personality that is not created", async () => {
+  const { sut } = makeSUT();
+  files.texts.set("/home/personalities/pirate.md", "Arr.\n");
+
+  await sut.remove("/home/personalities/pirate.md");
+
+  expect(files.texts.has("/home/personalities/pirate.md")).toBe(false);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileEditablePersonalities(

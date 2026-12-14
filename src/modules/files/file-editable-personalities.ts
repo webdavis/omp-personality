@@ -50,6 +50,10 @@ export class FileEditablePersonalities implements EditablePersonalities {
     }
   }
 
+  async remove(path: string): Promise<void> {
+    await this.writes.remove(path);
+  }
+
   untouched(path: string, template: string): boolean {
     const text = this.reads.read(path);
     return text === template || text.trim() === "";

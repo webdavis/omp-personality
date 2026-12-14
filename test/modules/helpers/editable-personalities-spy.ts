@@ -20,6 +20,10 @@ export class EditablePersonalitiesSpy implements EditablePersonalities {
     return this.created;
   }
 
+  async remove(path: string): Promise<void> {
+    this.messages.push({ remove: path });
+  }
+
   untouched(path: string, template: string): boolean {
     this.messages.push({ untouched: path, template });
     return this.leftUntouched;
