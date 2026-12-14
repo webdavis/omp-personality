@@ -23,6 +23,25 @@ test("puts the selected personality's instructions in place of the personality p
   expect(result).toEqual({ systemPrompt: [`${BEFORE}# Personality\nShort replies.${AFTER}`, "the next part"] });
 });
 
+test("puts the selected personality's instructions in place of a personality part that ends omp's instructions", async () => {
+  const { omp } = makeSUT(TERSE);
+
+  const result = await omp.emit("before_agent_start", {
+    systemPrompt: [`${BEFORE}# Personality\nEvidence-first terse engineer.\n\n# Tone\n- Fragments.`],
+  });
+
+  expect(result).toEqual({ systemPrompt: [`${BEFORE}# Personality\nShort replies.`] });
+});
+
+test("replaces only omp's own personality part, leaving a later part that also has one as it is", async () => {
+  const { omp } = makeSUT(TERSE);
+  const projectInstructions = "# Project\n# Personality\nThe project's own words.";
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: [OMP_PROMPT[0], projectInstructions] });
+
+  expect(result).toEqual({ systemPrompt: [`${BEFORE}# Personality\nShort replies.${AFTER}`, projectInstructions] });
+});
+
 test("hands the model the selected personality's reminder next to the message, kept out of the transcript", async () => {
   const { omp } = makeSUT({ ...TERSE, reminder: "Keep it short." });
 
