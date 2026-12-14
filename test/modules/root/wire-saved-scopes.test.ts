@@ -79,6 +79,21 @@ test("/personality off gives omp's own personality, and /personality on gives ba
   expect(on).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
 });
 
+test("/personality off --project removes the project's saved personality, so the user's answers", async () => {
+  aFile(user, "selected", "friendly\n");
+  aFile(project, "selected", "terse\n");
+  const omp = await aSession();
+
+  await omp.runCommand("personality", "off --project");
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(omp.notifications).toEqual([
+    { text: "omp-personality: this project's saved personality is cleared.", type: "info" },
+  ]);
+  expect(files.texts.has(join(project, "selected"))).toBe(false);
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
