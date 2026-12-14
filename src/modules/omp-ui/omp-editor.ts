@@ -11,6 +11,10 @@ export class OmpEditor implements Editor {
   ) {}
 
   async open(path: string): Promise<boolean> {
+    if (!this.context.current().hasUI) {
+      this.reporter.report({ kind: "no screen" });
+      return false;
+    }
     const command = this.editor.getEditorCommand();
     if (command === undefined) {
       this.reporter.report({ kind: "no editor" });

@@ -47,6 +47,16 @@ test("reports that no editor is set, opening nothing", async () => {
   expect([closed, editor.opened, problems.problems]).toEqual([false, [], [{ kind: "no editor" }]]);
 });
 
+test("reports that omp has no screen to open the editor on, opening nothing", async () => {
+  const omp = new OmpFake();
+  omp.hasUI = false;
+  const { sut, editor, problems } = makeSUT(omp);
+
+  const closed = await sut.open("/home/terse.md");
+
+  expect([closed, editor.opened, problems.problems]).toEqual([false, [], [{ kind: "no screen" }]]);
+});
+
 function makeSUT(omp = new OmpFake()) {
   const context = new OmpContext();
   context.update(omp.context() as never);
