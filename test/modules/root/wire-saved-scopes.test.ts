@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
 import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { HalfWritingMemoryFiles } from "../helpers/half-writing-memory-files.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
@@ -107,6 +108,26 @@ test("/personality on turns back on a personality 0.1.0 turned off in the sessio
   expect(off).toBeUndefined();
   expect(on).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
   expect(omp.entries.at(-1)).toEqual({ type: "custom", customType: "omp-personality", data: { name: "terse" } });
+});
+
+test("a save that fails halfway leaves the saved personality whole, with one warning", async () => {
+  files = new HalfWritingMemoryFiles();
+  aFile(shipped, "terse.md", "Short replies.\n");
+  aFile(shipped, "friendly.md", "Warm replies.\n");
+  aFile(project, "selected", "friendly\n");
+  const omp = await aSession();
+
+  await omp.runCommand("personality", "terse --project");
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(files.texts.get(join(project, "selected"))).toBe("friendly\n");
+  expect(omp.notifications).toEqual([
+    {
+      text: `omp-personality: ${join(project, "selected")} cannot be written, so nothing changes: ENOSPC`,
+      type: "warning",
+    },
+  ]);
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
 });
 
 function aFile(folder: string, name: string, text: string): void {
