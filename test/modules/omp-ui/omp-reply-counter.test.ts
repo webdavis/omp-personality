@@ -66,6 +66,15 @@ test("counts nothing when the run ends without a reply", async () => {
   expect(meter.replies).toEqual([]);
 });
 
+test("refreshes the status chip after the main agent's run, counted or not", async () => {
+  const { omp, status } = makeSUT();
+
+  await omp.emit("agent_end", { messages: [aReply("Renamed notes.md.")] });
+  await omp.emit("agent_end", { messages: [aReply("Renaming it.")], willContinue: true });
+
+  expect(status.refreshes).toBe(2);
+});
+
 function aReply(text: string) {
   return { role: "assistant", content: [{ type: "text", text }] };
 }
