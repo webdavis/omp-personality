@@ -1,4 +1,5 @@
 import type { EditablePersonalities } from "../../../src/modules/command/editable-personalities.ts";
+import type { Scope } from "../../../src/modules/personality/scope.ts";
 import type { ListedPersonality } from "../../../src/modules/command/listed-personality.ts";
 
 export class EditablePersonalitiesSpy implements EditablePersonalities {
@@ -6,10 +7,16 @@ export class EditablePersonalitiesSpy implements EditablePersonalities {
 
   editable: string | undefined = "/home/terse.md";
   wellFormed = true;
+  created: string | undefined = "/home/pirate.md";
 
   async editablePath(listed: ListedPersonality): Promise<string | undefined> {
     this.messages.push({ editablePath: listed.name });
     return this.editable;
+  }
+
+  async create(name: string, scope: Scope | undefined, text: string): Promise<string | undefined> {
+    this.messages.push({ create: name, scope, text });
+    return this.created;
   }
 
   check(path: string): boolean {

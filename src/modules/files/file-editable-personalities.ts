@@ -1,6 +1,7 @@
 import { basename, dirname, join } from "node:path";
 import type { EditablePersonalities } from "../command/editable-personalities.ts";
 import type { ListedPersonality } from "../command/listed-personality.ts";
+import type { Scope } from "../personality/scope.ts";
 import type { ProblemReporter } from "../personality/problem-reporter.ts";
 import type { FileReads } from "./file-reads.ts";
 import type { FileWrites } from "./file-writes.ts";
@@ -32,6 +33,14 @@ export class FileEditablePersonalities implements EditablePersonalities {
       await this.writes.remove(copy).catch(() => {});
       return undefined;
     }
+  }
+
+  async create(name: string, _scope: Scope | undefined, text: string): Promise<string | undefined> {
+    const folder = this.folders.user();
+    const path = join(folder, `${name}.md`);
+    await this.writes.makeFolder(folder);
+    await this.writes.write(path, text);
+    return path;
   }
 
   check(path: string): boolean {

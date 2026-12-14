@@ -119,6 +119,14 @@ test("reports an edited personality that is not a regular file inside its folder
   ]);
 });
 
+test("writes a new personality to the user's folder", async () => {
+  const { sut } = makeSUT();
+
+  const path = await sut.create("pirate", undefined, "Arr.\n");
+
+  expect([path, files.texts.get("/home/personalities/pirate.md")]).toEqual(["/home/personalities/pirate.md", "Arr.\n"]);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileEditablePersonalities(
