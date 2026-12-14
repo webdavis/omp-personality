@@ -62,6 +62,16 @@ test("the status chip stays hidden when omp's plugin settings set showStatus to 
   expect(omp.status).toBeUndefined();
 });
 
+test("the status chip forgets the replies' words when omp switches to another session", async () => {
+  const omp = await aSession();
+  await omp.runCommand("personality", "terse");
+  await omp.emit("agent_end", { messages: [aReply("Renamed it.")] });
+
+  await omp.emit("session_switch");
+
+  expect(omp.status).toBe("<accent>personality: terse</accent>");
+});
+
 function aReply(text: string) {
   return { role: "assistant", content: [{ type: "text", text }] };
 }
