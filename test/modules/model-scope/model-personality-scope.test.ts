@@ -58,6 +58,14 @@ test("matches * across the slash between a model's provider and its id", async (
   expect(answer).toEqual({ name: "gpt" });
 });
 
+test("answers nothing while omp has no model in use", async () => {
+  const sut = makeSUT([{ name: "any", models: ["*"] }], undefined);
+
+  const answer = await sut.answer();
+
+  expect(answer).toBeUndefined();
+});
+
 function makeSUT(claims: ModelClaim[], model: string | undefined) {
   const sut = new ModelPersonalityScope(new ModelListsStub(claims), new CurrentModelStub(model));
   trackForMemoryLeaks(sut, "ModelPersonalityScope");

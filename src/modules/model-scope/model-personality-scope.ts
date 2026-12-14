@@ -12,7 +12,8 @@ export class ModelPersonalityScope implements PersonalityScope {
 
   async answer(): Promise<ScopeAnswer> {
     const model = this.model.current();
-    const claim = this.lists.claims().find(({ models }) => models.some((glob) => matchesModel(glob, model!)));
+    if (model === undefined) return undefined;
+    const claim = this.lists.claims().find(({ models }) => models.some((glob) => matchesModel(glob, model)));
     return claim && { name: claim.name };
   }
 }
