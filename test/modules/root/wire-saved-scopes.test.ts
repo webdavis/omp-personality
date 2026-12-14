@@ -32,6 +32,20 @@ test("/personality <name> --project saves it for the project, and a new session 
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
 });
 
+test("/personality <name> --user saves it for the user, and a new session uses it", async () => {
+  const first = await aSession();
+
+  await first.runCommand("personality", "terse --user");
+  const next = await aSession();
+  const turn = await next.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(first.notifications).toEqual([
+    { text: "omp-personality: terse is now your personality in every project.", type: "info" },
+  ]);
+  expect(files.texts.get(join(user, "selected"))).toBe("terse\n");
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
