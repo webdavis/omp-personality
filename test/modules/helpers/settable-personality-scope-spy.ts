@@ -3,7 +3,8 @@ import type { SettablePersonalityScope } from "../../../src/modules/setting/sett
 export class SettablePersonalityScopeSpy implements SettablePersonalityScope {
   readonly names: string[] = [];
 
-  set(name: string): void {
+  async set(name: string): Promise<boolean> {
     this.names.push(name);
+    return true;
   }
 }

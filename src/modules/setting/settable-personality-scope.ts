@@ -1,3 +1,3 @@
 export interface SettablePersonalityScope {
-  set(name: string): void;
+  set(name: string): Promise<boolean>;
 }

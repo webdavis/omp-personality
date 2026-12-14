@@ -9,7 +9,6 @@ export class PersonalitySetter {
 
   async choose(name: string): Promise<boolean> {
     if (!(await this.store.retrieve(name))) return false;
-    this.session.set(name);
-    return true;
+    return this.session.set(name);
   }
 }

@@ -13,8 +13,9 @@ export class SessionPersonalityScope implements PersonalityScope, SettablePerson
     return choice && { name: choice.name };
   }
 
-  set(name: string): void {
+  async set(name: string): Promise<boolean> {
     this.history.record({ name });
+    return true;
   }
 
   pause(previous: string | undefined): void {
