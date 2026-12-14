@@ -11,6 +11,14 @@ test("answers the name saved in the selection file", async () => {
   expect(answer).toEqual({ name: "terse" });
 });
 
+test("answers nothing when no name is saved", async () => {
+  const { sut } = makeSUT(undefined);
+
+  const answer = await sut.answer();
+
+  expect(answer).toBeUndefined();
+});
+
 function makeSUT(saved: string | undefined) {
   const sut = new SavedPersonalityScope(new SelectionFileStub(saved));
   trackForMemoryLeaks(sut, "SavedPersonalityScope");

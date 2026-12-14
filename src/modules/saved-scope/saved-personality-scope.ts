@@ -6,6 +6,7 @@ export class SavedPersonalityScope implements PersonalityScope {
   constructor(private readonly file: SelectionFile) {}
 
   async answer(): Promise<ScopeAnswer> {
-    return { name: (await this.file.read())! };
+    const name = await this.file.read();
+    return name === undefined ? undefined : { name };
   }
 }
