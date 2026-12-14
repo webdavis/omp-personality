@@ -27,6 +27,7 @@ export class PersonalityEval implements Evaluator {
     const personality = await this.store.retrieve(name);
     if (!personality) return { problem: "unavailable" };
     const all = this.prompts.list();
+    if (all.length === 0) return { problem: "no prompts" };
     const limit = wanted ?? Math.min(DEFAULT_LIMIT, all.length);
     if (limit < 1 || limit > all.length) return { problem: "bad limit", most: all.length };
     const prompts = all.slice(0, limit);

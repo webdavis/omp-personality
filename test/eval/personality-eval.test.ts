@@ -138,6 +138,15 @@ test.each([
   expect("replies" in outcome && outcome.replies.length).toBe(asked);
 });
 
+test.each([undefined, 1])("runs nothing when there are no test prompts, whatever the limit: %p", async (limit) => {
+  const connection = new ModelConnectionFake();
+  const { sut, listener } = makeSUT(connection, []);
+
+  const outcome = await sut.run("terse", limit, listener);
+
+  expect([outcome, listener.started, connection.calls]).toEqual([{ problem: "no prompts" }, [], []]);
+});
+
 function makeSUT(connection: ModelConnectionFake | ConnectProblem, prompts = PROMPTS) {
   const listener = new EvalListenerSpy();
   const sut = new PersonalityEval(
