@@ -18,6 +18,14 @@ test("reads a scope flag apart from the words", () => {
   expect(line).toMatchObject({ words: ["terse"], flag: { flag: "--project", scope: "project" } });
 });
 
+test("reads the user scope flag", () => {
+  const { sut } = makeSUT();
+
+  const line = sut.read("--user terse");
+
+  expect(line).toMatchObject({ words: ["terse"], flag: { flag: "--user", scope: "user" } });
+});
+
 function makeSUT() {
   const sut = new CommandLine();
   trackForMemoryLeaks(sut, "CommandLine");
