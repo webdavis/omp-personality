@@ -14,6 +14,12 @@ export class PersonalitySetter {
 
   async choose(name: string, scope?: Scope): Promise<boolean> {
     if (!(await this.store.retrieve(name))) return false;
-    return (scope === "project" ? this.project : this.session).set(name);
+    return this.settable(scope).set(name);
+  }
+
+  private settable(scope: Scope | undefined): SettablePersonalityScope {
+    if (scope === "project") return this.project;
+    if (scope === "user") return this.user;
+    return this.session;
   }
 }

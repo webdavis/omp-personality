@@ -31,6 +31,14 @@ test("saves a personality the store has for the project", async () => {
   expect([chosen, project.names, session.names]).toEqual([true, ["terse"], []]);
 });
 
+test("saves a personality the store has for the user", async () => {
+  const { sut, session, user } = makeSUT();
+
+  const chosen = await sut.choose("terse", "user");
+
+  expect([chosen, user.names, session.names]).toEqual([true, ["terse"], []]);
+});
+
 function makeSUT() {
   const session = new ScopeWritesSpy();
   const project = new ScopeWritesSpy();
