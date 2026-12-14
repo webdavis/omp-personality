@@ -96,6 +96,15 @@ test("passes over a personality it cannot read, reporting it", () => {
   ]);
 });
 
+test("reports a personalities folder it cannot read, listing no claims", () => {
+  const { sut, problems } = makeSUT();
+  files.unreadable.set(user, "EACCES");
+
+  const claims = sut.claims();
+
+  expect([claims, problems.problems]).toEqual([[], [{ kind: "unreadable folder", path: user, reason: "EACCES" }]]);
+});
+
 test("passes over a user personality's claim when a project personality of that name takes its place", () => {
   const { sut } = makeSUT();
   files.texts.set(join(user, "claude.md"), '---\nmodels: ["anthropic/*"]\n---\nClaude replies.\n');

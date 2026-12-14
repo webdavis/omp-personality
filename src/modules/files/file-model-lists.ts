@@ -59,7 +59,9 @@ export class FileModelLists implements ModelLists {
   private namesIn(folder: string): string[] {
     try {
       return this.reads.list(folder);
-    } catch {
+    } catch (error) {
+      const { code, message } = error as NodeJS.ErrnoException;
+      if (code !== "ENOENT") this.reporter.report({ kind: "unreadable folder", path: folder, reason: code ?? message });
       return [];
     }
   }
