@@ -1,9 +1,8 @@
-export interface PickerOption<T> {
-  label: string;
-  description?: string;
-  value: T;
-}
+import type { Pick } from "../presentation/pick.ts";
+import type { PickerMenu } from "../presentation/picker-menu.ts";
+
+export type Picked = Pick | "cancelled" | "no screen";
 
 export interface Picker {
-  pick<T>(title: string, options: readonly PickerOption<T>[]): Promise<T | undefined>;
+  pick(menu: PickerMenu): Promise<Picked>;
 }

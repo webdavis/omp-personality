@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "rootDir": ".",
+    "outDir": "../../.tsbuild/omp-ui"
+  },
+  "include": ["."],
+  "references": [
+    { "path": "../omp-context" },
+    { "path": "../personality" },
+    { "path": "../presentation" },
+    { "path": "../command" },
+    { "path": "../eval" }
+  ]
+}
