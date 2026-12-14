@@ -42,6 +42,11 @@ name_of_the_extension_in() {
   node -p 'require(process.argv[1]).name' "$package/package.json"
 }
 
+also_list_the_new_root_in() {
+  local package="$1"
+  node -e 'const fs = require("fs"); const file = process.argv[1]; const manifest = JSON.parse(fs.readFileSync(file, "utf8")); manifest.omp.extensions.push("./src/modules/root/personality.ts"); fs.writeFileSync(file, JSON.stringify(manifest));' "$package/package.json"
+}
+
 write_the_canary_into() {
   local canary="$1"
   mkdir "$canary"
@@ -82,6 +87,7 @@ main() {
   tarball="$(pack_the_extension_into "$folder")"
   unpack_the_extension_in "$folder" "$tarball"
   extension_name="$(name_of_the_extension_in "$folder/package")"
+  also_list_the_new_root_in "$folder/package"
   write_the_canary_into "$folder/canary"
   link_the_extension_in_omp "$home" "$folder/package"
   link_the_extension_in_omp "$home" "$folder/canary"
