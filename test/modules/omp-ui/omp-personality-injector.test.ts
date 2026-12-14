@@ -22,6 +22,16 @@ test("puts the selected personality's instructions in place of the personality p
   expect(result).toEqual({ systemPrompt: [`${BEFORE}# Personality\nShort replies.${AFTER}`, "the next part"] });
 });
 
+test("hands the model the selected personality's reminder next to the message, kept out of the transcript", async () => {
+  const { omp } = makeSUT({ ...TERSE, reminder: "Keep it short." });
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(result).toMatchObject({
+    message: { customType: "omp-personality-reminder", content: "Keep it short.", display: false },
+  });
+});
+
 function makeSUT(selected: Personality | undefined) {
   const omp = new OmpFake();
   const reporter = new ProblemReporterSpy();
