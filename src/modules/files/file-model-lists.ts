@@ -19,13 +19,20 @@ export class FileModelLists implements ModelLists {
 
   claims(): ModelClaim[] {
     const folder = this.scope === "project" ? this.folders.project(this.currentFolder()) : this.folders.user();
-    return this.reads
-      .list(folder)
+    return this.namesIn(folder)
       .filter((file) => file.endsWith(".md"))
       .flatMap((file) => {
         const { fields } = this.parser.parse(this.reads.read(join(folder, file)));
         if (fields.models === undefined) return [];
         return [{ name: file.slice(0, -".md".length), models: fields.models as string[] }];
       });
+  }
+
+  private namesIn(folder: string): string[] {
+    try {
+      return this.reads.list(folder);
+    } catch {
+      return [];
+    }
   }
 }

@@ -48,6 +48,14 @@ test("lists the claims of the project's personalities in the current folder", ()
   expect(claims).toEqual([{ name: "claude", models: ["anthropic/claude-*"] }]);
 });
 
+test("lists no claims when the folder is not there", () => {
+  const { sut } = makeSUT();
+
+  const claims = sut.claims();
+
+  expect(claims).toEqual([]);
+});
+
 function makeSUT(scope: Scope = "user") {
   const problems = new ProblemReporterSpy();
   const sut = new FileModelLists(
