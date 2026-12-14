@@ -23,6 +23,20 @@ test("reads the four display settings from omp's plugin settings for the current
   expect(display).toEqual(set);
 });
 
+test("takes the default for a setting of the wrong kind", async () => {
+  const { sut, loader } = makeSUT();
+  loader.settings.set("@webdavis/omp-personality in /repo", {
+    showStatus: "no",
+    statusColor: "",
+    showReplyLength: 0,
+    replyLengthOver: 2.5,
+  });
+
+  const display = await sut.read();
+
+  expect(display).toEqual({ showStatus: true, statusColor: "accent", showReplyLength: true, replyLengthOver: 5 });
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();

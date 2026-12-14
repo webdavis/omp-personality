@@ -14,10 +14,14 @@ export class OmpDisplaySettings implements DisplaySettings {
   async read(): Promise<Display> {
     const set = await this.loader.getPluginSettings(PLUGIN, this.context.current().cwd);
     return {
-      showStatus: (set.showStatus as boolean) ?? true,
-      statusColor: (set.statusColor as string) ?? "accent",
-      showReplyLength: (set.showReplyLength as boolean) ?? true,
-      replyLengthOver: (set.replyLengthOver as number) ?? 5,
+      showStatus: typeof set.showStatus === "boolean" ? set.showStatus : true,
+      statusColor: typeof set.statusColor === "string" && set.statusColor !== "" ? set.statusColor : "accent",
+      showReplyLength: typeof set.showReplyLength === "boolean" ? set.showReplyLength : true,
+      replyLengthOver: isCount(set.replyLengthOver) ? set.replyLengthOver : 5,
     };
   }
+}
+
+function isCount(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) > 0;
 }
