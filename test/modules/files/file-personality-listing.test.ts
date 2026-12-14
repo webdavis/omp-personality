@@ -108,6 +108,30 @@ test("reports a personality file whose description is not text as malformed", ()
   ]);
 });
 
+test("skips a personality file whose reminder runs over more than one line, though its description is text", () => {
+  const { sut, problems } = makeSUT();
+  aFile(user, "terse.md", "---\ndescription: Pragmatic\nreminder: Keep it short.\\nAnd plain.\n---\nShort replies.");
+
+  const listed = sut.list();
+
+  expect([listed, problems.problems]).toEqual([
+    [],
+    [{ kind: "malformed file", path: join(user, "terse.md"), reason: "reminder must be one line of text" }],
+  ]);
+});
+
+test("skips a personality file named after a /personality subcommand, reporting why", () => {
+  const { sut, problems } = makeSUT();
+  aFile(user, "off.md", "Not a personality.");
+
+  const listed = sut.list();
+
+  expect([listed, problems.problems]).toEqual([
+    [],
+    [{ kind: "malformed file", path: join(user, "off.md"), reason: "off is the name of a /personality subcommand" }],
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }

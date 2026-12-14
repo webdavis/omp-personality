@@ -1,4 +1,3 @@
-import { join } from "node:path";
 import type { ListedPersonality } from "../command/listed-personality.ts";
 import type { PersonalityListing } from "../command/personality-listing.ts";
 import type { Place } from "../command/place.ts";
@@ -6,7 +5,7 @@ import type { ProblemReporter } from "../personality/problem-reporter.ts";
 import type { FileReads } from "./file-reads.ts";
 import type { FrontmatterParser } from "./frontmatter-parser.ts";
 import type { PersonalityFolders } from "./personality-folders.ts";
-import { PERSONALITY_NAME } from "./personality-name.ts";
+import { PersonalityFiles } from "./personality-files.ts";
 
 export class FilePersonalityListing implements PersonalityListing {
   constructor(
@@ -31,33 +30,14 @@ export class FilePersonalityListing implements PersonalityListing {
   }
 
   private listIn(place: Place, folder: string): ListedPersonality[] {
+    const files = new PersonalityFiles(this.reads, this.parser);
     return this.namesIn(folder).flatMap((file) => {
-      const name = file.slice(0, -".md".length);
-      if (!PERSONALITY_NAME.test(name)) {
-        this.reporter.report({ kind: "invalid name", name });
-        return [];
-      }
-      const path = join(folder, file);
-      const text = this.textOf(path);
-      if (text === undefined) return [];
-      try {
-        const { fields } = this.parser.parse(text);
-        return [{ name, description: descriptionOf(fields), place, path }];
-      } catch (error) {
-        this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
-        return [];
-      }
+      const read = files.read(folder, file.slice(0, -".md".length));
+      if ("problem" in read) this.reporter.report(read.problem);
+      if (!("file" in read)) return [];
+      const { name, description, path } = read.file;
+      return [{ name, description, place, path }];
     });
-  }
-
-  private textOf(path: string): string | undefined {
-    try {
-      return this.reads.read(path);
-    } catch (error) {
-      const { code, message } = error as NodeJS.ErrnoException;
-      this.reporter.report({ kind: "unreadable file", path, reason: code ?? message });
-      return undefined;
-    }
   }
 
   private namesIn(folder: string): string[] {
@@ -69,9 +49,4 @@ export class FilePersonalityListing implements PersonalityListing {
       return [];
     }
   }
-}
-
-function descriptionOf({ description }: Record<string, unknown>): string | undefined {
-  if (description === undefined || typeof description === "string") return description;
-  throw new Error("description must be text");
 }

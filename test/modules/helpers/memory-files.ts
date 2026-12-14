@@ -1,12 +1,15 @@
 import { basename, dirname } from "node:path";
 import type { FileReads } from "../../../src/modules/files/file-reads.ts";
 import type { FileWrites } from "../../../src/modules/files/file-writes.ts";
+import { RejectedFile } from "../../../src/modules/files/rejected-file.ts";
 
 export class MemoryFiles implements FileReads, FileWrites {
   readonly texts = new Map<string, string>();
   readonly unreadable = new Map<string, string>();
+  readonly rejected = new Set<string>();
 
   read(path: string): string {
+    if (this.rejected.has(path)) throw new RejectedFile(`${path} is rejected`);
     const code = this.unreadable.get(path);
     if (code) throw Object.assign(new Error(`${code}: ${path}`), { code });
     const text = this.texts.get(path);

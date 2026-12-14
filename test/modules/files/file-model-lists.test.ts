@@ -125,6 +125,53 @@ test("keeps a user personality's claim when the project's personality of that na
   expect([claims, problems.problems]).toEqual([[{ name: "claude", models: ["anthropic/*"] }], []]);
 });
 
+test.each([
+  [
+    '---\nreminder: Keep it short.\\nAnd plain.\nmodels: ["anthropic/*"]\n---\nClaude replies.\n',
+    "reminder must be one line of text",
+  ],
+  ['---\ndescription: ["Claude"]\nmodels: ["anthropic/*"]\n---\nClaude replies.\n', "description must be text"],
+])("passes over a claiming personality with another field of the wrong kind, reporting it: %p", (text, reason) => {
+  const { sut, problems } = makeSUT();
+  files.texts.set(join(user, "claude.md"), text);
+
+  const claims = sut.claims();
+
+  expect([claims, problems.problems]).toEqual([
+    [],
+    [{ kind: "malformed file", path: join(user, "claude.md"), reason }],
+  ]);
+});
+
+test("passes over a claiming personality whose name breaks the name rule or names a subcommand, reporting it", () => {
+  const { sut, problems } = makeSUT();
+  files.texts.set(join(user, "My Claude.md"), '---\nmodels: ["anthropic/*"]\n---\nClaude replies.\n');
+  files.texts.set(join(user, "eval.md"), '---\nmodels: ["anthropic/*"]\n---\nClaude replies.\n');
+
+  const claims = sut.claims();
+
+  expect([claims, problems.problems]).toEqual([
+    [],
+    [
+      { kind: "invalid name", name: "My Claude" },
+      { kind: "malformed file", path: join(user, "eval.md"), reason: "eval is the name of a /personality subcommand" },
+    ],
+  ]);
+});
+
+test("lists the claim of a well-formed personality past a malformed one that claims the same model first", () => {
+  const { sut } = makeSUT();
+  files.texts.set(
+    join(user, "a-claude.md"),
+    '---\nreminder: Keep it short.\\nAnd plain.\nmodels: ["anthropic/*"]\n---\nA.\n',
+  );
+  files.texts.set(join(user, "b-claude.md"), '---\nmodels: ["anthropic/*"]\n---\nB.\n');
+
+  const claims = sut.claims();
+
+  expect(claims).toEqual([{ name: "b-claude", models: ["anthropic/*"] }]);
+});
+
 function makeSUT(scope: Scope = "user") {
   const problems = new ProblemReporterSpy();
   const sut = new FileModelLists(

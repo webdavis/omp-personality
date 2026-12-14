@@ -144,6 +144,56 @@ test("reports a valid name no folder holds as missing", async () => {
   expect(problems.problems).toEqual([{ kind: "missing name", name: "terse" }]);
 });
 
+test("skips a personality file whose description is not text, though its reminder is one line", async () => {
+  const { sut, problems } = makeSUT();
+  aFile(user, "terse.md", '---\ndescription: ["Pragmatic"]\nreminder: Keep it short.\n---\nThe user\'s terse.');
+  aFile(shipped, "terse.md", "The shipped terse.");
+
+  const personality = await sut.retrieve("terse");
+
+  expect([personality?.instructions, problems.problems]).toEqual([
+    "The shipped terse.",
+    [{ kind: "malformed file", path: join(user, "terse.md"), reason: "description must be text" }],
+  ]);
+});
+
+test("reports a personality file whose reminder holds a carriage return as malformed", async () => {
+  const { sut, problems } = makeSUT();
+  aFile(user, "terse.md", "---\nreminder: Keep it short.\rAnd plain.\n---\nThe user's terse.");
+
+  const personality = await sut.retrieve("terse");
+
+  expect([personality, problems.problems]).toEqual([
+    undefined,
+    [{ kind: "malformed file", path: join(user, "terse.md"), reason: "reminder must be one line of text" }],
+  ]);
+});
+
+test("reports a file that is not a regular file inside its folder as malformed, and looks in the next folder", async () => {
+  const { sut, problems } = makeSUT();
+  files.rejected.add(join(user, "terse.md"));
+  aFile(shipped, "terse.md", "The shipped terse.");
+
+  const personality = await sut.retrieve("terse");
+
+  expect([personality?.instructions, problems.problems]).toEqual([
+    "The shipped terse.",
+    [{ kind: "malformed file", path: join(user, "terse.md"), reason: expect.any(String) }],
+  ]);
+});
+
+test("skips a personality file named after a /personality subcommand, reporting why", async () => {
+  const { sut, problems } = makeSUT();
+  aFile(user, "show.md", "Not a personality.");
+
+  const personality = await sut.retrieve("show");
+
+  expect([personality, problems.problems]).toEqual([
+    undefined,
+    [{ kind: "malformed file", path: join(user, "show.md"), reason: "show is the name of a /personality subcommand" }],
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
