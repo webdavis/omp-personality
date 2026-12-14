@@ -22,6 +22,16 @@ test("shows every piece of information, however often it comes", () => {
   expect(view.messages).toEqual([{ info: "terse is in use." }, { info: "terse is in use." }]);
 });
 
+test("shows a warning again after it is reset for a new session", () => {
+  const { sut, view } = makeSUT();
+
+  sut.warn("first warning");
+  sut.reset();
+  sut.warn("first warning");
+
+  expect(view.messages).toEqual([{ warn: "first warning" }, { warn: "first warning" }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new OncePerSessionMessageView(view);
