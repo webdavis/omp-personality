@@ -1,0 +1,28 @@
+import { expect, test } from "bun:test";
+import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
+import { OmpStatusView } from "../../../src/modules/omp-ui/omp-status-view.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { OmpFake } from "../helpers/omp-fake.ts";
+import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
+import { RoomSpy } from "../helpers/room-spy.ts";
+
+const LABELS = ["personality: terse", "p: terse", "p: t"];
+
+test("puts the longest label on omp's status line in its colour", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.show({ labels: LABELS, color: "success" });
+
+  expect(omp.status).toBe("<success>personality: terse</success>");
+});
+
+function makeSUT() {
+  const omp = new OmpFake();
+  const context = new OmpContext();
+  context.update(omp.context() as never);
+  const room = new RoomSpy();
+  const problems = new ProblemReporterSpy();
+  const sut = new OmpStatusView(context, room, problems);
+  trackForMemoryLeaks(sut, "OmpStatusView");
+  return { sut, omp, room, problems };
+}

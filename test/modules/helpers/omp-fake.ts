@@ -9,6 +9,8 @@ export class OmpFake {
   readonly notifications: { text: string; type: string | undefined }[] = [];
   agentKind: "main" | "sub" = "main";
   cwd = "/repo";
+  status: string | undefined;
+  themeColors = ["accent", "success"];
   model: { provider: string; id: string } | undefined = undefined;
   readonly entries: { type: string; customType?: string; data?: unknown }[] = [];
   private readonly handlers = new Map<string, Handler[]>();
@@ -50,6 +52,16 @@ export class OmpFake {
       ui: {
         notify: (text: string, type?: string) => {
           this.notifications.push({ text, type });
+        },
+        setStatus: (key: string, text: string | undefined) => {
+          if (key === "omp-personality") this.status = text;
+        },
+        theme: {
+          fg: (color: string, text: string) => `<${color}>${text}</${color}>`,
+          fgSgr: (color: string) => {
+            if (!this.themeColors.includes(color)) throw new Error(`Unknown theme color: ${color}`);
+            return "";
+          },
         },
       },
     };
