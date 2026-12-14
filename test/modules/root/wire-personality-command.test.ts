@@ -84,6 +84,15 @@ test("/personality completes every personality's name, the subcommand words and 
   ]);
 });
 
+test("/personality sh completes the show subcommand", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+
+  const completions = omp.completionsFor("personality", "sh");
+
+  expect(completions).toEqual([{ value: "show ", label: "show", description: "Show the personality in use" }]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
