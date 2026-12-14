@@ -37,6 +37,28 @@ test("reports the eval as a document: the model, the review, a table of the repl
   ]);
 });
 
+test("reports an eval that stopped early with the parts that finished, and why it stopped", () => {
+  const { sut, documents } = makeSUT();
+
+  sut.report({
+    name: "terse",
+    model: "anthropic/claude-opus-4-5",
+    review: undefined,
+    replies: [],
+    stopped: "cancelled",
+  });
+
+  expect(documents.documents).toEqual([
+    [
+      "# Eval: terse",
+      "Model: `anthropic/claude-opus-4-5`.",
+      "Stopped early: cancelled. Only the parts that finished are here.",
+      "## Review",
+      "The review did not finish.",
+    ].join("\n\n"),
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const documents = new DocumentViewSpy();

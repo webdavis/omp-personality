@@ -19,16 +19,19 @@ export class EvalPresenter implements EvalOutput {
   }
 }
 
-function documentOf({ name, model, review, replies }: EvalResult): string {
+function documentOf({ name, model, review, replies, stopped }: EvalResult): string {
   return [
     `# Eval: ${name}`,
     `Model: \`${model}\`.`,
+    ...(stopped ? [`Stopped early: ${stopped}. Only the parts that finished are here.`] : []),
     "## Review",
-    `Reminder: ${review!.reminder ? "present" : "missing"}. Instructions: ${review!.instructionWords} words.`,
-    review!.findings,
-    "## Replies",
-    tableOf(replies),
-    averagesOf(replies),
+    ...(review
+      ? [
+          `Reminder: ${review.reminder ? "present" : "missing"}. Instructions: ${review.instructionWords} words.`,
+          review.findings,
+        ]
+      : ["The review did not finish."]),
+    ...(replies.length > 0 ? ["## Replies", tableOf(replies), averagesOf(replies)] : []),
   ].join("\n\n");
 }
 
