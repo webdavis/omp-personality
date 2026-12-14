@@ -26,6 +26,18 @@ test("reports an editor that exits with a failure", async () => {
   ]);
 });
 
+test("reports an editor that cannot start, ending without failing", async () => {
+  const { sut, editor, problems } = makeSUT();
+  editor.exit = Object.assign(new Error("spawn vim ENOENT"), { code: "ENOENT" });
+
+  const closed = await sut.open("/home/terse.md");
+
+  expect([closed, problems.problems]).toEqual([
+    false,
+    [{ kind: "editor not started", path: "/home/terse.md", reason: "ENOENT" }],
+  ]);
+});
+
 function makeSUT(omp = new OmpFake()) {
   const context = new OmpContext();
   context.update(omp.context() as never);
