@@ -53,6 +53,12 @@ test("tells nothing more when the closed file is malformed", async () => {
   expect(output.messages).toEqual([]);
 });
 
+test("completes the names of the personalities there are", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.completions()).toEqual([{ label: "terse", hint: "" }]);
+});
+
 function makeSUT(files = new EditablePersonalitiesSpy(), editor = new EditorStub()) {
   const output = new EditOutputSpy();
   const sut = new EditSubcommand(new PersonalityListingStub([TERSE]), files, editor, output);

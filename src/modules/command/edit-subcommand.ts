@@ -1,4 +1,5 @@
 import type { EditOutput } from "../presentation/edit-output.ts";
+import type { Completion } from "./completion.ts";
 import type { EditablePersonalities } from "./editable-personalities.ts";
 import type { Editor } from "./editor.ts";
 import type { PersonalityListing } from "./personality-listing.ts";
@@ -29,5 +30,9 @@ export class EditSubcommand implements Subcommand {
     if (path === undefined) return;
     if (!(await this.editor.open(path))) return;
     if (this.files.check(path)) this.output.closed(name, path);
+  }
+
+  completions(): Completion[] {
+    return this.listing.list().map(({ name, description }) => ({ label: name, hint: description ?? "" }));
   }
 }
