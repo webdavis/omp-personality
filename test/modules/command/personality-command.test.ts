@@ -18,6 +18,14 @@ test("runs the subcommand its first word names, with the words after it and the 
   expect(show.inputs).toEqual([{ words: ["terse"], scope: undefined, usage: USAGE }]);
 });
 
+test("runs the empty-line subcommand for an empty line", async () => {
+  const { sut, summary } = makeSUT();
+
+  await sut.run("  ");
+
+  expect(summary.inputs).toEqual([{ words: [], scope: undefined, usage: USAGE }]);
+});
+
 function makeSUT() {
   const summary = new SubcommandSpy("");
   const show = new SubcommandSpy("show", "Show the personality in use");
