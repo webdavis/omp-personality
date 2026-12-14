@@ -1,5 +1,6 @@
 import type { CommandProblem } from "./command-problem.ts";
 import type { CommandProblemOutput } from "./command-problem-output.ts";
+import { commandOf } from "./command-words.ts";
 import type { MessageView } from "./message-view.ts";
 import { usageLineOf } from "./usage-line.ts";
 
@@ -18,8 +19,4 @@ function wordsOf(problem: CommandProblem): string {
     case "scope not taken":
       return `${commandOf(problem.word)} takes no ${problem.flag}.`;
   }
-}
-
-function commandOf(word: string): string {
-  return ["/personality", word].filter(Boolean).join(" ");
 }
