@@ -34,6 +34,8 @@ function wordsOf(problem: Problem): string {
       return "omp has no screen here to open an editor on.";
     case "editor not started":
       return `the editor cannot start, so ${problem.path} does not open: ${problem.reason}`;
+    case "editor failed":
+      return `the editor exited with code ${problem.exitCode}, and ${problem.path} keeps whatever it saved.`;
     case "malformed file":
       return `${problem.path} is malformed, so it is skipped: ${problem.reason}`;
   }

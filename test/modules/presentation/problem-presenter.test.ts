@@ -121,6 +121,16 @@ test("warns that the editor cannot start", () => {
   ]);
 });
 
+test("warns that the editor failed", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "editor failed", path: "/home/terse.md", exitCode: 2 });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: the editor exited with code 2, and /home/terse.md keeps whatever it saved." },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);
