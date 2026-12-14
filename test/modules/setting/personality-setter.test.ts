@@ -15,6 +15,14 @@ test("sets a personality the store has for the session", async () => {
   expect([chosen, session.names]).toEqual([true, ["terse"]]);
 });
 
+test("sets nothing for a name the store does not have", async () => {
+  const { sut, session } = makeSUT();
+
+  const chosen = await sut.choose("gone");
+
+  expect([chosen, session.names]).toEqual([false, []]);
+});
+
 function makeSUT() {
   const session = new SettablePersonalityScopeSpy();
   const sut = new PersonalitySetter(new PersonalityStoreStub([TERSE]), session);
