@@ -32,6 +32,14 @@ test("shows that omp's own personality is in use when none is selected", () => {
   expect(documents.documents).toEqual([]);
 });
 
+test("shows the reminder, labelled, before the instructions", () => {
+  const { sut, documents } = makeSUT();
+
+  sut.inUse({ name: "terse", path: undefined, reminder: "Keep it short.", instructions: "Short replies." });
+
+  expect(documents.documents).toEqual(["# terse\n\nIn use.\n\n**Reminder:** Keep it short.\n\nShort replies."]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const documents = new DocumentViewSpy();

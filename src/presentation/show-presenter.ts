@@ -9,9 +9,10 @@ export class ShowPresenter implements ShowOutput {
     private readonly documents: DocumentView,
   ) {}
 
-  inUse({ name, path, instructions }: ShownPersonality): void {
+  inUse({ name, path, reminder, instructions }: ShownPersonality): void {
     const where = path ? `In use, from \`${path}\`.` : "In use.";
-    this.documents.show(`# ${name}\n\n${where}\n\n${instructions}`);
+    const reminderLine = reminder ? [`**Reminder:** ${reminder}`] : [];
+    this.documents.show([`# ${name}`, where, ...reminderLine, instructions].join("\n\n"));
   }
 
   ompsOwn(): void {

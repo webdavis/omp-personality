@@ -30,7 +30,7 @@ test("/personality show shows the name, the file and the full text of the person
   expect(omp.sent).toEqual([
     {
       customType: "omp-personality",
-      content: `# terse\n\nIn use, from \`${join(user, "terse.md")}\`.\n\nShort replies.`,
+      content: `# terse\n\nIn use, from \`${join(user, "terse.md")}\`.\n\n**Reminder:** Keep it short.\n\nShort replies.`,
       display: true,
       excludeFromContext: true,
     },
