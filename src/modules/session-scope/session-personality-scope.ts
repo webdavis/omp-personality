@@ -22,4 +22,10 @@ export class SessionPersonalityScope implements PersonalityScope, SettablePerson
     const earlier = latest && "off" in latest ? latest.previous : undefined;
     this.history.record({ off: true, previous: earlier ?? previous });
   }
+
+  resume(): string | undefined {
+    const latest = this.history.latest() as { previous: string };
+    this.history.record({ name: latest.previous });
+    return latest.previous;
+  }
 }
