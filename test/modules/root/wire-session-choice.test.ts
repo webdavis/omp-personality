@@ -42,6 +42,25 @@ test("the personality set for the session beats the one the user selected", asyn
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
 });
 
+test("a session choice of a deleted personality falls through to the user's, with one warning", async () => {
+  const { omp } = makeSUT();
+  aFile(user, "friendly.md", "Warm replies.\n");
+  aFile(user, "selected", "friendly\n");
+  omp.appendEntry("omp-personality", { name: "deleted" });
+  await omp.emit("session_start");
+
+  const first = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+  const second = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect([first, second]).toMatchObject([
+    { systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] },
+    { systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] },
+  ]);
+  expect(omp.notifications).toEqual([
+    { text: 'omp-personality: there is no personality named "deleted", so it is skipped.', type: "warning" },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
