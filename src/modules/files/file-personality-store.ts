@@ -8,20 +8,26 @@ import type { PersonalityFolders } from "./personality-folders.ts";
 
 export class FilePersonalityStore implements PersonalityStore {
   constructor(
+    private readonly currentFolder: () => string,
     private readonly folders: PersonalityFolders,
     private readonly parser: FrontmatterParser,
     private readonly reporter: ProblemReporter,
   ) {}
 
   async retrieve(name: string): Promise<Personality | undefined> {
-    const text = await readFile(join(this.folders.user(), `${name}.md`), "utf8").catch(
-      (error: NodeJS.ErrnoException) => {
-        if (error.code !== "ENOENT") throw error;
-        return undefined;
-      },
-    );
-    if (text === undefined) return undefined;
-    const { fields, body } = this.parser.parse(text);
-    return { name, instructions: body.trim(), reminder: fields.reminder as string };
+    for (const folder of [this.folders.project(this.currentFolder()), this.folders.user()]) {
+      const text = await textOf(join(folder, `${name}.md`));
+      if (text === undefined) continue;
+      const { fields, body } = this.parser.parse(text);
+      return { name, instructions: body.trim(), reminder: fields.reminder as string };
+    }
+    return undefined;
   }
+}
+
+function textOf(path: string): Promise<string | undefined> {
+  return readFile(path, "utf8").catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") throw error;
+    return undefined;
+  });
 }
