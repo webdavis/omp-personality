@@ -29,6 +29,16 @@ test("a project personality that claims the model in use beats the project's sav
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nClaude replies.")] });
 });
 
+test("the session's personality still beats one that claims the model in use", async () => {
+  aFile(project, "claude.md", '---\nmodels: ["anthropic/claude-*"]\n---\nClaude replies.\n');
+  const omp = await aSession(CLAUDE);
+
+  await omp.runCommand("personality", "friendly");
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
