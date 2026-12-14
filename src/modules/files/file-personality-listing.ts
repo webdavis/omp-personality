@@ -1,9 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ListedPersonality } from "../command/listed-personality.ts";
 import type { PersonalityListing } from "../command/personality-listing.ts";
 import type { Place } from "../command/place.ts";
 import type { ProblemReporter } from "../personality/problem-reporter.ts";
+import type { FileReads } from "./file-reads.ts";
 import type { FrontmatterParser } from "./frontmatter-parser.ts";
 import type { PersonalityFolders } from "./personality-folders.ts";
 import { PERSONALITY_NAME } from "./personality-name.ts";
@@ -14,6 +14,7 @@ export class FilePersonalityListing implements PersonalityListing {
     private readonly folders: PersonalityFolders,
     private readonly shippedFolder: string,
     private readonly parser: FrontmatterParser,
+    private readonly reads: FileReads,
     private readonly reporter: ProblemReporter,
   ) {}
 
@@ -30,7 +31,7 @@ export class FilePersonalityListing implements PersonalityListing {
   }
 
   private listIn(place: Place, folder: string): ListedPersonality[] {
-    return namesIn(folder).flatMap((file) => {
+    return this.namesIn(folder).flatMap((file) => {
       const name = file.slice(0, -".md".length);
       if (!PERSONALITY_NAME.test(name)) {
         this.reporter.report({ kind: "invalid name", name });
@@ -51,20 +52,20 @@ export class FilePersonalityListing implements PersonalityListing {
 
   private textOf(path: string): string | undefined {
     try {
-      return readFileSync(path, "utf8");
+      return this.reads.read(path);
     } catch (error) {
       const { code, message } = error as NodeJS.ErrnoException;
       this.reporter.report({ kind: "unreadable file", path, reason: code ?? message });
       return undefined;
     }
   }
-}
 
-function namesIn(folder: string): string[] {
-  try {
-    return readdirSync(folder).filter((file) => file.endsWith(".md"));
-  } catch {
-    return [];
+  private namesIn(folder: string): string[] {
+    try {
+      return this.reads.list(folder).filter((file) => file.endsWith(".md"));
+    } catch {
+      return [];
+    }
   }
 }
 

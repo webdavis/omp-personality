@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { NodeFileReads } from "../../../src/modules/files/node-file-reads.ts";
 import { FilePersonalityStore } from "../../../src/modules/files/file-personality-store.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
@@ -154,6 +155,7 @@ function makeSUT() {
     new PersonalityFoldersStub(user),
     shipped,
     new FrontmatterParserStub(),
+    new NodeFileReads(),
     problems,
   );
   trackForMemoryLeaks(sut, "FilePersonalityStore");

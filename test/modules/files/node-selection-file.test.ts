@@ -2,11 +2,13 @@ import { afterEach, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { NodeFileReads } from "../../../src/modules/files/node-file-reads.ts";
 import { NodeFileWrites } from "../../../src/modules/files/node-file-writes.ts";
 import { NodeSelectionFile } from "../../../src/modules/files/node-selection-file.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { HalfWritingFileWrites } from "../helpers/half-writing-file-writes.ts";
 import { RefusingFileWrites } from "../helpers/refusing-file-writes.ts";
+import { TakenFileWrites } from "../helpers/taken-file-writes.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
 
@@ -57,6 +59,7 @@ test("reads the project's selected file in the current folder at each read", asy
     () => current,
     new PersonalityFoldersStub(folder),
     "project",
+    new NodeFileReads(),
     new NodeFileWrites(),
     new ProblemReporterSpy(),
   );
@@ -84,6 +87,7 @@ test("leaves the saved name whole, reporting it, when writing the new one fails 
     () => scratch,
     new PersonalityFoldersStub(folder),
     "user",
+    new NodeFileReads(),
     new HalfWritingFileWrites(),
     problems,
   );
@@ -93,6 +97,25 @@ test("leaves the saved name whole, reporting it, when writing the new one fails 
 
   expect([saved, readFileSync(join(folder, "selected"), "utf8")]).toEqual([false, "friendly\n"]);
   expect(problems.problems).toEqual([{ kind: "unwritable file", path: join(folder, "selected"), reason: "ENOSPC" }]);
+});
+
+test("removes no file it did not create, reporting it, when its temporary file's path is taken", async () => {
+  const problems = new ProblemReporterSpy();
+  const writes = new TakenFileWrites();
+  const sut = new NodeSelectionFile(
+    () => scratch,
+    new PersonalityFoldersStub(folder),
+    "user",
+    new NodeFileReads(),
+    writes,
+    problems,
+  );
+  aSelectedFile("friendly\n");
+
+  const saved = await sut.write("terse");
+
+  expect([saved, readFileSync(join(folder, "selected"), "utf8"), writes.removed]).toEqual([false, "friendly\n", []]);
+  expect(problems.problems).toEqual([{ kind: "unwritable file", path: join(folder, "selected"), reason: "EEXIST" }]);
 });
 
 test("removes the folder's selected file", async () => {
@@ -118,6 +141,7 @@ test("reports a selected file it cannot remove", async () => {
     () => scratch,
     new PersonalityFoldersStub(folder),
     "user",
+    new NodeFileReads(),
     new RefusingFileWrites(),
     problems,
   );
@@ -146,6 +170,7 @@ function makeSUT() {
     () => scratch,
     new PersonalityFoldersStub(folder),
     "user",
+    new NodeFileReads(),
     new NodeFileWrites(),
     problems,
   );

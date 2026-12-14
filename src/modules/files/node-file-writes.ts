@@ -7,7 +7,7 @@ export class NodeFileWrites implements FileWrites {
   }
 
   write(path: string, text: string): Promise<void> {
-    return writeFile(path, text);
+    return writeFile(path, text, { flag: "wx" });
   }
 
   rename(from: string, to: string): Promise<void> {

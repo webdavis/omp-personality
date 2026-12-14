@@ -6,6 +6,7 @@ import { ShowSubcommand } from "../command/show-subcommand.ts";
 import { SummarySubcommand } from "../command/summary-subcommand.ts";
 import { FilePersonalityListing } from "../files/file-personality-listing.ts";
 import { FilePersonalityStore } from "../files/file-personality-store.ts";
+import { NodeFileReads } from "../files/node-file-reads.ts";
 import { NodeFileWrites } from "../files/node-file-writes.ts";
 import { NodeSelectionFile } from "../files/node-selection-file.ts";
 import { OmpContext } from "../omp-context/omp-context.ts";
@@ -38,13 +39,16 @@ export function wirePersonality(
   const currentFolder = () => context.current().cwd;
   const messages = new OmpMessageView(context);
   const problems = new ProblemPresenter(new OncePerSessionMessageView(messages));
-  const store = new FilePersonalityStore(currentFolder, folders, shippedFolder, parser, problems);
-  const listing = new FilePersonalityListing(currentFolder, folders, shippedFolder, parser, problems);
+  const reads = new NodeFileReads();
+  const store = new FilePersonalityStore(currentFolder, folders, shippedFolder, parser, reads, problems);
+  const listing = new FilePersonalityListing(currentFolder, folders, shippedFolder, parser, reads, problems);
   const writes = new NodeFileWrites();
   const projectScope = new SavedPersonalityScope(
-    new NodeSelectionFile(currentFolder, folders, "project", writes, problems),
+    new NodeSelectionFile(currentFolder, folders, "project", reads, writes, problems),
   );
-  const userScope = new SavedPersonalityScope(new NodeSelectionFile(currentFolder, folders, "user", writes, problems));
+  const userScope = new SavedPersonalityScope(
+    new NodeSelectionFile(currentFolder, folders, "user", reads, writes, problems),
+  );
   const sessionScope = new SessionPersonalityScope(new OmpSessionHistory(context, omp));
   const scopes = [sessionScope, userScope].map((scope) => new FoundPersonalityScope(scope, store));
   const selector = new ScopedPersonalitySelector(new CompositePersonalityScope(scopes), store);
