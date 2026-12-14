@@ -1,0 +1,35 @@
+import { afterEach, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { FilePersonalityStore } from "../../../src/modules/files/file-personality-store.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
+import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
+
+const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
+const user = join(scratch, "user");
+
+afterEach(() => rmSync(scratch, { recursive: true, force: true }));
+
+test("retrieves the user's personality file of that name: the body as instructions, the reminder from the frontmatter", async () => {
+  const { sut } = makeSUT();
+  aFile(user, "terse.md", "---\nreminder: Keep it short.\n---\nShort replies.\n");
+
+  const personality = await sut.retrieve("terse");
+
+  expect(personality).toEqual({ name: "terse", instructions: "Short replies.", reminder: "Keep it short." });
+});
+
+function aFile(folder: string, name: string, text: string): void {
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, name), text);
+}
+
+function makeSUT() {
+  const problems = new ProblemReporterSpy();
+  const sut = new FilePersonalityStore(new PersonalityFoldersStub(user), new FrontmatterParserStub(), problems);
+  trackForMemoryLeaks(sut, "FilePersonalityStore");
+  return { sut, problems };
+}
