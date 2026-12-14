@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
 import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { HalfWritingMemoryFiles } from "../helpers/half-writing-memory-files.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
@@ -31,6 +32,22 @@ test("/personality edit on a shipped personality copies it to the user's folder,
     {
       text: `omp-personality: closed ${join(user, "terse.md")}. Changes to terse apply from your next message.`,
       type: "info",
+    },
+  ]);
+});
+
+test("/personality edit warns, and opens no editor, when a shipped personality cannot be copied", async () => {
+  files = new HalfWritingMemoryFiles();
+  files.texts.set(join(shipped, "terse.md"), "Short replies.\n");
+  const omp = await aSession();
+
+  await omp.runCommand("personality", "edit terse");
+
+  expect(editor.opened).toEqual([]);
+  expect(omp.notifications).toEqual([
+    {
+      text: `omp-personality: ${join(shipped, "terse.md")} cannot be copied to your folder, so the editor does not open: ENOSPC`,
+      type: "warning",
     },
   ]);
 });
