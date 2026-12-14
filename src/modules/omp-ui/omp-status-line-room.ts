@@ -39,7 +39,10 @@ export class OmpStatusLineRoom implements Room {
     }
   }
 
-  stopWatching(): void {}
+  stopWatching(): void {
+    for (const [role, { omps }] of this.wrapped) this.painters.defineRolePainter("status", role, omps);
+    this.wrapped.clear();
+  }
 }
 
 function fitsOf({ shown, chips }: OfferedChips, drawWith: (statusRowOf: StatusRowOf) => Block): boolean[] | undefined {

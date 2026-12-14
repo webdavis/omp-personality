@@ -65,6 +65,14 @@ test("reports again only when what fits changes", () => {
   ]);
 });
 
+test("puts omp's own status line painter back when it stops watching", () => {
+  const { sut, painters, ompsPainter } = makeSUT({ shown: "p: terse", chips: ["p: terse"] });
+
+  sut.stopWatching();
+
+  expect(painters.painterFor(aStatusLine([]))).toBe(ompsPainter);
+});
+
 function makeSUT(offered: OfferedChips | undefined) {
   const painters = new StatusLinePaintersFake();
   const ompsPainter = painters.painterFor(aStatusLine([]));
