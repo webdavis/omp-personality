@@ -1,0 +1,20 @@
+import { expect, test } from "bun:test";
+import type { RecordedChoice } from "../../../src/modules/session-scope/recorded-choice.ts";
+import { SessionPersonalityScope } from "../../../src/modules/session-scope/session-personality-scope.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { SessionHistoryFake } from "../helpers/session-history-fake.ts";
+
+test("answers the name of the session's latest choice", async () => {
+  const { sut } = makeSUT([{ name: "friendly" }, { name: "terse" }]);
+
+  const answer = await sut.answer();
+
+  expect(answer).toEqual({ name: "terse" });
+});
+
+function makeSUT(choices: RecordedChoice[] = []) {
+  const history = new SessionHistoryFake(choices);
+  const sut = new SessionPersonalityScope(history);
+  trackForMemoryLeaks(sut, "SessionPersonalityScope");
+  return { sut, history };
+}

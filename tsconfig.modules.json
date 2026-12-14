@@ -5,6 +5,7 @@
     { "path": "src/modules/selection" },
     { "path": "src/modules/setting" },
     { "path": "src/modules/saved-scope" },
+    { "path": "src/modules/session-scope" },
     { "path": "src/modules/presentation" },
     { "path": "src/modules/command" },
     { "path": "src/modules/files" },
