@@ -1,5 +1,6 @@
 import type { ChooseOutput } from "../presentation/choose-output.ts";
 import type { PersonalitySetter } from "../setting/personality-setter.ts";
+import type { Completion } from "./completion.ts";
 import type { Fallback } from "./fallback.ts";
 import type { PersonalityListing } from "./personality-listing.ts";
 import type { SubcommandInput } from "./subcommand-input.ts";
@@ -20,5 +21,9 @@ export class ChooseSubcommand implements Fallback {
       name,
       this.listing.list().map((listed) => listed.name),
     );
+  }
+
+  completions(): Completion[] {
+    return this.listing.list().map(({ name, description }) => ({ label: name, hint: description ?? "" }));
   }
 }

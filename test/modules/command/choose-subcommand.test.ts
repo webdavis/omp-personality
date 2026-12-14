@@ -32,6 +32,17 @@ test("sets nothing for a name no personality has, and warns with the names to ch
   expect([session.names, output.messages]).toEqual([[], [{ unknown: "gone", names: ["friendly", "terse"] }]]);
 });
 
+test("offers every personality's name, with its description as the hint", () => {
+  const { sut } = makeSUT();
+
+  const completions = sut.completions?.();
+
+  expect(completions).toEqual([
+    { label: "friendly", hint: "" },
+    { label: "terse", hint: "Pragmatic" },
+  ]);
+});
+
 function makeSUT() {
   const session = new SettablePersonalityScopeSpy();
   const output = new ChooseOutputSpy();
