@@ -30,6 +30,14 @@ test("lists the rows in omp's selector and gives back the pick of the row chosen
   ]);
 });
 
+test("gives back cancelled when the selector is closed without a choice", async () => {
+  const { sut } = makeSUT();
+
+  const picked = await sut.pick(MENU);
+
+  expect(picked).toBe("cancelled");
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();

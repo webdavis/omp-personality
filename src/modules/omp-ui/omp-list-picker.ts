@@ -10,6 +10,6 @@ export class OmpListPicker implements Picker {
       title,
       rows.map(({ label, description }) => ({ label, description })),
     );
-    return rows.find((row) => row.label === label)!.pick;
+    return rows.find((row) => row.label === label)?.pick ?? "cancelled";
   }
 }
