@@ -2,8 +2,10 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { OmpEditor } from "../../src/command/omp-editor.ts";
-import { UISpy } from "../helpers/ui-spy.ts";
+import { OmpContext } from "../../../../src/modules/omp-context/omp-context.ts";
+import { OmpEditor } from "../../../../src/modules/omp-ui/omp-editor.ts";
+import { OmpFake } from "../../../modules/helpers/omp-fake.ts";
+import { ProblemReporterSpy } from "../../../modules/helpers/problem-reporter-spy.ts";
 
 const LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST = 5_000;
 const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
@@ -22,11 +24,14 @@ test(
     const file = join(scratch, "terse.md");
     writeFileSync(file, "Short replies.");
     process.env.VISUAL = "printf edited >";
-    const sut = new OmpEditor(() => new UISpy(), externalEditor.getEditorCommand, externalEditor.openEditorOnPath);
+    const context = new OmpContext();
+    context.update(new OmpFake().context() as never);
+    const problems = new ProblemReporterSpy();
+    const sut = new OmpEditor(context, externalEditor, problems);
 
-    const opened = await sut.open(file);
+    const closed = await sut.open(file);
 
-    expect(opened).toEqual({ opened: true });
+    expect([closed, problems.problems]).toEqual([true, []]);
     expect(readFileSync(file, "utf8")).toBe("edited");
   },
   LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST,
