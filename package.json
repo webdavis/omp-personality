@@ -52,6 +52,10 @@
         "min": 1,
         "step": 1,
         "description": "How many of the agent's recent replies the average length on the status chip covers."
+      },
+      "evalJudgeModel": {
+        "type": "string",
+        "description": "The model, as provider/id, that reviews a personality and scores its replies in /personality eval. When unset, the model in use judges. The replies always come from the model in use."
       }
     }
   },
