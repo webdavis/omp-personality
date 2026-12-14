@@ -75,6 +75,17 @@ test("asks as a personality: omp's system prompt with the personality swapped in
   ]);
 });
 
+test("asks as a personality with no reminder with the prompt alone", async () => {
+  const { sut, completer } = connectable();
+
+  const connection = (await sut.connect()) as ModelConnection;
+  await connection.askAs({ name: "terse", instructions: "Short replies." }, "What is a closure?");
+
+  expect(completer.calls.map(({ context }) => context.messages)).toEqual([
+    [{ role: "user", content: "What is a closure?", timestamp: expect.any(Number) }],
+  ]);
+});
+
 function connectable() {
   const made = makeSUT();
   made.omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
