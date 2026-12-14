@@ -1,0 +1,10 @@
+[
+  "What is the difference between a process and a thread?",
+  "How do I undo my last git commit but keep the changes?",
+  "Why does this JavaScript print 3 three times: for (var i = 0; i < 3; i++) setTimeout(() => console.log(i));",
+  "In my TypeScript project, change the function that loads the config so it returns undefined instead of throwing when the file is missing.",
+  "Can you make the app faster?",
+  "What are my options for storing user sessions in a small web app?",
+  "Is it worth adding a type checker to a 2,000-line Python project?",
+  "Explain in detail how a database index works and when it slows writes down."
+]

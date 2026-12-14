@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [],
+    "rootDir": ".",
+    "outDir": "../../.tsbuild/reply-length",
+    "paths": { "@oh-my-pi/*": ["../../stubs/no-omp.ts"] }
+  },
+  "include": ["."]
+}

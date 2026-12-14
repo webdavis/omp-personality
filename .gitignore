@@ -7,3 +7,6 @@ node_modules
 
 # omp writes its skill cache to the data home the contract tests point it at.
 test/fixtures/omp-data-home/omp/skill-descriptions.db*
+
+# tsc -b writes the module projects' declarations here.
+.tsbuild
