@@ -1,11 +1,11 @@
 export class ReplyLengthMeter {
-  private words = 0;
+  private readonly lengths: number[] = [];
 
   count(reply: string): void {
-    this.words = reply.split(/\s+/).filter(Boolean).length;
+    this.lengths.push(reply.split(/\s+/).filter(Boolean).length);
   }
 
   average(_over: number): number | undefined {
-    return this.words;
+    return Math.round(this.lengths.reduce((sum, length) => sum + length, 0) / this.lengths.length);
   }
 }

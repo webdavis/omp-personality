@@ -14,6 +14,15 @@ test.each([
   expect(sut.average(5)).toBe(words);
 });
 
+test("averages the words of the replies, rounded to a whole word", () => {
+  const sut = makeSUT();
+
+  sut.count("Renamed it.");
+  sut.count("Renamed notes.md to todo.md here.");
+
+  expect(sut.average(5)).toBe(4);
+});
+
 function makeSUT() {
   const sut = new ReplyLengthMeter();
   trackForMemoryLeaks(sut, "ReplyLengthMeter");
