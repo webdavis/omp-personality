@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
 import { OmpSessionEvents } from "../../../src/modules/omp-ui/omp-session-events.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { ResettableSpy } from "../helpers/resettable-spy.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 
 test("hands over omp's context when a session starts", async () => {
@@ -25,11 +26,20 @@ test.each(["session_switch", "session_branch", "session_tree", "session_shutdown
   },
 );
 
+test("resets for a new session when one starts or omp switches to another, not on a branch or tree move", async () => {
+  const { omp, resettable } = makeSUT();
+
+  for (const event of ["session_start", "session_switch", "session_branch", "session_tree"]) await omp.emit(event);
+
+  expect(resettable.resets).toBe(2);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
-  const sut = new OmpSessionEvents(context);
+  const resettable = new ResettableSpy();
+  const sut = new OmpSessionEvents(context, [resettable]);
   sut.register(omp as never);
   trackForMemoryLeaks(sut, "OmpSessionEvents");
-  return { omp, context };
+  return { omp, context, resettable };
 }

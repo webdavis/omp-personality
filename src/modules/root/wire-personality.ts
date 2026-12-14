@@ -41,10 +41,11 @@ export function wirePersonality(
   { folders, parser, shippedFolder, reads, writes }: PersonalityPorts,
 ): void {
   const context = new OmpContext();
-  new OmpSessionEvents(context).register(omp);
   const currentFolder = () => context.current().cwd;
   const messages = new OmpMessageView(context);
-  const problems = new ProblemPresenter(new OncePerSessionMessageView(messages));
+  const warnings = new OncePerSessionMessageView(messages);
+  new OmpSessionEvents(context, [warnings]).register(omp);
+  const problems = new ProblemPresenter(warnings);
   const store = new FilePersonalityStore(currentFolder, folders, shippedFolder, parser, reads, problems);
   const listing = new FilePersonalityListing(currentFolder, folders, shippedFolder, parser, reads, problems);
   const projectScope = new SavedPersonalityScope(
