@@ -17,6 +17,14 @@ test("shows the name, the file it came from and the instructions of the personal
   expect(output.shown).toEqual([{ name: "terse", path: "/shipped/terse.md", instructions: "Short replies." }]);
 });
 
+test("shows that omp's own personality is in use when none is selected", async () => {
+  const { sut, output } = makeSUT(undefined);
+
+  await sut.run(INPUT);
+
+  expect(output.shown).toEqual(["omp's own"]);
+});
+
 function makeSUT(selected: Personality | undefined) {
   const output = new ShowOutputSpy();
   const sut: Subcommand = new ShowSubcommand(new PersonalitySelectorStub(selected), output);
