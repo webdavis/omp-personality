@@ -1,0 +1,23 @@
+import { expect, test } from "bun:test";
+import type { StatusDisplay } from "../../../src/modules/presentation/status-display.ts";
+import { StatusPresenter } from "../../../src/modules/presentation/status-presenter.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { StatusViewSpy } from "../helpers/status-view-spy.ts";
+
+const TERSE = { name: "terse", instructions: "Short replies." };
+const DISPLAY: StatusDisplay = { showStatus: true, statusColor: "accent", showReplyLength: true };
+
+test("shows the personality in use, labelled from long to short, in the status colour", () => {
+  const { sut, view } = makeSUT();
+
+  sut.present(TERSE, undefined, { ...DISPLAY, statusColor: "success" });
+
+  expect(view.shown).toEqual([{ labels: ["personality: terse", "p: terse", "p: t"], color: "success" }]);
+});
+
+function makeSUT() {
+  const view = new StatusViewSpy();
+  const sut = new StatusPresenter(view);
+  trackForMemoryLeaks(sut, "StatusPresenter");
+  return { sut, view };
+}
