@@ -1,0 +1,34 @@
+import { expect, test } from "bun:test";
+import { CreateSubcommand } from "../../../src/modules/command/create-subcommand.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { ConfirmStub } from "../helpers/confirm-stub.ts";
+import { CreateOutputSpy } from "../helpers/create-output-spy.ts";
+import { EditablePersonalitiesSpy } from "../helpers/editable-personalities-spy.ts";
+import { EditorStub } from "../helpers/editor-stub.ts";
+import { PersonalityChooserSpy } from "../helpers/personality-chooser-spy.ts";
+
+test("asks, writes the template, opens it, and chooses the new personality for the scope typed once it is well formed", async () => {
+  const { sut, files, editor, confirm, chooser, output } = makeSUT();
+
+  const asked = await sut.create("pirate", "project");
+
+  expect(asked).toBe(true);
+  expect(confirm.questions).toEqual([{ title: "create pirate?", message: "Create it?" }]);
+  expect(files.messages).toEqual([
+    { create: "pirate", scope: "project", text: "TEMPLATE" },
+    { untouched: "/home/pirate.md", template: "TEMPLATE" },
+    { check: "/home/pirate.md" },
+  ]);
+  expect(editor.opened).toEqual(["/home/pirate.md"]);
+  expect([chooser.names, chooser.scopes]).toEqual([["pirate"], ["project"]]);
+  expect(output.messages).toEqual([{ created: "pirate", scope: "project" }]);
+});
+
+function makeSUT(confirm = new ConfirmStub(), editor = new EditorStub()) {
+  const files = new EditablePersonalitiesSpy();
+  const chooser = new PersonalityChooserSpy();
+  const output = new CreateOutputSpy();
+  const sut = new CreateSubcommand(files, editor, confirm, chooser, output);
+  trackForMemoryLeaks(sut, "CreateSubcommand");
+  return { sut, files, editor, confirm, chooser, output };
+}
