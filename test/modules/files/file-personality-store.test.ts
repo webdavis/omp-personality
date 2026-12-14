@@ -194,6 +194,15 @@ test("skips a personality file named after a /personality subcommand, reporting 
   ]);
 });
 
+test("leaves HTML comments out of the instructions, so guidance in the file costs no tokens", async () => {
+  const { sut } = makeSUT();
+  aFile(user, "terse.md", "<!-- Say who this is for. -->\n## Tone\n<!-- How it sounds. -->\nShort replies.\n");
+
+  const personality = await sut.retrieve("terse");
+
+  expect(personality?.instructions).toBe("## Tone\nShort replies.");
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }

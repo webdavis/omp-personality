@@ -33,7 +33,7 @@ export class FilePersonalityStore implements PersonalityStore {
         continue;
       }
       const { body, reminder, path } = read.file;
-      return { name, path, instructions: body.trim(), reminder };
+      return { name, path, instructions: body.replace(/<!--[\s\S]*?-->\n?/g, "").trim(), reminder };
     }
     if (!skipped) this.reporter.report({ kind: "missing name", name });
     return undefined;
