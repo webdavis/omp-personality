@@ -38,6 +38,21 @@ test("/personality <new name> --project, answered yes, creates it in the project
   expect(turn).toMatchObject({ systemPrompt: [expect.not.stringContaining("<!--")] });
 });
 
+test("/personality <new name>, answered no, creates nothing and changes nothing", async () => {
+  const omp = await aSession();
+  omp.confirms = false;
+
+  await omp.runCommand("personality", "pirate");
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect([[...files.texts.keys()], editor.opened, omp.notifications, turn]).toEqual([
+    [join(shipped, "terse.md")],
+    [],
+    [],
+    undefined,
+  ]);
+});
+
 async function aSession(): Promise<OmpFake> {
   const omp = new OmpFake();
   wirePersonality(omp as never, {
