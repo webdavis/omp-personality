@@ -23,6 +23,16 @@ test("warns that a personality file is skipped when it cannot be read", () => {
   expect(view.messages).toEqual([{ warn: "omp-personality: /user/terse.md cannot be read, so it is skipped: EACCES" }]);
 });
 
+test("warns that a personality file is skipped when it is malformed", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "malformed file", path: "/user/terse.md", reason: "reminder must be one line" });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: /user/terse.md is malformed, so it is skipped: reminder must be one line" },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);

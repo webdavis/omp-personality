@@ -16,5 +16,7 @@ function wordsOf(problem: Problem): string {
       return `omp's prompt has no personality to swap, so ${problem.name} cannot apply and omp's prompt stays as it is. omp's personality setting is probably none. Set it to default with: omp config set personality default`;
     case "unreadable file":
       return `${problem.path} cannot be read, so it is skipped: ${problem.reason}`;
+    case "malformed file":
+      return `${problem.path} is malformed, so it is skipped: ${problem.reason}`;
   }
 }
