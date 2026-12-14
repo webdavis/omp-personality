@@ -71,6 +71,21 @@ test("/personality <new name> keeps a malformed new personality, warns, and choo
   expect(turn).toBeUndefined();
 });
 
+test("/personality eval refuses a subcommand word as the name of a new personality", async () => {
+  const omp = await aSession();
+  omp.confirms = true;
+
+  await omp.runCommand("personality", "eval");
+
+  expect([omp.questions, editor.opened]).toEqual([[], []]);
+  expect(omp.notifications).toEqual([
+    {
+      text: "omp-personality: eval is a /personality subcommand, so it cannot name a personality.",
+      type: "warning",
+    },
+  ]);
+});
+
 async function aSession(): Promise<OmpFake> {
   const omp = new OmpFake();
   wirePersonality(omp as never, {
