@@ -49,6 +49,15 @@ test("with a model no personality claims, the saved choice answers", async () =>
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
 });
 
+test("with no model in use, a personality that claims every model answers nothing", async () => {
+  aFile(project, "any.md", '---\nmodels: ["*"]\n---\nAny replies.\n');
+  const omp = await aSession(undefined);
+
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(turn).toBeUndefined();
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
