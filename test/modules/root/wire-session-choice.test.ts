@@ -61,6 +61,20 @@ test("a session choice of a deleted personality falls through to the user's, wit
   ]);
 });
 
+test("reads the choices 0.1.0 recorded in a session: off there keeps omp's own personality", async () => {
+  const { omp } = makeSUT();
+  aFile(shipped, "terse.md", "Short replies.\n");
+  aFile(user, "friendly.md", "Warm replies.\n");
+  aFile(user, "selected", "friendly\n");
+  omp.appendEntry("omp-personality", { name: "terse" });
+  omp.appendEntry("omp-personality", { off: true, previous: "terse" });
+  await omp.emit("session_start");
+
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(turn).toBeUndefined();
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
