@@ -33,6 +33,14 @@ test("completes /personality with each completion's hint as omp's description", 
   expect(completions).toEqual([{ value: "show ", label: "show", description: "Show the personality in use" }]);
 });
 
+test("describes /personality in omp's list of commands", () => {
+  const { omp } = makeSUT();
+
+  const description = omp.descriptionOf("personality");
+
+  expect(description).toBe("Show the personality in use, or sum up every personality");
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();

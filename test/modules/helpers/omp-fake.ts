@@ -28,6 +28,10 @@ export class OmpFake {
     await this.commands.get(name)!.handler(args, this.context() as never);
   }
 
+  descriptionOf(name: string): string | undefined {
+    return this.commands.get(name)!.description;
+  }
+
   completionsFor(name: string, prefix: string): unknown {
     return this.commands.get(name)!.getArgumentCompletions?.(prefix);
   }

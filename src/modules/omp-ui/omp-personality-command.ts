@@ -10,6 +10,7 @@ export class OmpPersonalityCommand {
 
   register(omp: Pick<ExtensionAPI, "registerCommand">): void {
     omp.registerCommand("personality", {
+      description: "Show the personality in use, or sum up every personality",
       getArgumentCompletions: (prefix) =>
         this.command.completions(prefix).map(({ label, hint }) => ({ value: `${label} `, label, description: hint })),
       handler: (args, ctx) => {
