@@ -6,6 +6,7 @@ import type { Personality } from "../../../src/modules/personality/personality.t
 import { PersonalitySetter } from "../../../src/modules/setting/personality-setter.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { ChooseOutputSpy } from "../helpers/choose-output-spy.ts";
+import { PersonalityChooserSpy } from "../helpers/personality-chooser-spy.ts";
 import { PersonalityListingStub } from "../helpers/personality-listing-stub.ts";
 import { PersonalityStoreStub } from "../helpers/personality-store-stub.ts";
 import { SettablePersonalityScopeSpy } from "../helpers/settable-personality-scope-spy.ts";
@@ -41,6 +42,16 @@ test("offers every personality's name, with its description as the hint", () => 
     { label: "friendly", hint: "" },
     { label: "terse", hint: "Pragmatic" },
   ]);
+});
+
+test("warns once for a name no listed personality has, without choosing it", async () => {
+  const chooser = new PersonalityChooserSpy();
+  const output = new ChooseOutputSpy();
+  const sut = new ChooseSubcommand(chooser, new PersonalityListingStub(LISTED), output);
+
+  await sut.run({ words: ["Bad"], scope: undefined, usage: [] });
+
+  expect([chooser.names, output.messages]).toEqual([[], [{ unknown: "Bad", names: ["friendly", "terse"] }]]);
 });
 
 function makeSUT() {

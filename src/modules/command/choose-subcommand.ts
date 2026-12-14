@@ -16,11 +16,9 @@ export class ChooseSubcommand implements Fallback {
 
   async run({ words }: SubcommandInput): Promise<void> {
     const name = words.join(" ");
-    if (await this.chooser.choose(name)) return this.output.chosen(name);
-    this.output.unknown(
-      name,
-      this.listing.list().map((listed) => listed.name),
-    );
+    const names = this.listing.list().map((listed) => listed.name);
+    if (names.includes(name) && (await this.chooser.choose(name))) return this.output.chosen(name);
+    this.output.unknown(name, names);
   }
 
   completions(): Completion[] {
