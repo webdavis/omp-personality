@@ -4,6 +4,7 @@
     { "path": "src/modules/personality" },
     { "path": "src/modules/selection" },
     { "path": "src/modules/saved-scope" },
+    { "path": "src/modules/presentation" },
     { "path": "test/modules" }
   ]
 }

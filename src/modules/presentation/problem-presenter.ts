@@ -1,0 +1,13 @@
+import type { Problem } from "../personality/problem.ts";
+import type { ProblemReporter } from "../personality/problem-reporter.ts";
+import type { MessageView } from "./message-view.ts";
+
+export class ProblemPresenter implements ProblemReporter {
+  constructor(private readonly view: MessageView) {}
+
+  report(problem: Problem): void {
+    this.view.warn(
+      `omp-personality: omp's prompt has no personality to swap, so ${problem.name} cannot apply and omp's prompt stays as it is. omp's personality setting is probably none. Set it to default with: omp config set personality default`,
+    );
+  }
+}
