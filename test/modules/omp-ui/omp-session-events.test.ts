@@ -3,6 +3,7 @@ import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
 import { OmpSessionEvents } from "../../../src/modules/omp-ui/omp-session-events.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { ResettableSpy } from "../helpers/resettable-spy.ts";
+import { StatusRefreshSpy } from "../helpers/status-refresh-spy.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 
 test("hands over omp's context when a session starts", async () => {
@@ -46,12 +47,33 @@ test("leaves the main agent's context and warnings alone on a subagent's session
   expect([context.current().cwd, resettable.resets]).toEqual(["/repo", 1]);
 });
 
+test("refreshes the status chip on every session event but the end", async () => {
+  const { omp, status } = makeSUT();
+
+  for (const event of ["session_start", "session_switch", "session_branch", "session_tree", "session_shutdown"])
+    await omp.emit(event);
+
+  expect(status.refreshes).toBe(4);
+});
+
+test("refreshes the status chip with omp's context before each of the main agent's turns, not a subagent's", async () => {
+  const { omp, context, status } = makeSUT();
+  omp.cwd = "/moved";
+
+  await omp.emit("before_agent_start", { systemPrompt: [] });
+  omp.agentKind = "sub";
+  await omp.emit("before_agent_start", { systemPrompt: [] });
+
+  expect([context.current().cwd, status.refreshes]).toEqual(["/moved", 1]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
   const resettable = new ResettableSpy();
-  const sut = new OmpSessionEvents(context, [resettable]);
+  const status = new StatusRefreshSpy();
+  const sut = new OmpSessionEvents(context, [resettable], status);
   sut.register(omp as never);
   trackForMemoryLeaks(sut, "OmpSessionEvents");
-  return { omp, context, resettable };
+  return { omp, context, resettable, status };
 }

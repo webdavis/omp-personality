@@ -28,9 +28,10 @@ test("after /move, the next turn uses the personality saved in the new folder's 
   omp.cwd = "/moved";
   const after = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
 
-  expect([before, after]).toMatchObject([
+  expect([before, after, omp.status]).toMatchObject([
     { systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] },
     { systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] },
+    "<accent>personality: friendly</accent>",
   ]);
 });
 

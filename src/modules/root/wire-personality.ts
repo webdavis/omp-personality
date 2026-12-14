@@ -17,6 +17,12 @@ import { OmpSessionHistory } from "../omp-session/omp-session-history.ts";
 import { OmpMessageView } from "../omp-ui/omp-message-view.ts";
 import { OmpPersonalityCommand } from "../omp-ui/omp-personality-command.ts";
 import { OmpPersonalityInjector } from "../omp-ui/omp-personality-injector.ts";
+import { MicrotaskAfterPaint } from "../omp-ui/microtask-after-paint.ts";
+import { OmpDisplaySettings } from "../omp-ui/omp-display-settings.ts";
+import { OmpReplyCounter } from "../omp-ui/omp-reply-counter.ts";
+import { OmpStatusLineRoom } from "../omp-ui/omp-status-line-room.ts";
+import { OmpStatusRefresher } from "../omp-ui/omp-status-refresher.ts";
+import { OmpStatusView } from "../omp-ui/omp-status-view.ts";
 import { OmpSessionEvents } from "../omp-ui/omp-session-events.ts";
 import { OncePerSessionMessageView } from "../omp-ui/once-per-session-message-view.ts";
 import type { Scope } from "../personality/scope.ts";
@@ -26,6 +32,8 @@ import { CommandProblemPresenter } from "../presentation/command-problem-present
 import { OffPresenter } from "../presentation/off-presenter.ts";
 import { OnPresenter } from "../presentation/on-presenter.ts";
 import { ProblemPresenter } from "../presentation/problem-presenter.ts";
+import { StatusPresenter } from "../presentation/status-presenter.ts";
+import { ReplyLengthMeter } from "../reply-length/reply-length-meter.ts";
 import { ShowPresenter } from "../presentation/show-presenter.ts";
 import { SummaryPresenter } from "../presentation/summary-presenter.ts";
 import { SavedPersonalityScope } from "../saved-scope/saved-personality-scope.ts";
@@ -38,13 +46,12 @@ import type { PersonalityPorts } from "./personality-ports.ts";
 
 export function wirePersonality(
   omp: Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry">,
-  { folders, parser, shippedFolder, reads, writes }: PersonalityPorts,
+  { folders, parser, shippedFolder, reads, writes, painters, pluginSettings }: PersonalityPorts,
 ): void {
   const context = new OmpContext();
   const currentFolder = () => context.current().cwd;
   const messages = new OmpMessageView(context);
   const warnings = new OncePerSessionMessageView(messages);
-  new OmpSessionEvents(context, [warnings]).register(omp);
   const problems = new ProblemPresenter(warnings);
   const store = new FilePersonalityStore(currentFolder, folders, shippedFolder, parser, reads, problems);
   const listing = new FilePersonalityListing(currentFolder, folders, shippedFolder, parser, reads, problems);
@@ -63,6 +70,13 @@ export function wirePersonality(
   );
   const selector = new ScopedPersonalitySelector(new CompositePersonalityScope(scopes), store);
   new OmpPersonalityInjector(context, selector, problems).register(omp);
+  const meter = new ReplyLengthMeter();
+  const statusView = new OmpStatusView(context, new OmpStatusLineRoom(painters, new MicrotaskAfterPaint()), problems);
+  statusView.register(omp);
+  const displaySettings = new OmpDisplaySettings(context, pluginSettings);
+  const status = new OmpStatusRefresher(selector, meter, displaySettings, new StatusPresenter(statusView));
+  new OmpSessionEvents(context, [warnings, meter], status).register(omp);
+  new OmpReplyCounter(context, meter, status).register(omp);
   const setter = new PersonalitySetter(store, selector, sessionScope, projectScope, userScope);
   const commandProblems = new CommandProblemPresenter(messages);
   const subcommands = [
