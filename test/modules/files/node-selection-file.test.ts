@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NodeSelectionFile } from "../../../src/modules/files/node-selection-file.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
 
 const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
@@ -54,7 +55,7 @@ function aSelectedFile(text: string): void {
 
 function makeSUT() {
   const problems = new ProblemReporterSpy();
-  const sut = new NodeSelectionFile(folder, problems);
+  const sut = new NodeSelectionFile(() => scratch, new PersonalityFoldersStub(folder), "user", problems);
   trackForMemoryLeaks(sut, "NodeSelectionFile");
   return { sut, problems };
 }
