@@ -73,6 +73,19 @@ test("puts omp's own status line painter back when it stops watching", () => {
   expect(painters.painterFor(aStatusLine([]))).toBe(ompsPainter);
 });
 
+test("leaves the painter of a room that watches later in place when it stops watching", () => {
+  const { sut, painters } = makeSUT({ shown: "p: terse", chips: ["p: terse"] });
+  new OmpStatusLineRoom(painters, new AfterPaintQueue()).watch(
+    () => undefined,
+    () => {},
+  );
+  const laterPainter = painters.painterFor(aStatusLine([]));
+
+  sut.stopWatching();
+
+  expect(painters.painterFor(aStatusLine([]))).toBe(laterPainter);
+});
+
 function makeSUT(offered: OfferedChips | undefined) {
   const painters = new StatusLinePaintersFake();
   const ompsPainter = painters.painterFor(aStatusLine([]));

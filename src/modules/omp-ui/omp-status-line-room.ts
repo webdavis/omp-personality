@@ -40,7 +40,9 @@ export class OmpStatusLineRoom implements Room {
   }
 
   stopWatching(): void {
-    for (const [role, { omps }] of this.wrapped) this.painters.defineRolePainter("status", role, omps);
+    for (const [role, { omps, ours }] of this.wrapped)
+      if (this.painters.painterFor(aStatusLineNode(role)) === ours)
+        this.painters.defineRolePainter("status", role, omps);
     this.wrapped.clear();
   }
 }
