@@ -1,14 +1,10 @@
 import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
 import { wirePersonality } from "../../src/root/wire-personality.ts";
-import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
-import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { rootPorts } from "../helpers/root-ports.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
 import { ModelCompleterSpy } from "../helpers/model-completer-spy.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
-import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
-import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
-import { StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";
 
 const shipped = "/package/personalities";
 const prompts = "/package/evals/prompts.json";
@@ -68,17 +64,9 @@ test("/personality eval terse warns, and calls no model, while omp has no model 
 
 function aSession(): OmpFake {
   const omp = new OmpFake();
-  wirePersonality(omp as never, {
-    folders: new PersonalityFoldersStub("/home/personalities"),
-    parser: new FrontmatterParserStub(),
-    shippedFolder: shipped,
-    reads: files,
-    writes: files,
-    painters: new StatusLinePaintersFake(),
-    pluginSettings: new PluginSettingsLoaderStub(),
-    externalEditor: new ExternalEditorStub(),
-    ai: completer,
-    evalPrompts: prompts,
-  });
+  wirePersonality(
+    omp as never,
+    rootPorts({ user: "/home/personalities", shipped, files, ai: completer, evalPrompts: prompts }),
+  );
   return omp;
 }

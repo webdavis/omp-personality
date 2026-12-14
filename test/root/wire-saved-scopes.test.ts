@@ -1,15 +1,10 @@
 import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
 import { wirePersonality } from "../../src/root/wire-personality.ts";
-import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
-import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { rootPorts } from "../helpers/root-ports.ts";
 import { HalfWritingMemoryFiles } from "../helpers/half-writing-memory-files.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
-import { ModelCompleterSpy } from "../helpers/model-completer-spy.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
-import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
-import { StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";
-import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 
 const user = "/home/personalities";
 const shipped = "/package/personalities";
@@ -154,18 +149,7 @@ async function aSession(): Promise<OmpFake> {
 
 async function aSessionOn(omp: OmpFake): Promise<OmpFake> {
   omp.cwd = "/repo";
-  wirePersonality(omp as never, {
-    folders: new PersonalityFoldersStub(user),
-    parser: new FrontmatterParserStub(),
-    shippedFolder: shipped,
-    reads: files,
-    writes: files,
-    painters: new StatusLinePaintersFake(),
-    pluginSettings: new PluginSettingsLoaderStub(),
-    externalEditor: new ExternalEditorStub(),
-    ai: new ModelCompleterSpy(),
-    evalPrompts: "/package/evals/prompts.json",
-  });
+  wirePersonality(omp as never, rootPorts({ user, shipped, files }));
   await omp.emit("session_start");
   return omp;
 }

@@ -1,12 +1,9 @@
 import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
 import { wirePersonality } from "../../src/root/wire-personality.ts";
-import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
-import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { rootPorts } from "../helpers/root-ports.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
-import { ModelCompleterSpy } from "../helpers/model-completer-spy.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
-import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
 import { aStatusLine, StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";
 
@@ -107,16 +104,5 @@ async function aSession(): Promise<OmpFake> {
 }
 
 function wire(omp: OmpFake): void {
-  wirePersonality(omp as never, {
-    folders: new PersonalityFoldersStub(user),
-    parser: new FrontmatterParserStub(),
-    shippedFolder: shipped,
-    reads: files,
-    writes: files,
-    painters,
-    pluginSettings,
-    externalEditor: new ExternalEditorStub(),
-    ai: new ModelCompleterSpy(),
-    evalPrompts: "/package/evals/prompts.json",
-  });
+  wirePersonality(omp as never, rootPorts({ user, shipped, files, painters, pluginSettings }));
 }
