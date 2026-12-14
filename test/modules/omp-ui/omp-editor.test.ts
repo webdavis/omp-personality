@@ -38,6 +38,15 @@ test("reports an editor that cannot start, ending without failing", async () => 
   ]);
 });
 
+test("reports that no editor is set, opening nothing", async () => {
+  const { sut, editor, problems } = makeSUT();
+  editor.command = undefined;
+
+  const closed = await sut.open("/home/terse.md");
+
+  expect([closed, editor.opened, problems.problems]).toEqual([false, [], [{ kind: "no editor" }]]);
+});
+
 function makeSUT(omp = new OmpFake()) {
   const context = new OmpContext();
   context.update(omp.context() as never);

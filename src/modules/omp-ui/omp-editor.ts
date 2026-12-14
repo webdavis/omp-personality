@@ -11,7 +11,11 @@ export class OmpEditor implements Editor {
   ) {}
 
   async open(path: string): Promise<boolean> {
-    const command = this.editor.getEditorCommand()!;
+    const command = this.editor.getEditorCommand();
+    if (command === undefined) {
+      this.reporter.report({ kind: "no editor" });
+      return false;
+    }
     const ended = await this.context.current().ui.custom<number | Error>((host, _theme, _keybindings, done) => {
       void host.suspend(() => this.editor.openEditorOnPath(command, path)).then(done, done);
       return { render: () => [] };
