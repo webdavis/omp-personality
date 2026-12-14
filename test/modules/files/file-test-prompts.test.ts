@@ -18,6 +18,19 @@ test("lists the shipped test prompts from their file", () => {
   expect(sut.list()).toEqual(["What is a closure?", "How do I rename a branch?"]);
 });
 
+test.each(['["What is a closure?", 5]', "not json"])(
+  "reports a test prompts file that is not a list of text: %p",
+  (text) => {
+    const { sut, problems } = makeSUT();
+    files.texts.set(FILE, text);
+
+    const prompts = sut.list();
+
+    expect(prompts).toEqual([]);
+    expect(problems.problems).toEqual([{ kind: "malformed file", path: FILE, reason: expect.any(String) }]);
+  },
+);
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileTestPrompts(FILE, files, problems);

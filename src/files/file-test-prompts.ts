@@ -10,6 +10,14 @@ export class FileTestPrompts implements TestPrompts {
   ) {}
 
   list(): string[] {
-    return JSON.parse(this.reads.read(this.path));
+    const text = this.reads.read(this.path);
+    try {
+      const prompts: unknown = JSON.parse(text);
+      if (Array.isArray(prompts) && prompts.every((prompt) => typeof prompt === "string")) return prompts;
+      throw new Error("the test prompts must be a list of text");
+    } catch (error) {
+      this.reporter.report({ kind: "malformed file", path: this.path, reason: (error as Error).message });
+      return [];
+    }
   }
 }
