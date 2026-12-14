@@ -12,6 +12,7 @@
     { "path": "../selection" },
     { "path": "../saved-scope" },
     { "path": "../command" },
-    { "path": "../model-scope" }
+    { "path": "../model-scope" },
+    { "path": "../eval" }
   ]
 }
