@@ -8,14 +8,18 @@ import { ShowSubcommand } from "../command/show-subcommand.ts";
 import { SummarySubcommand } from "../command/summary-subcommand.ts";
 import { FilePersonalityListing } from "../files/file-personality-listing.ts";
 import { FilePersonalityStore } from "../files/file-personality-store.ts";
+import { FileModelLists } from "../files/file-model-lists.ts";
 import { NodeSelectionFile } from "../files/node-selection-file.ts";
+import { ModelPersonalityScope } from "../model-scope/model-personality-scope.ts";
 import { OmpContext } from "../omp-context/omp-context.ts";
+import { OmpCurrentModel } from "../omp-session/omp-current-model.ts";
 import { OmpSessionHistory } from "../omp-session/omp-session-history.ts";
 import { OmpMessageView } from "../omp-ui/omp-message-view.ts";
 import { OmpPersonalityCommand } from "../omp-ui/omp-personality-command.ts";
 import { OmpPersonalityInjector } from "../omp-ui/omp-personality-injector.ts";
 import { OmpSessionEvents } from "../omp-ui/omp-session-events.ts";
 import { OncePerSessionMessageView } from "../omp-ui/once-per-session-message-view.ts";
+import type { Scope } from "../personality/scope.ts";
 import { ChoosePresenter } from "../presentation/choose-presenter.ts";
 import { CommandHints } from "../presentation/command-hints.ts";
 import { CommandProblemPresenter } from "../presentation/command-problem-presenter.ts";
@@ -50,7 +54,12 @@ export function wirePersonality(
     new NodeSelectionFile(currentFolder, folders, "user", reads, writes, problems),
   );
   const sessionScope = new SessionPersonalityScope(new OmpSessionHistory(context, omp));
-  const scopes = [sessionScope, projectScope, userScope].map((scope) => new FoundPersonalityScope(scope, store));
+  const model = new OmpCurrentModel(context);
+  const modelScope = (scope: Scope) =>
+    new ModelPersonalityScope(new FileModelLists(currentFolder, folders, scope, reads, parser, problems), model);
+  const scopes = [sessionScope, modelScope("project"), projectScope, modelScope("user"), userScope].map(
+    (scope) => new FoundPersonalityScope(scope, store),
+  );
   const selector = new ScopedPersonalitySelector(new CompositePersonalityScope(scopes), store);
   new OmpPersonalityInjector(context, selector, problems).register(omp);
   const setter = new PersonalitySetter(store, selector, sessionScope, projectScope, userScope);

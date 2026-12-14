@@ -12,6 +12,7 @@
     { "path": "../saved-scope" },
     { "path": "../setting" },
     { "path": "../session-scope" },
+    { "path": "../model-scope" },
     { "path": "../omp-session" },
     { "path": "../presentation" },
     { "path": "../command" },
