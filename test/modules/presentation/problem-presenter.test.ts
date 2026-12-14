@@ -45,6 +45,14 @@ test("warns that a personality name is skipped when it breaks the name rule", ()
   ]);
 });
 
+test("warns that a selected name is skipped when no personality has it", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "missing name", name: "gone" });
+
+  expect(view.messages).toEqual([{ warn: 'omp-personality: there is no personality named "gone", so it is skipped.' }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);
