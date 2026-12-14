@@ -12,6 +12,8 @@ export class OmpFake {
   status: string | undefined;
   hasUI = true;
   picked: string | undefined;
+  confirms: boolean | undefined;
+  readonly questions: { title: string; message: string }[] = [];
   readonly selects: { title: string; options: unknown[] }[] = [];
   themeColors = ["accent", "success"];
   model: { provider: string; id: string } | undefined = undefined;
@@ -63,6 +65,10 @@ export class OmpFake {
           new Promise((done) => {
             factory({ suspend: async (task: () => unknown) => task() }, undefined, undefined, done);
           }),
+        confirm: async (title: string, message: string) => {
+          this.questions.push({ title, message });
+          return this.confirms ?? false;
+        },
         select: async (title: string, options: unknown[]) => {
           this.selects.push({ title, options });
           return this.picked;
