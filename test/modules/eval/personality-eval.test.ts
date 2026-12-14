@@ -81,6 +81,17 @@ test("stops at a call that fails, reporting why and the parts that finished", as
   expect(connection.closed).toBe(true);
 });
 
+test("reports a call that fails because it was cancelled as cancelled", async () => {
+  const connection = new ModelConnectionFake();
+  connection.failAt = 2;
+  connection.cancelAfter = 2;
+  const { sut, listener } = makeSUT(connection);
+
+  const outcome = await sut.run("terse", 3, listener);
+
+  expect(outcome).toMatchObject({ replies: [], stopped: "cancelled" });
+});
+
 function makeSUT(connection: ModelConnectionFake | ConnectProblem) {
   const listener = new EvalListenerSpy();
   const sut = new PersonalityEval(
