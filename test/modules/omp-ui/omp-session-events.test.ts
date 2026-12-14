@@ -34,6 +34,18 @@ test("resets for a new session when one starts or omp switches to another, not o
   expect(resettable.resets).toBe(2);
 });
 
+test("leaves the main agent's context and warnings alone on a subagent's session events", async () => {
+  const { omp, context, resettable } = makeSUT();
+  await omp.emit("session_start");
+  omp.agentKind = "sub";
+  omp.cwd = "/subagent";
+
+  for (const event of ["session_start", "session_switch", "session_branch", "session_tree", "session_shutdown"])
+    await omp.emit(event);
+
+  expect([context.current().cwd, resettable.resets]).toEqual(["/repo", 1]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();

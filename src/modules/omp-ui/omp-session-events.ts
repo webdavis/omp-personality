@@ -17,11 +17,13 @@ export class OmpSessionEvents {
   }
 
   private started(ctx: ExtensionContext): void {
+    if (ctx.agent.kind !== "main") return;
     this.changed(ctx);
     for (const resettable of this.resets) resettable.reset();
   }
 
   private changed(ctx: ExtensionContext): void {
+    if (ctx.agent.kind !== "main") return;
     this.context.update(ctx);
   }
 }
