@@ -42,7 +42,7 @@ test("/personality alone, with no screen, sums up the personality in use, every 
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality <name> [--project | --user].",
+      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality edit, /personality <name> [--project | --user].",
       type: "info",
     },
   ]);
@@ -55,7 +55,7 @@ test("/personality --project warns that it takes no scope flag, with the usage",
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality <name> [--project | --user].",
+      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality edit, /personality <name> [--project | --user].",
       type: "warning",
     },
   ]);
@@ -89,6 +89,7 @@ test("/personality completes every personality's name, the subcommand words and 
     { value: "show ", label: "show", description: "Show the personality in use" },
     { value: "off ", label: "off", description: "Go back to omp's own personality" },
     { value: "on ", label: "on", description: "Turn the personality used before off back on" },
+    { value: "edit ", label: "edit", description: "Open a personality in your editor" },
     { value: "--project ", label: "--project", description: "This project's personality" },
     { value: "--user ", label: "--user", description: "Your personality in every project" },
   ]);

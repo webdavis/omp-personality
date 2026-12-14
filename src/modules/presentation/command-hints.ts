@@ -2,6 +2,7 @@ const SUBCOMMAND_HINTS: Record<string, string> = {
   show: "Show the personality in use",
   off: "Go back to omp's own personality",
   on: "Turn the personality used before off back on",
+  edit: "Open a personality in your editor",
 };
 
 const FLAG_HINTS: Record<string, string> = {

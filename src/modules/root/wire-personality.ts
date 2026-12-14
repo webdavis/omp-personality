@@ -1,6 +1,7 @@
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { ChooseSubcommand } from "../command/choose-subcommand.ts";
 import { CommandLine } from "../command/command-line.ts";
+import { EditSubcommand } from "../command/edit-subcommand.ts";
 import { OffSubcommand } from "../command/off-subcommand.ts";
 import { OnSubcommand } from "../command/on-subcommand.ts";
 import { PersonalityCommand } from "../command/personality-command.ts";
@@ -9,12 +10,14 @@ import { PickSubcommand } from "../command/pick-subcommand.ts";
 import { SummarySubcommand } from "../command/summary-subcommand.ts";
 import { FilePersonalityListing } from "../files/file-personality-listing.ts";
 import { FilePersonalityStore } from "../files/file-personality-store.ts";
+import { FileEditablePersonalities } from "../files/file-editable-personalities.ts";
 import { FileModelLists } from "../files/file-model-lists.ts";
 import { NodeSelectionFile } from "../files/node-selection-file.ts";
 import { ModelPersonalityScope } from "../model-scope/model-personality-scope.ts";
 import { OmpContext } from "../omp-context/omp-context.ts";
 import { OmpCurrentModel } from "../omp-session/omp-current-model.ts";
 import { OmpSessionHistory } from "../omp-session/omp-session-history.ts";
+import { OmpEditor } from "../omp-ui/omp-editor.ts";
 import { OmpListPicker } from "../omp-ui/omp-list-picker.ts";
 import { OmpMessageView } from "../omp-ui/omp-message-view.ts";
 import { OmpPersonalityCommand } from "../omp-ui/omp-personality-command.ts";
@@ -31,6 +34,7 @@ import type { Scope } from "../personality/scope.ts";
 import { ChoosePresenter } from "../presentation/choose-presenter.ts";
 import { CommandHints } from "../presentation/command-hints.ts";
 import { CommandProblemPresenter } from "../presentation/command-problem-presenter.ts";
+import { EditPresenter } from "../presentation/edit-presenter.ts";
 import { OffPresenter } from "../presentation/off-presenter.ts";
 import { OnPresenter } from "../presentation/on-presenter.ts";
 import { PickerRowsPresenter } from "../presentation/picker-rows-presenter.ts";
@@ -49,7 +53,7 @@ import type { PersonalityPorts } from "./personality-ports.ts";
 
 export function wirePersonality(
   omp: Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry">,
-  { folders, parser, shippedFolder, reads, writes, painters, pluginSettings }: PersonalityPorts,
+  { folders, parser, shippedFolder, reads, writes, painters, pluginSettings, externalEditor }: PersonalityPorts,
 ): void {
   const context = new OmpContext();
   const currentFolder = () => context.current().cwd;
@@ -91,6 +95,12 @@ export function wirePersonality(
     new ShowSubcommand(selector, new ShowPresenter(messages)),
     off,
     new OnSubcommand(setter, new OnPresenter(messages), commandProblems),
+    new EditSubcommand(
+      listing,
+      new FileEditablePersonalities(currentFolder, folders, reads, writes, parser, problems),
+      new OmpEditor(context, externalEditor, problems),
+      new EditPresenter(messages),
+    ),
   ];
   const hints = new CommandHints();
   const command = new PersonalityCommand(subcommands, fallback, new CommandLine(), hints, commandProblems);
