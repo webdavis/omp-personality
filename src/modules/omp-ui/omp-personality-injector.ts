@@ -16,9 +16,14 @@ export class OmpPersonalityInjector {
         if (agent.kind !== "main") return undefined;
         const personality = await this.selector.select();
         if (!personality) return undefined;
-        const { instructions, reminder } = personality;
+        const { name, instructions, reminder } = personality;
+        const personalized = withPersonality(systemPrompt, instructions);
+        if (!personalized) {
+          this.reporter.report({ kind: "no personality part", name });
+          return undefined;
+        }
         return {
-          systemPrompt: withPersonality(systemPrompt, instructions),
+          systemPrompt: personalized,
           ...(reminder && { message: { customType: "omp-personality-reminder", content: reminder, display: false } }),
         };
       },

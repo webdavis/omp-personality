@@ -49,6 +49,15 @@ test("leaves a subagent's instructions to omp", async () => {
   expect(result).toBeUndefined();
 });
 
+test("reports that the personality cannot apply, and sends no reminder, when omp's instructions have no personality part", async () => {
+  const { omp, reporter } = makeSUT({ ...TERSE, reminder: "Keep it short." });
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: [`${BEFORE.trimEnd()}${AFTER}`] });
+
+  expect(result).toBeUndefined();
+  expect(reporter.problems).toEqual([{ kind: "no personality part", name: "terse" }]);
+});
+
 function makeSUT(selected: Personality | undefined) {
   const omp = new OmpFake();
   const reporter = new ProblemReporterSpy();
