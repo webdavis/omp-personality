@@ -15,11 +15,21 @@ const REMOVE_HINTS: Record<string, string> = {
   "--user": "Remove the personality saved for you",
 };
 
+const PLACES: Record<string, string> = {
+  project: "this project",
+  user: "your folder",
+  shipped: "shipped",
+};
+
 export class CommandHints {
   readonly description = "Choose the agent's personality: pick from a list, or name one";
 
   hint(word: string): string {
     return SUBCOMMAND_HINTS[word] ?? "";
+  }
+
+  nameHint(description: string | undefined, place: string): string {
+    return description ? `${description} (${PLACES[place]})` : `(${PLACES[place]})`;
   }
 
   flagHint(word: string | undefined, flag: string): string {

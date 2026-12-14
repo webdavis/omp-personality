@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { ChooseSubcommand } from "../../../src/command/choose-subcommand.ts";
 import type { Fallback } from "../../../src/command/fallback.ts";
 import type { ListedPersonality } from "../../../src/command/listed-personality.ts";
+import { CommandHints } from "../../../src/presentation/command-hints.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { ChooseOutputSpy } from "../helpers/choose-output-spy.ts";
 import { PersonalityChooserSpy } from "../helpers/personality-chooser-spy.ts";
@@ -29,14 +30,14 @@ test("sets nothing for a name no personality has, and warns with the names to ch
   expect([chooser.names, output.messages]).toEqual([[], [{ unknown: "gone", names: ["friendly", "terse"] }]]);
 });
 
-test("offers every personality's name, with its description as the hint", () => {
+test("offers every personality's name, hinted with its description and where it lives", () => {
   const { sut } = makeSUT();
 
   const completions = sut.completions?.();
 
   expect(completions).toEqual([
-    { label: "friendly", hint: "" },
-    { label: "terse", hint: "Pragmatic" },
+    { label: "friendly", hint: "(shipped)" },
+    { label: "terse", hint: "Pragmatic (your folder)" },
   ]);
 });
 
@@ -63,6 +64,7 @@ test("tells nothing more when a listed personality cannot be chosen", async () =
     new PersonalityListingStub(LISTED),
     output,
     new PersonalityCreatorSpy(),
+    new CommandHints(),
   );
 
   await sut.run({ words: ["terse"], scope: "user", usage: [] });
@@ -92,7 +94,13 @@ function makeSUT() {
   const chooser = new PersonalityChooserSpy();
   const output = new ChooseOutputSpy();
   const creator = new PersonalityCreatorSpy();
-  const sut: Fallback = new ChooseSubcommand(chooser, new PersonalityListingStub(LISTED), output, creator);
+  const sut: Fallback = new ChooseSubcommand(
+    chooser,
+    new PersonalityListingStub(LISTED),
+    output,
+    creator,
+    new CommandHints(),
+  );
   trackForMemoryLeaks(sut, "ChooseSubcommand");
   return { sut, chooser, output, creator };
 }

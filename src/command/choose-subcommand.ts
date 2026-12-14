@@ -1,3 +1,4 @@
+import type { CommandHints } from "../presentation/command-hints.ts";
 import type { ChooseOutput } from "../presentation/choose-output.ts";
 import type { Completion } from "./completion.ts";
 import type { Fallback } from "./fallback.ts";
@@ -17,6 +18,7 @@ export class ChooseSubcommand implements Fallback {
     private readonly listing: PersonalityListing,
     private readonly output: ChooseOutput,
     private readonly creator: PersonalityCreator,
+    private readonly hints: CommandHints,
   ) {}
 
   async run({ words, scope }: SubcommandInput): Promise<void> {
@@ -31,6 +33,8 @@ export class ChooseSubcommand implements Fallback {
   }
 
   completions(): Completion[] {
-    return this.listing.list().map(({ name, description }) => ({ label: name, hint: description ?? "" }));
+    return this.listing
+      .list()
+      .map(({ name, description, place }) => ({ label: name, hint: this.hints.nameHint(description, place) }));
   }
 }

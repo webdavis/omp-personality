@@ -98,7 +98,8 @@ export function wirePersonality(
     setter,
     new CreatePresenter(messages),
   );
-  const fallback = new ChooseSubcommand(setter, listing, new ChoosePresenter(messages), creator);
+  const hints = new CommandHints();
+  const fallback = new ChooseSubcommand(setter, listing, new ChoosePresenter(messages), creator, hints);
   const commandProblems = new CommandProblemPresenter(messages);
   const off = new OffSubcommand(setter, new OffPresenter(messages), commandProblems);
   const summary = new SummarySubcommand(selector, listing, new SummaryPresenter(messages));
@@ -110,7 +111,6 @@ export function wirePersonality(
     new OnSubcommand(setter, new OnPresenter(messages), commandProblems),
     new EditSubcommand(listing, editable, editor, new EditPresenter(messages)),
   ];
-  const hints = new CommandHints();
   const command = new PersonalityCommand(subcommands, fallback, new CommandLine(), hints, commandProblems);
   new OmpPersonalityCommand(context, command, hints, status).register(omp);
 }

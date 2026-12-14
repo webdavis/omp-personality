@@ -91,8 +91,8 @@ test("/personality completes every personality's name, the subcommand words and 
   const completions = omp.completionsFor("personality", "");
 
   expect(completions).toEqual([
-    { value: "friendly ", label: "friendly", description: "" },
-    { value: "terse ", label: "terse", description: "Pragmatic" },
+    { value: "friendly ", label: "friendly", description: "(shipped)" },
+    { value: "terse ", label: "terse", description: "Pragmatic (your folder)" },
     { value: "show ", label: "show", description: "Show the personality in use, with its file and full text" },
     { value: "off ", label: "off", description: "Use omp's own personality in this session" },
     { value: "on ", label: "on", description: "Use the personality in use before off again" },
