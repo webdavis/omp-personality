@@ -12,6 +12,20 @@ test("reaches no model while omp has none in use", async () => {
   expect(completer.calls).toEqual([]);
 });
 
+test("reaches no model omp cannot authenticate with, telling why", async () => {
+  const { sut, omp, context, completer } = makeSUT();
+  omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
+  omp.auth = { ok: false, error: 'No API key found for "anthropic"' };
+  context.update(omp.context() as never);
+
+  expect(await sut.connect()).toEqual({
+    problem: "no auth",
+    model: "anthropic/claude-opus-4-5",
+    reason: 'No API key found for "anthropic"',
+  });
+  expect(completer.calls).toEqual([]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();

@@ -11,6 +11,10 @@ export class OmpModelCall implements ModelCall {
   ) {}
 
   async connect(): Promise<ModelConnection | ConnectProblem> {
+    const { model, modelRegistry } = this.context.current();
+    if (!model) return { problem: "no model" };
+    const auth = await modelRegistry.getApiKeyAndHeaders(model);
+    if (!auth.ok) return { problem: "no auth", model: `${model.provider}/${model.id}`, reason: auth.error };
     return { problem: "no model" };
   }
 }
