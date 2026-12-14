@@ -1,0 +1,37 @@
+import { expect, test } from "bun:test";
+import { ChooseSubcommand } from "../../../src/modules/command/choose-subcommand.ts";
+import type { Fallback } from "../../../src/modules/command/fallback.ts";
+import type { ListedPersonality } from "../../../src/modules/command/listed-personality.ts";
+import type { Personality } from "../../../src/modules/personality/personality.ts";
+import { PersonalitySetter } from "../../../src/modules/setting/personality-setter.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { ChooseOutputSpy } from "../helpers/choose-output-spy.ts";
+import { PersonalityListingStub } from "../helpers/personality-listing-stub.ts";
+import { PersonalityStoreStub } from "../helpers/personality-store-stub.ts";
+import { SettablePersonalityScopeSpy } from "../helpers/settable-personality-scope-spy.ts";
+
+const TERSE: Personality = { name: "terse", instructions: "Short replies." };
+const LISTED: ListedPersonality[] = [
+  { name: "friendly", description: undefined, place: "shipped", path: "/shipped/friendly.md" },
+  { name: "terse", description: "Pragmatic", place: "user", path: "/user/terse.md" },
+];
+
+test("sets the named personality for the session and tells so", async () => {
+  const { sut, session, output } = makeSUT();
+
+  await sut.run({ words: ["terse"], scope: undefined, usage: [] });
+
+  expect([session.names, output.messages]).toEqual([["terse"], [{ chosen: "terse" }]]);
+});
+
+function makeSUT() {
+  const session = new SettablePersonalityScopeSpy();
+  const output = new ChooseOutputSpy();
+  const sut: Fallback = new ChooseSubcommand(
+    new PersonalitySetter(new PersonalityStoreStub([TERSE]), session),
+    new PersonalityListingStub(LISTED),
+    output,
+  );
+  trackForMemoryLeaks(sut, "ChooseSubcommand");
+  return { sut, session, output };
+}
