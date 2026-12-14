@@ -11,11 +11,11 @@ export class OmpFake {
   cwd = "/repo";
   model: { provider: string; id: string } | undefined = undefined;
   readonly entries: { type: string; customType?: string; data?: unknown }[] = [];
-  private readonly handlers = new Map<string, Handler>();
+  private readonly handlers = new Map<string, Handler[]>();
   private readonly commands = new Map<string, CommandOptions>();
 
   on = (event: string, handler: Handler): void => {
-    this.handlers.set(event, handler);
+    this.handlers.set(event, [...(this.handlers.get(event) ?? []), handler]);
   };
 
   appendEntry = (customType: string, data?: unknown): void => {
@@ -27,7 +27,10 @@ export class OmpFake {
   };
 
   async emit(event: string, payload: object = {}): Promise<unknown> {
-    return this.handlers.get(event)?.({ type: event, ...payload } as never, this.context() as never);
+    let result: unknown;
+    for (const handler of this.handlers.get(event) ?? [])
+      result = (await handler({ type: event, ...payload } as never, this.context() as never)) ?? result;
+    return result;
   }
 
   async runCommand(name: string, args: string): Promise<void> {
