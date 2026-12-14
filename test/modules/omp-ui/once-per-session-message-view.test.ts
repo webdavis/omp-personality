@@ -13,6 +13,15 @@ test("shows each warning once", () => {
   expect(view.messages).toEqual([{ warn: "first warning" }, { warn: "second warning" }]);
 });
 
+test("shows every piece of information, however often it comes", () => {
+  const { sut, view } = makeSUT();
+
+  sut.info("terse is in use.");
+  sut.info("terse is in use.");
+
+  expect(view.messages).toEqual([{ info: "terse is in use." }, { info: "terse is in use." }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new OncePerSessionMessageView(view);
