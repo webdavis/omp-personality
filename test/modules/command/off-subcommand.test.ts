@@ -22,6 +22,14 @@ test("clears the scope's saved personality and tells so", async () => {
   expect([personality.scopes, output.messages]).toEqual([["project"], ["cleared project"]]);
 });
 
+test("tells that nothing changes when the scope has no saved personality", async () => {
+  const { sut, output } = makeSUT("unchanged");
+
+  await sut.run({ words: [], scope: "user", usage: [] });
+
+  expect(output.messages).toEqual(["nothing saved user"]);
+});
+
 function makeSUT(change: Change = "changed") {
   const personality = new PersonalityOffSpy(change);
   const output = new OffOutputSpy();
