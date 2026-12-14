@@ -20,6 +20,14 @@ test("answers off when the session's latest choice is off", async () => {
   expect(answer).toBe("off");
 });
 
+test("records a name set for the session as the session's latest choice", () => {
+  const { sut, history } = makeSUT([{ name: "friendly" }]);
+
+  sut.set("terse");
+
+  expect(history.choices).toEqual([{ name: "friendly" }, { name: "terse" }]);
+});
+
 function makeSUT(choices: RecordedChoice[] = []) {
   const history = new SessionHistoryFake(choices);
   const sut = new SessionPersonalityScope(history);
