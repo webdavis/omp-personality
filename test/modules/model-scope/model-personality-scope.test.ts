@@ -50,6 +50,14 @@ test("takes a model glob's characters other than * as they are", async () => {
   expect(answer).toBeUndefined();
 });
 
+test("matches * across the slash between a model's provider and its id", async () => {
+  const sut = makeSUT([{ name: "gpt", models: ["*gpt-5*"] }], "openai/gpt-5.1");
+
+  const answer = await sut.answer();
+
+  expect(answer).toEqual({ name: "gpt" });
+});
+
 function makeSUT(claims: ModelClaim[], model: string | undefined) {
   const sut = new ModelPersonalityScope(new ModelListsStub(claims), new CurrentModelStub(model));
   trackForMemoryLeaks(sut, "ModelPersonalityScope");
