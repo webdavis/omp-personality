@@ -25,6 +25,14 @@ test("adds the replies' average words to the longest label", () => {
   ]);
 });
 
+test("shows only the replies' average words while omp's own personality applies", () => {
+  const { sut, view } = makeSUT();
+
+  sut.present(undefined, 120, DISPLAY);
+
+  expect(view.shown).toEqual([{ labels: ["120w"], color: "accent" }]);
+});
+
 function makeSUT() {
   const view = new StatusViewSpy();
   const sut = new StatusPresenter(view);
