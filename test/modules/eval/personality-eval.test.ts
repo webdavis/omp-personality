@@ -51,6 +51,24 @@ test("keeps a verdict it cannot read a score from as the reason, with no score",
   ]);
 });
 
+test("stops calling the model once cancelled, and reports the parts that finished", async () => {
+  const connection = new ModelConnectionFake();
+  connection.cancelAfter = 4;
+  const { sut, listener } = makeSUT(connection);
+
+  const outcome = await sut.run("terse", 3, listener);
+
+  expect(connection.calls).toHaveLength(4);
+  expect(outcome).toMatchObject({
+    replies: [
+      { prompt: "What is a closure?", score: 4 },
+      { prompt: "How do I rename a branch?", words: 3, score: undefined, reason: "" },
+    ],
+    stopped: "cancelled",
+  });
+  expect(connection.closed).toBe(true);
+});
+
 function makeSUT(connection: ModelConnectionFake | ConnectProblem) {
   const listener = new EvalListenerSpy();
   const sut = new PersonalityEval(

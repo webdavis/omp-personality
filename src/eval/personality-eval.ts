@@ -22,21 +22,39 @@ export class PersonalityEval {
     const prompts = this.prompts.list().slice(0, limit);
     listener.starting(name, connection.model, 1 + 2 * prompts.length);
     const result: EvalResult = { name, model: connection.model, review: undefined, replies: [], stopped: undefined };
+    try {
+      await this.evaluate(personality, prompts, connection, result);
+    } finally {
+      connection.close();
+    }
+    return result;
+  }
+
+  private async evaluate(
+    personality: Personality,
+    prompts: string[],
+    connection: ModelConnection,
+    result: EvalResult,
+  ): Promise<void> {
     result.review = {
       reminder: personality.reminder !== undefined,
       instructionWords: wordsIn(personality.instructions),
       findings: await connection.ask(REVIEW_INSTRUCTIONS, describe(personality)),
     };
     for (const prompt of prompts) {
+      if (connection.cancelled()) return void (result.stopped = "cancelled");
       const reply = await connection.askAs(personality, prompt);
+      const words = wordsIn(reply);
+      if (connection.cancelled()) {
+        result.replies.push({ prompt, words, score: undefined, reason: "" });
+        return void (result.stopped = "cancelled");
+      }
       const verdict = await connection.ask(
         SCORE_INSTRUCTIONS,
         `${describe(personality)}\n\n# Prompt\n${prompt}\n\n# Reply\n${reply}`,
       );
-      result.replies.push({ prompt, words: wordsIn(reply), ...scoreOf(verdict) });
+      result.replies.push({ prompt, words, ...scoreOf(verdict) });
     }
-    connection.close();
-    return result;
   }
 }
 
