@@ -30,6 +30,8 @@ export class MemoryFiles implements FileReads, FileWrites {
   async makeFolder(): Promise<void> {}
 
   async write(path: string, text: string): Promise<void> {
+    if (this.texts.has(path))
+      throw Object.assign(new Error(`EEXIST: file already exists, ${path}`), { code: "EEXIST" });
     this.texts.set(path, text);
   }
 

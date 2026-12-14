@@ -6,6 +6,7 @@ import { HalfWritingMemoryFiles } from "../helpers/half-writing-memory-files.ts"
 import { MemoryFiles } from "../helpers/memory-files.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
+import { RefusingMemoryFiles } from "../helpers/refusing-memory-files.ts";
 
 const user = "/home/personalities";
 let files = new MemoryFiles();
@@ -65,6 +66,25 @@ test("leaves no half copy in the user's folder when the copy fails", async () =>
   await sut.editablePath({ name: "terse", description: undefined, place: "shipped", path: "/package/terse.md" });
 
   expect(files.texts.has("/home/personalities/terse.md")).toBe(false);
+});
+
+test("keeps a malformed personality already in the user's folder, reporting it, instead of copying the shipped one", async () => {
+  const { sut, problems } = makeSUT();
+  files.texts.set("/package/terse.md", "Short replies.\n");
+  files.texts.set("/home/personalities/terse.md", "---\na misplaced line\n---\nMine.\n");
+
+  const path = await sut.editablePath({
+    name: "terse",
+    description: undefined,
+    place: "shipped",
+    path: "/package/terse.md",
+  });
+
+  expect([path, files.texts.get("/home/personalities/terse.md"), problems.problems]).toEqual([
+    undefined,
+    "---\na misplaced line\n---\nMine.\n",
+    [{ kind: "uncopied personality", path: "/package/terse.md", reason: "EEXIST" }],
+  ]);
 });
 
 test("reports a personality whose frontmatter is malformed, failing the check", () => {
@@ -151,6 +171,19 @@ test("reports a new personality it cannot write, leaving no half file", async ()
   ]);
 });
 
+test("keeps a malformed file already at the new personality's path, reporting it, writing nothing over it", async () => {
+  const { sut, problems } = makeSUT();
+  files.texts.set("/home/personalities/pirate.md", "---\na misplaced line\n---\nMine.\n");
+
+  const path = await sut.create("pirate", undefined, "Arr.\n");
+
+  expect([path, files.texts.get("/home/personalities/pirate.md"), problems.problems]).toEqual([
+    undefined,
+    "---\na misplaced line\n---\nMine.\n",
+    [{ kind: "unwritable file", path: "/home/personalities/pirate.md", reason: "EEXIST" }],
+  ]);
+});
+
 test.each([
   ["Arr.\n", true],
   [" \n\n", true],
@@ -169,6 +202,17 @@ test("removes a personality that is not created", async () => {
   await sut.remove("/home/personalities/pirate.md");
 
   expect(files.texts.has("/home/personalities/pirate.md")).toBe(false);
+});
+
+test("reports a personality it cannot remove", async () => {
+  files = new RefusingMemoryFiles();
+  const { sut, problems } = makeSUT();
+
+  await sut.remove("/home/personalities/pirate.md");
+
+  expect(problems.problems).toEqual([
+    { kind: "unwritable file", path: "/home/personalities/pirate.md", reason: "EACCES" },
+  ]);
 });
 
 function makeSUT() {

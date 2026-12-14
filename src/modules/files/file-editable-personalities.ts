@@ -24,13 +24,13 @@ export class FileEditablePersonalities implements EditablePersonalities {
     const folder = this.folders.user();
     const copy = join(folder, basename(listed.path));
     try {
+      const text = this.reads.read(listed.path);
       await this.writes.makeFolder(folder);
-      await this.writes.write(copy, this.reads.read(listed.path));
+      await this.writeNew(copy, text);
       return copy;
     } catch (error) {
       const { code, message } = error as NodeJS.ErrnoException;
       this.reporter.report({ kind: "uncopied personality", path: listed.path, reason: code ?? message });
-      await this.writes.remove(copy).catch(() => {});
       return undefined;
     }
   }
@@ -40,18 +40,26 @@ export class FileEditablePersonalities implements EditablePersonalities {
     const path = join(folder, `${name}.md`);
     try {
       await this.writes.makeFolder(folder);
-      await this.writes.write(path, text);
+      await this.writeNew(path, text);
       return path;
     } catch (error) {
       const { code, message } = error as NodeJS.ErrnoException;
       this.reporter.report({ kind: "unwritable file", path, reason: code ?? message });
-      await this.writes.remove(path).catch(() => {});
       return undefined;
     }
   }
 
+  private async writeNew(path: string, text: string): Promise<void> {
+    await this.writes.write(path, text).catch(async (error: NodeJS.ErrnoException) => {
+      if (error.code !== "EEXIST") await this.writes.remove(path).catch(() => {});
+      throw error;
+    });
+  }
+
   async remove(path: string): Promise<void> {
-    await this.writes.remove(path);
+    await this.writes.remove(path).catch((error: NodeJS.ErrnoException) => {
+      this.reporter.report({ kind: "unwritable file", path, reason: error.code ?? error.message });
+    });
   }
 
   untouched(path: string, template: string): boolean {
