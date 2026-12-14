@@ -21,6 +21,14 @@ test("warns that no personality has the name, with the names to choose from", ()
   ]);
 });
 
+test("tells that the personality is now the project's", () => {
+  const { sut, view } = makeSUT();
+
+  sut.chosen("terse", "project");
+
+  expect(view.messages).toEqual([{ info: "omp-personality: terse is now this project's personality." }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ChoosePresenter(view);
