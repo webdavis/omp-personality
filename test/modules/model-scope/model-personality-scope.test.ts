@@ -13,6 +13,35 @@ test("answers the personality that claims the model in use", async () => {
   expect(answer).toEqual({ name: "claude" });
 });
 
+test("answers the personality whose model glob matches the model in use", async () => {
+  const sut = makeSUT([{ name: "claude", models: ["anthropic/claude-*"] }], "anthropic/claude-opus-4-5");
+
+  const answer = await sut.answer();
+
+  expect(answer).toEqual({ name: "claude" });
+});
+
+test.each([
+  ["anthropic/*-opus-*", "anthropic/claude-opus-4-5", { name: "claude" }],
+  ["*a*b*", "ba", undefined],
+  ["ab*ba", "aba", undefined],
+  ["a**", "a", { name: "claude" }],
+])("matches each * of %p in order against any characters: %p", async (glob, model, expected) => {
+  const sut = makeSUT([{ name: "claude", models: [glob] }], model);
+
+  const answer = await sut.answer();
+
+  expect(answer).toEqual(expected);
+});
+
+test("answers quickly for a glob of many * whose end the model does not match", async () => {
+  const sut = makeSUT([{ name: "claude", models: [`${"*a".repeat(12)}*b`] }], "a".repeat(3000));
+
+  const answer = await sut.answer();
+
+  expect(answer).toBeUndefined();
+});
+
 function makeSUT(claims: ModelClaim[], model: string | undefined) {
   const sut = new ModelPersonalityScope(new ModelListsStub(claims), new CurrentModelStub(model));
   trackForMemoryLeaks(sut, "ModelPersonalityScope");
