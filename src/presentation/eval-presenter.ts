@@ -33,6 +33,10 @@ export class EvalPresenter implements EvalOutput {
         this.view.warn("omp-personality: omp has no model in use, so the eval cannot run.");
       if (outcome.problem === "no auth")
         this.view.warn(`omp-personality: omp cannot reach ${outcome.model}, so the eval cannot run: ${outcome.reason}`);
+      if (outcome.problem === "no personality part")
+        this.view.warn(
+          "omp-personality: omp's system prompt has no # Personality part to swap, so the eval cannot run.",
+        );
       return;
     }
     this.documents.show(documentOf(outcome));

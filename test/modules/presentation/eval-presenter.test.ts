@@ -123,6 +123,18 @@ test("warns that --limit must be a whole number in range, so the eval does not r
   ]);
 });
 
+test("warns that the eval cannot run when omp's system prompt has no personality part", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ problem: "no personality part" });
+
+  expect(view.messages).toEqual([
+    {
+      warn: "omp-personality: omp's system prompt has no # Personality part to swap, so the eval cannot run.",
+    },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const documents = new DocumentViewSpy();
