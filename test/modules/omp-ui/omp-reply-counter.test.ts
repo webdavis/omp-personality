@@ -66,6 +66,17 @@ test("counts nothing when the run ends without a reply", async () => {
   expect(meter.replies).toEqual([]);
 });
 
+test.each(["error", "aborted"])(
+  "counts no reply whose stop reason is %p, still refreshing the status chip",
+  async (stopReason) => {
+    const { omp, meter, status } = makeSUT();
+
+    await omp.emit("agent_end", { messages: [{ ...aReply("Renamed no"), stopReason }] });
+
+    expect([meter.replies, status.refreshes]).toEqual([[], 1]);
+  },
+);
+
 test("refreshes the status chip after the main agent's run, counted or not", async () => {
   const { omp, status } = makeSUT();
 
@@ -73,6 +84,14 @@ test("refreshes the status chip after the main agent's run, counted or not", asy
   await omp.emit("agent_end", { messages: [aReply("Renaming it.")], willContinue: true });
 
   expect(status.refreshes).toBe(2);
+});
+
+test("hands over omp's context when the main agent's run ends, so the chip can be drawn before any session starts", async () => {
+  const { omp, context } = makeSUT();
+
+  await omp.emit("agent_end", { messages: [aReply("Renamed notes.md.")] });
+
+  expect(context.current().cwd).toBe("/repo");
 });
 
 function aReply(text: string) {
@@ -83,8 +102,9 @@ function makeSUT() {
   const omp = new OmpFake();
   const meter = new ReplyCountSpy();
   const status = new StatusRefreshSpy();
-  const sut = new OmpReplyCounter(new OmpContext(), meter, status);
+  const context = new OmpContext();
+  const sut = new OmpReplyCounter(context, meter, status);
   sut.register(omp as never);
   trackForMemoryLeaks(sut, "OmpReplyCounter");
-  return { omp, meter, status };
+  return { omp, meter, status, context };
 }
