@@ -39,7 +39,7 @@ export class FilePersonalityListing implements PersonalityListing {
 
 function namesIn(folder: string): string[] {
   try {
-    return readdirSync(folder);
+    return readdirSync(folder).filter((file) => file.endsWith(".md"));
   } catch {
     return [];
   }

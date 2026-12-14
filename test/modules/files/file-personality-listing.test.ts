@@ -50,6 +50,17 @@ test("lists the personalities of every folder in the order of their names", () =
   ]);
 });
 
+test("lists only the Markdown files of a folder", () => {
+  const { sut } = makeSUT();
+  aFile(user, "terse.md", "The user's terse.");
+  aFile(user, "selected", "terse\n");
+  aFile(user, "notes.txt", "Not a personality.");
+
+  const listed = sut.list();
+
+  expect(listed.map(({ name }) => name)).toEqual(["terse"]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
