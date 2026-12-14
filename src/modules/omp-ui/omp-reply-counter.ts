@@ -14,7 +14,8 @@ export class OmpReplyCounter {
     omp.on("agent_end", ({ messages, willContinue }, ctx) => {
       if (ctx.agent.kind !== "main" || willContinue) return;
       const reply = messages.findLast((message) => message.role === "assistant");
-      this.meter.count(reply!.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n"));
+      if (!reply) return;
+      this.meter.count(reply.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n"));
     });
   }
 }

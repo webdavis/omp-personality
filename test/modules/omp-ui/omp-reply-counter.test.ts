@@ -58,6 +58,14 @@ test("counts no reply while the run goes on", async () => {
   expect(meter.replies).toEqual([]);
 });
 
+test("counts nothing when the run ends without a reply", async () => {
+  const { omp, meter } = makeSUT();
+
+  await omp.emit("agent_end", { messages: [{ role: "user", content: "Rename the file." }] });
+
+  expect(meter.replies).toEqual([]);
+});
+
 function aReply(text: string) {
   return { role: "assistant", content: [{ type: "text", text }] };
 }
