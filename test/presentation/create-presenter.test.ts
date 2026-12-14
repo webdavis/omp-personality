@@ -46,6 +46,14 @@ test("tells that a personality left empty or as the template is not created, so 
   expect(view.messages).toEqual([{ info: "omp-personality: pirate is not created, so nothing changes." }]);
 });
 
+test("says a personality was not created when the answer is no", () => {
+  const { sut, view } = makeSUT();
+
+  sut.declined("pirate");
+
+  expect(view.messages).toEqual([{ info: "omp-personality: pirate was not created." }]);
+});
+
 test.each([
   [undefined, "pirate is created and is now set for this session."],
   ["project" as const, "pirate is created and is now this project's personality."],

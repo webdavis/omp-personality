@@ -5,5 +5,6 @@ export interface CreateOutput {
   question(name: string): Question;
   template(): string;
   notCreated(name: string): void;
+  declined(name: string): void;
   created(name: string, scope?: Scope): void;
 }

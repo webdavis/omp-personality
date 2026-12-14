@@ -17,6 +17,10 @@ export class CreateOutputSpy implements CreateOutput {
     this.messages.push({ notCreated: name });
   }
 
+  declined(name: string): void {
+    this.messages.push({ declined: name });
+  }
+
   created(name: string, scope?: Scope): void {
     this.messages.push({ created: name, scope });
   }
