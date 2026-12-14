@@ -26,9 +26,10 @@ export class PersonalityCommand {
   }
 
   completions(prefix: string): Completion[] {
-    return this.subcommands
-      .filter(({ word }) => word !== "" && word.startsWith(prefix))
-      .map(({ word, hint }) => ({ label: word, hint }));
+    return [
+      ...this.subcommands.filter(({ word }) => word !== "").map(({ word, hint }) => ({ label: word, hint })),
+      ...this.line.flags.map(({ flag, hint }) => ({ label: flag, hint })),
+    ].filter(({ label }) => label.startsWith(prefix));
   }
 
   private usage(): UsageEntry[] {

@@ -62,6 +62,17 @@ test("completes the subcommand words that start with what is typed", () => {
   expect(completions).toEqual([{ label: "show", hint: "Show the personality in use" }]);
 });
 
+test("completes the scope flags that start with what is typed", () => {
+  const { sut } = makeSUT();
+
+  const completions = sut.completions("--");
+
+  expect(completions).toEqual([
+    { label: "--project", hint: "This project's personality" },
+    { label: "--user", hint: "Your personality in every project" },
+  ]);
+});
+
 function makeSUT() {
   const summary = new SubcommandSpy("");
   const show = new SubcommandSpy("show", "Show the personality in use");
