@@ -14,7 +14,14 @@ export class FilePersonalityStore implements PersonalityStore {
   ) {}
 
   async retrieve(name: string): Promise<Personality | undefined> {
-    const { fields, body } = this.parser.parse(await readFile(join(this.folders.user(), `${name}.md`), "utf8"));
+    const text = await readFile(join(this.folders.user(), `${name}.md`), "utf8").catch(
+      (error: NodeJS.ErrnoException) => {
+        if (error.code !== "ENOENT") throw error;
+        return undefined;
+      },
+    );
+    if (text === undefined) return undefined;
+    const { fields, body } = this.parser.parse(text);
     return { name, instructions: body.trim(), reminder: fields.reminder as string };
   }
 }

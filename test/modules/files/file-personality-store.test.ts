@@ -22,6 +22,14 @@ test("retrieves the user's personality file of that name: the body as instructio
   expect(personality).toEqual({ name: "terse", instructions: "Short replies.", reminder: "Keep it short." });
 });
 
+test("retrieves nothing when no folder holds a personality file of that name", async () => {
+  const { sut } = makeSUT();
+
+  const personality = await sut.retrieve("terse");
+
+  expect(personality).toBeUndefined();
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
