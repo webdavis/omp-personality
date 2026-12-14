@@ -39,6 +39,18 @@ test("announces 1 + 2n calls, then reviews the personality and asks and scores e
   expect(connection.closed).toBe(true);
 });
 
+test("keeps a verdict it cannot read a score from as the reason, with no score", async () => {
+  const connection = new ModelConnectionFake();
+  connection.verdict = "Mostly fine.\nIt is short.";
+  const { sut, listener } = makeSUT(connection);
+
+  const outcome = await sut.run("terse", 1, listener);
+
+  expect("replies" in outcome && outcome.replies).toEqual([
+    { prompt: "What is a closure?", words: 3, score: undefined, reason: "Mostly fine." },
+  ]);
+});
+
 function makeSUT(connection: ModelConnectionFake | ConnectProblem) {
   const listener = new EvalListenerSpy();
   const sut = new PersonalityEval(

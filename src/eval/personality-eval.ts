@@ -33,8 +33,7 @@ export class PersonalityEval {
         SCORE_INSTRUCTIONS,
         `${describe(personality)}\n\n# Prompt\n${prompt}\n\n# Reply\n${reply}`,
       );
-      const [, score, reason] = verdict.match(/^\s*([1-5])\s*-\s*(.*)/)!;
-      result.replies.push({ prompt, words: wordsIn(reply), score: Number(score), reason: reason!.trim() });
+      result.replies.push({ prompt, words: wordsIn(reply), ...scoreOf(verdict) });
     }
     connection.close();
     return result;
@@ -43,4 +42,10 @@ export class PersonalityEval {
 
 function describe({ instructions, reminder }: Personality): string {
   return `# Instructions\n${instructions}\n\n# Reminder\n${reminder ?? "(none)"}`;
+}
+
+function scoreOf(verdict: string): { score: number | undefined; reason: string } {
+  const scored = verdict.match(/^\s*([1-5])\s*-\s*(.*)/);
+  if (scored) return { score: Number(scored[1]), reason: scored[2]!.trim() };
+  return { score: undefined, reason: verdict.trim().split("\n")[0]! };
 }
