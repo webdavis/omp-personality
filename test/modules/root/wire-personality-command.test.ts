@@ -93,6 +93,18 @@ test("/personality sh completes the show subcommand", async () => {
   expect(completions).toEqual([{ value: "show ", label: "show", description: "Show the personality in use" }]);
 });
 
+test("/personality -- completes the scope flags", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+
+  const completions = omp.completionsFor("personality", "--");
+
+  expect(completions).toEqual([
+    { value: "--project ", label: "--project", description: "This project's personality" },
+    { value: "--user ", label: "--user", description: "Your personality in every project" },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
