@@ -73,6 +73,16 @@ test("completes the scope flags that start with what is typed", () => {
   ]);
 });
 
+test("completes what the fallback offers before the subcommand words and the scope flags", () => {
+  const fallback = new SubcommandSpy("", "", false, [{ label: "terse", hint: "Pragmatic, with replies kept short" }]);
+  const show = new SubcommandSpy("show", "Show the personality in use");
+  const sut = new PersonalityCommand([show], fallback, new CommandLine(), new CommandProblemOutputSpy());
+
+  const completions = sut.completions("");
+
+  expect(completions.map(({ label }) => label)).toEqual(["terse", "show", "--project", "--user"]);
+});
+
 function makeSUT() {
   const summary = new SubcommandSpy("");
   const show = new SubcommandSpy("show", "Show the personality in use");

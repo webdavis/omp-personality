@@ -27,6 +27,7 @@ export class PersonalityCommand {
 
   completions(prefix: string): Completion[] {
     return [
+      ...(this.fallback.completions?.() ?? []),
       ...this.subcommands.filter(({ word }) => word !== "").map(({ word, hint }) => ({ label: word, hint })),
       ...this.line.flags.map(({ flag, hint }) => ({ label: flag, hint })),
     ].filter(({ label }) => label.startsWith(prefix));
