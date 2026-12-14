@@ -26,6 +26,14 @@ test("runs the empty-line subcommand for an empty line", async () => {
   expect(summary.inputs).toEqual([{ words: [], scope: undefined, usage: USAGE }]);
 });
 
+test("hands any other first word to the fallback, with every word", async () => {
+  const { sut, fallback } = makeSUT();
+
+  await sut.run("nonsense words");
+
+  expect(fallback.inputs).toEqual([{ words: ["nonsense", "words"], scope: undefined, usage: USAGE }]);
+});
+
 function makeSUT() {
   const summary = new SubcommandSpy("");
   const show = new SubcommandSpy("show", "Show the personality in use");
