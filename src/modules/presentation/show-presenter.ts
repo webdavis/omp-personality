@@ -8,4 +8,8 @@ export class ShowPresenter implements ShowOutput {
   inUse({ name, path, instructions }: ShownPersonality): void {
     this.view.info(`omp-personality: ${name} is in use, from ${path}:\n\n${instructions}`);
   }
+
+  ompsOwn(): void {
+    this.view.info("omp-personality: omp's own personality is in use.");
+  }
 }

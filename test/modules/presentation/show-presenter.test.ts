@@ -13,6 +13,14 @@ test("shows the name, the file and the full text of the personality in use", () 
   ]);
 });
 
+test("shows that omp's own personality is in use when none is selected", () => {
+  const { sut, view } = makeSUT();
+
+  sut.ompsOwn();
+
+  expect(view.messages).toEqual([{ info: "omp-personality: omp's own personality is in use." }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ShowPresenter(view);
