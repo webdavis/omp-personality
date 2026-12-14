@@ -38,9 +38,16 @@ export class FileEditablePersonalities implements EditablePersonalities {
   async create(name: string, scope: Scope | undefined, text: string): Promise<string | undefined> {
     const folder = scope === "project" ? this.folders.project(this.currentFolder()) : this.folders.user();
     const path = join(folder, `${name}.md`);
-    await this.writes.makeFolder(folder);
-    await this.writes.write(path, text);
-    return path;
+    try {
+      await this.writes.makeFolder(folder);
+      await this.writes.write(path, text);
+      return path;
+    } catch (error) {
+      const { code, message } = error as NodeJS.ErrnoException;
+      this.reporter.report({ kind: "unwritable file", path, reason: code ?? message });
+      await this.writes.remove(path).catch(() => {});
+      return undefined;
+    }
   }
 
   check(path: string): boolean {

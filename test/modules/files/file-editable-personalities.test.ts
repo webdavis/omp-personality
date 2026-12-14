@@ -138,6 +138,19 @@ test("writes a new personality for the project to the project's folder", async (
   ]);
 });
 
+test("reports a new personality it cannot write, leaving no half file", async () => {
+  files = new HalfWritingMemoryFiles();
+  const { sut, problems } = makeSUT();
+
+  const path = await sut.create("pirate", undefined, "Arr.\n");
+
+  expect([path, files.texts.has("/home/personalities/pirate.md"), problems.problems]).toEqual([
+    undefined,
+    false,
+    [{ kind: "unwritable file", path: "/home/personalities/pirate.md", reason: "ENOSPC" }],
+  ]);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileEditablePersonalities(
