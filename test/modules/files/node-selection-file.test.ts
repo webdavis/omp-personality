@@ -48,6 +48,29 @@ test("reads nothing from a selected file it cannot read, reporting it", async ()
   expect(problems.problems).toEqual([{ kind: "unreadable file", path: join(folder, "selected"), reason: "EISDIR" }]);
 });
 
+test("reads the project's selected file in the current folder at each read", async () => {
+  let current = join(scratch, "first");
+  const sut = new NodeSelectionFile(
+    () => current,
+    new PersonalityFoldersStub(folder),
+    "project",
+    new ProblemReporterSpy(),
+  );
+  writeIn(join(current, ".omp", "personalities"), "terse\n");
+  writeIn(join(scratch, "second", ".omp", "personalities"), "friendly\n");
+
+  const first = await sut.read();
+  current = join(scratch, "second");
+  const second = await sut.read();
+
+  expect([first, second]).toEqual(["terse", "friendly"]);
+});
+
+function writeIn(personalities: string, text: string): void {
+  mkdirSync(personalities, { recursive: true });
+  writeFileSync(join(personalities, "selected"), text);
+}
+
 function aSelectedFile(text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "selected"), text);
