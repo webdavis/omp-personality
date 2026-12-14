@@ -5,6 +5,7 @@ import { OffSubcommand } from "../command/off-subcommand.ts";
 import { OnSubcommand } from "../command/on-subcommand.ts";
 import { PersonalityCommand } from "../command/personality-command.ts";
 import { ShowSubcommand } from "../command/show-subcommand.ts";
+import { PickSubcommand } from "../command/pick-subcommand.ts";
 import { SummarySubcommand } from "../command/summary-subcommand.ts";
 import { FilePersonalityListing } from "../files/file-personality-listing.ts";
 import { FilePersonalityStore } from "../files/file-personality-store.ts";
@@ -14,6 +15,7 @@ import { ModelPersonalityScope } from "../model-scope/model-personality-scope.ts
 import { OmpContext } from "../omp-context/omp-context.ts";
 import { OmpCurrentModel } from "../omp-session/omp-current-model.ts";
 import { OmpSessionHistory } from "../omp-session/omp-session-history.ts";
+import { OmpListPicker } from "../omp-ui/omp-list-picker.ts";
 import { OmpMessageView } from "../omp-ui/omp-message-view.ts";
 import { OmpPersonalityCommand } from "../omp-ui/omp-personality-command.ts";
 import { OmpPersonalityInjector } from "../omp-ui/omp-personality-injector.ts";
@@ -31,6 +33,7 @@ import { CommandHints } from "../presentation/command-hints.ts";
 import { CommandProblemPresenter } from "../presentation/command-problem-presenter.ts";
 import { OffPresenter } from "../presentation/off-presenter.ts";
 import { OnPresenter } from "../presentation/on-presenter.ts";
+import { PickerRowsPresenter } from "../presentation/picker-rows-presenter.ts";
 import { ProblemPresenter } from "../presentation/problem-presenter.ts";
 import { StatusPresenter } from "../presentation/status-presenter.ts";
 import { ReplyLengthMeter } from "../reply-length/reply-length-meter.ts";
@@ -78,14 +81,17 @@ export function wirePersonality(
   new OmpSessionEvents(context, [warnings, meter], status).register(omp);
   new OmpReplyCounter(context, meter, status).register(omp);
   const setter = new PersonalitySetter(store, selector, sessionScope, projectScope, userScope);
+  const fallback = new ChooseSubcommand(setter, listing, new ChoosePresenter(messages));
   const commandProblems = new CommandProblemPresenter(messages);
+  const off = new OffSubcommand(setter, new OffPresenter(messages), commandProblems);
+  const summary = new SummarySubcommand(selector, listing, new SummaryPresenter(messages));
+  const picker = new OmpListPicker(context);
   const subcommands = [
-    new SummarySubcommand(selector, listing, new SummaryPresenter(messages)),
+    new PickSubcommand(selector, listing, new PickerRowsPresenter(), picker, fallback, off, summary),
     new ShowSubcommand(selector, new ShowPresenter(messages)),
-    new OffSubcommand(setter, new OffPresenter(messages), commandProblems),
+    off,
     new OnSubcommand(setter, new OnPresenter(messages), commandProblems),
   ];
-  const fallback = new ChooseSubcommand(setter, listing, new ChoosePresenter(messages));
   const hints = new CommandHints();
   const command = new PersonalityCommand(subcommands, fallback, new CommandLine(), hints, commandProblems);
   new OmpPersonalityCommand(context, command, hints, status).register(omp);

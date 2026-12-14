@@ -30,8 +30,9 @@ test("/personality show shows the name, the file and the full text of the person
   ]);
 });
 
-test("/personality alone sums up the personality in use, every personality's name and the usage", async () => {
+test("/personality alone, with no screen, sums up the personality in use, every personality's name and the usage", async () => {
   const { omp } = makeSUT();
+  omp.hasUI = false;
   aFile(user, "terse.md", "---\ndescription: Pragmatic\n---\nShort replies.\n");
   aFile(shipped, "friendly.md", "Warm replies.\n");
   aFile(user, "selected", "terse\n");
