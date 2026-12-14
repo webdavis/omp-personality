@@ -5,6 +5,8 @@ import type { PersonalityListing } from "./personality-listing.ts";
 import type { Subcommand } from "./subcommand.ts";
 import type { SubcommandInput } from "./subcommand-input.ts";
 
+const DEFAULT_LIMIT = 5;
+
 export class EvalSubcommand implements Subcommand {
   readonly word = "eval";
   readonly takesScope = false;
@@ -17,7 +19,15 @@ export class EvalSubcommand implements Subcommand {
   ) {}
 
   async run({ words }: SubcommandInput): Promise<void> {
-    const [name = "", , limit = "5"] = words;
-    this.output.report(await this.evaluator.run(name, Number(limit), this.output));
+    const [name = "", ...rest] = words;
+    const most = this.evaluator.size();
+    const limit = rest.length === 0 ? Math.min(DEFAULT_LIMIT, most) : limitOf(rest);
+    if (limit === undefined || limit < 1 || limit > most) return this.output.badLimit(most);
+    this.output.report(await this.evaluator.run(name, limit, this.output));
   }
+}
+
+function limitOf([option, count, ...rest]: string[]): number | undefined {
+  if (option !== "--limit" || count === undefined || rest.length > 0 || !/^\d+$/.test(count)) return undefined;
+  return Number(count);
 }

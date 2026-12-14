@@ -26,6 +26,22 @@ test("evaluates over as many test prompts as --limit gives", async () => {
   expect(evaluator.runs.map(([, limit]) => limit)).toEqual([8]);
 });
 
+test.each([
+  [["terse", "--limit", "0"]],
+  [["terse", "--limit", "9"]],
+  [["terse", "--limit", "2.5"]],
+  [["terse", "--limit", "two"]],
+  [["terse", "--limit"]],
+  [["terse", "--fast", "3"]],
+  [["terse", "3"]],
+])("runs nothing, warning about --limit, for %p", async (words) => {
+  const { sut, evaluator, output } = makeSUT();
+
+  await sut.run({ words, scope: undefined, usage: [] });
+
+  expect([evaluator.runs, output.messages]).toEqual([[], [{ badLimit: 8 }]]);
+});
+
 function makeSUT() {
   const evaluator = new EvaluatorStub(8, OUTCOME);
   const output = new EvalOutputSpy();
