@@ -21,12 +21,11 @@ export class CreateSubcommand {
     const template = this.output.template();
     const path = await this.files.create(name, scope, template);
     if (path === undefined) return true;
-    if (!(await this.editor.open(path))) {
+    if (!(await this.editor.open(path)) || this.files.untouched(path, template)) {
       await this.files.remove(path);
       this.output.notCreated(name);
       return true;
     }
-    this.files.untouched(path, template);
     this.files.check(path);
     await this.chooser.choose(name, scope);
     this.output.created(name, scope);

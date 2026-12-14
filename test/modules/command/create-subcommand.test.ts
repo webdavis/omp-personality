@@ -61,6 +61,16 @@ test("removes the new personality and says it is not created when the editor fai
   expect([chooser.names, output.messages]).toEqual([[], [{ notCreated: "pirate" }]]);
 });
 
+test("removes the new personality and says it is not created when it is left as the template or empty", async () => {
+  const { sut, files, chooser, output } = makeSUT();
+  files.leftUntouched = true;
+
+  await sut.create("pirate", undefined);
+
+  expect(files.messages.at(-1)).toEqual({ remove: "/home/pirate.md" });
+  expect([chooser.names, output.messages]).toEqual([[], [{ notCreated: "pirate" }]]);
+});
+
 function makeSUT(confirm = new ConfirmStub(), editor = new EditorStub()) {
   const files = new EditablePersonalitiesSpy();
   const chooser = new PersonalityChooserSpy();
