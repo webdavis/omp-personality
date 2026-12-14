@@ -167,6 +167,21 @@ test.each(["openai/gpt-9", "gpt-5"])(
   },
 );
 
+test("reaches no model when omp cannot authenticate with the judge, naming the judge", async () => {
+  const { sut, omp, context, completer, settings } = connectable();
+  omp.knownModels.push({ provider: "openai", id: "gpt-5" });
+  omp.auths.openai = { ok: false, error: 'No API key found for "openai"' };
+  settings.settings.set("@webdavis/omp-personality", { evalJudgeModel: "openai/gpt-5" });
+  context.update(omp.context() as never);
+
+  expect(await sut.connect()).toEqual({
+    problem: "no auth",
+    model: "openai/gpt-5",
+    reason: 'No API key found for "openai"',
+  });
+  expect(completer.calls).toEqual([]);
+});
+
 function connectable() {
   const made = makeSUT();
   made.omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
