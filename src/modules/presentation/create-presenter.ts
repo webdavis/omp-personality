@@ -25,6 +25,10 @@ export class CreatePresenter implements CreateOutput {
     return TEMPLATE;
   }
 
+  notCreated(name: string): void {
+    this.view.info(`omp-personality: ${name} is not created, so nothing changes.`);
+  }
+
   question(name: string): Question {
     return {
       title: `omp-personality: create ${name}?`,

@@ -38,6 +38,14 @@ test("gives a template with a reminder, a description and headings, each with it
   );
 });
 
+test("tells that a personality left empty or as the template is not created, so nothing changes", () => {
+  const { sut, view } = makeSUT();
+
+  sut.notCreated("pirate");
+
+  expect(view.messages).toEqual([{ info: "omp-personality: pirate is not created, so nothing changes." }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new CreatePresenter(view);
