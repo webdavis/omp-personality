@@ -61,6 +61,17 @@ test("lists only the Markdown files of a folder", () => {
   expect(listed.map(({ name }) => name)).toEqual(["terse"]);
 });
 
+test("skips a file whose name breaks the name rule, reporting it", () => {
+  const { sut, problems } = makeSUT();
+  aFile(user, "terse.md", "The user's terse.");
+  aFile(user, "My Notes.md", "Not a personality.");
+
+  const listed = sut.list();
+
+  expect(listed.map(({ name }) => name)).toEqual(["terse"]);
+  expect(problems.problems).toEqual([{ kind: "invalid name", name: "My Notes" }]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);

@@ -7,6 +7,8 @@ import type { ProblemReporter } from "../personality/problem-reporter.ts";
 import type { FrontmatterParser } from "./frontmatter-parser.ts";
 import type { PersonalityFolders } from "./personality-folders.ts";
 
+const PERSONALITY_NAME = /^[a-z0-9][a-z0-9-]*$/;
+
 export class FilePersonalityListing implements PersonalityListing {
   constructor(
     private readonly currentFolder: () => string,
@@ -29,10 +31,15 @@ export class FilePersonalityListing implements PersonalityListing {
   }
 
   private listIn(place: Place, folder: string): ListedPersonality[] {
-    return namesIn(folder).map((file) => {
+    return namesIn(folder).flatMap((file) => {
+      const name = file.slice(0, -".md".length);
+      if (!PERSONALITY_NAME.test(name)) {
+        this.reporter.report({ kind: "invalid name", name });
+        return [];
+      }
       const path = join(folder, file);
       const { fields } = this.parser.parse(readFileSync(path, "utf8"));
-      return { name: file.slice(0, -".md".length), description: fields.description as string, place, path };
+      return [{ name, description: fields.description as string, place, path }];
     });
   }
 }
