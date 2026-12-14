@@ -112,6 +112,17 @@ function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
 
+test("reports a personalities folder it cannot read, and lists the others", () => {
+  const { sut, problems } = makeSUT();
+  files.unreadable.set(user, "EACCES");
+  aFile(shipped, "terse.md", "Short replies.");
+
+  const listed = sut.list();
+
+  expect(listed.map(({ name }) => name)).toEqual(["terse"]);
+  expect(problems.problems).toEqual([{ kind: "unreadable folder", path: user, reason: "EACCES" }]);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FilePersonalityListing(

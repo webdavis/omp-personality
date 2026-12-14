@@ -63,7 +63,9 @@ export class FilePersonalityListing implements PersonalityListing {
   private namesIn(folder: string): string[] {
     try {
       return this.reads.list(folder).filter((file) => file.endsWith(".md"));
-    } catch {
+    } catch (error) {
+      const { code, message } = error as NodeJS.ErrnoException;
+      if (code !== "ENOENT") this.reporter.report({ kind: "unreadable folder", path: folder, reason: code ?? message });
       return [];
     }
   }

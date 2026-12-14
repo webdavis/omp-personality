@@ -15,6 +15,8 @@ export class MemoryFiles implements FileReads, FileWrites {
   }
 
   list(folder: string): string[] {
+    const code = this.unreadable.get(folder);
+    if (code) throw Object.assign(new Error(`${code}: ${folder}`), { code });
     const names = [...this.texts.keys(), ...this.unreadable.keys()]
       .filter((path) => dirname(path) === folder)
       .map((path) => basename(path));
