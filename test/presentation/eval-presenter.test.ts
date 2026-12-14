@@ -150,6 +150,18 @@ test("warns that the eval cannot run when omp's system prompt has no personality
   ]);
 });
 
+test("warns that the eval cannot run when the evalJudgeModel setting names a model omp does not know", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ problem: "unknown judge", judge: "openai/gpt-9" });
+
+  expect(view.messages).toEqual([
+    {
+      warn: 'omp-personality: the evalJudgeModel setting names "openai/gpt-9", a model omp does not know, so the eval cannot run. Use provider/id, or remove the setting to judge with the model in use.',
+    },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const documents = new DocumentViewSpy();

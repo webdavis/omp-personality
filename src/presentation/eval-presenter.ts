@@ -31,6 +31,10 @@ export class EvalPresenter implements EvalOutput {
         this.view.warn(
           `omp-personality: --limit must be a whole number from 1 to ${outcome.most}, so the eval does not run.`,
         );
+      if (outcome.problem === "unknown judge")
+        this.view.warn(
+          `omp-personality: the evalJudgeModel setting names "${outcome.judge}", a model omp does not know, so the eval cannot run. Use provider/id, or remove the setting to judge with the model in use.`,
+        );
       if (outcome.problem === "no model")
         this.view.warn("omp-personality: omp has no model in use, so the eval cannot run.");
       if (outcome.problem === "no auth")
