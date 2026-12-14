@@ -1,0 +1,19 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "rootDir": ".",
+    "outDir": "../../../.tsbuild/root"
+  },
+  "include": ["."],
+  "references": [
+    { "path": "../personality" },
+    { "path": "../selection" },
+    { "path": "../saved-scope" },
+    { "path": "../presentation" },
+    { "path": "../files" },
+    { "path": "../omp-files" },
+    { "path": "../omp-context" },
+    { "path": "../omp-ui" }
+  ]
+}

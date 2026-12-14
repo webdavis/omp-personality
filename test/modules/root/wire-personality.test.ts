@@ -1,0 +1,43 @@
+import { afterEach, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
+import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { OmpFake } from "../helpers/omp-fake.ts";
+import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
+
+const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
+const user = join(scratch, "user");
+const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
+
+afterEach(() => rmSync(scratch, { recursive: true, force: true }));
+
+test("puts the personality the user selected in omp's instructions and hands the model its reminder, hidden", async () => {
+  const { omp } = makeSUT();
+  aFile("terse.md", "---\nreminder: Keep it short.\n---\nShort replies.\n");
+  aFile("selected", "terse\n");
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(result).toEqual({
+    systemPrompt: ["# Engineering\n- Correctness.\n\n# Personality\nShort replies.\n\n⁂ Runtime\n- tools"],
+    message: { customType: "omp-personality-reminder", content: "Keep it short.", display: false },
+  });
+});
+
+function aFile(name: string, text: string): void {
+  mkdirSync(user, { recursive: true });
+  writeFileSync(join(user, name), text);
+}
+
+function makeSUT() {
+  const omp = new OmpFake();
+  omp.cwd = join(scratch, "repo");
+  wirePersonality(omp as never, {
+    folders: new PersonalityFoldersStub(user),
+    parser: new FrontmatterParserStub(),
+    shippedFolder: join(scratch, "shipped"),
+  });
+  return { omp };
+}

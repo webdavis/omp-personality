@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
 import { OmpPersonalityInjector } from "../../../src/modules/omp-ui/omp-personality-injector.ts";
 import type { Personality } from "../../../src/modules/personality/personality.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
@@ -61,7 +62,7 @@ test("reports that the personality cannot apply, and sends no reminder, when omp
 function makeSUT(selected: Personality | undefined) {
   const omp = new OmpFake();
   const reporter = new ProblemReporterSpy();
-  const sut = new OmpPersonalityInjector(new PersonalitySelectorStub(selected), reporter);
+  const sut = new OmpPersonalityInjector(new OmpContext(), new PersonalitySelectorStub(selected), reporter);
   sut.register(omp as never);
   trackForMemoryLeaks(sut, "OmpPersonalityInjector");
   return { sut, omp, reporter };

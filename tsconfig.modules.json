@@ -9,6 +9,7 @@
     { "path": "src/modules/omp-files" },
     { "path": "src/modules/omp-context" },
     { "path": "src/modules/omp-ui" },
+    { "path": "src/modules/root" },
     { "path": "test/modules" }
   ]
 }
