@@ -1,4 +1,9 @@
 {
   "files": [],
-  "references": [{ "path": "src/modules/personality" }, { "path": "src/modules/selection" }, { "path": "test/modules" }]
+  "references": [
+    { "path": "src/modules/personality" },
+    { "path": "src/modules/selection" },
+    { "path": "src/modules/saved-scope" },
+    { "path": "test/modules" }
+  ]
 }
