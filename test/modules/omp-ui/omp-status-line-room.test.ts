@@ -32,6 +32,15 @@ test("reports after omp has drawn, never while it draws", () => {
   expect(reports).toEqual([]);
 });
 
+test("reports nothing while omp's status line has no status segment", () => {
+  const { painters, reports, afterPaint } = makeSUT({ shown: "p: terse", chips: ["p: terse"] });
+
+  painters.draw(aStatusLine([A_BRANCH]), aPaintContext(30));
+  afterPaint.runAll();
+
+  expect(reports).toEqual([]);
+});
+
 function makeSUT(offered: OfferedChips | undefined) {
   const painters = new StatusLinePaintersFake();
   const ompsPainter = painters.painterFor(aStatusLine([]));
