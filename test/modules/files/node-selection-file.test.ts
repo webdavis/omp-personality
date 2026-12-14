@@ -6,6 +6,7 @@ import { NodeFileWrites } from "../../../src/modules/files/node-file-writes.ts";
 import { NodeSelectionFile } from "../../../src/modules/files/node-selection-file.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { HalfWritingFileWrites } from "../helpers/half-writing-file-writes.ts";
+import { RefusingFileWrites } from "../helpers/refusing-file-writes.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
 
@@ -109,6 +110,24 @@ test("removes nothing, and says nothing changed, when the folder has no selected
   const removed = await sut.remove();
 
   expect([removed, problems.problems]).toEqual(["unchanged", []]);
+});
+
+test("reports a selected file it cannot remove", async () => {
+  const problems = new ProblemReporterSpy();
+  const sut = new NodeSelectionFile(
+    () => scratch,
+    new PersonalityFoldersStub(folder),
+    "user",
+    new RefusingFileWrites(),
+    problems,
+  );
+
+  const removed = await sut.remove();
+
+  expect([removed, problems.problems]).toEqual([
+    "failed",
+    [{ kind: "unwritable file", path: join(folder, "selected"), reason: "EACCES" }],
+  ]);
 });
 
 function writeIn(personalities: string, text: string): void {
