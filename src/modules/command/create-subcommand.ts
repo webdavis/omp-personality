@@ -17,6 +17,7 @@ export class CreateSubcommand {
   async create(name: string, scope: Scope | undefined): Promise<boolean> {
     const answer = await this.confirm.ask(this.output.question(name));
     if (answer === "no screen") return false;
+    if (!answer) return true;
     const template = this.output.template();
     const path = (await this.files.create(name, scope, template))!;
     await this.editor.open(path);
