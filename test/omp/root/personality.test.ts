@@ -8,7 +8,8 @@ import { OmpFake } from "../../helpers/omp-fake.ts";
 
 const LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST = 10_000;
 const OMP_PROMPT = ["# Personality\nomp's own personality.\n\n⁂ Runtime"];
-const TERSE_REMINDER = "Keep replies short, 1-3 sentences or at most 3 bullets, unless the user asks for detail.";
+const TERSE_REMINDER =
+  "Under 50 words unless asked for detail, then under 250. Lead with the answer. Only changed code lines. No flattery; never act beyond what was asked.";
 const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
 
 afterEach(() => rmSync(scratch, { recursive: true, force: true }));

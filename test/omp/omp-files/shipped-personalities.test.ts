@@ -31,7 +31,7 @@ test(
 
     expect([names, terse?.reminder, problems.problems]).toEqual([
       ["terse"],
-      "Keep replies short, 1-3 sentences or at most 3 bullets, unless the user asks for detail.",
+      "Under 50 words unless asked for detail, then under 250. Lead with the answer. Only changed code lines. No flattery; never act beyond what was asked.",
       [],
     ]);
   },
