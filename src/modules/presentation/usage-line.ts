@@ -5,6 +5,6 @@ export function usageLineOf(usage: readonly UsageEntry[]): string {
   return `Usage: ${usage.map(usageOf).join(", ")}.`;
 }
 
-function usageOf({ word, flags }: UsageEntry): string {
+function usageOf({ word = "<name>", flags }: UsageEntry): string {
   return flags.length ? `${commandOf(word)} [${flags.join(" | ")}]` : commandOf(word);
 }

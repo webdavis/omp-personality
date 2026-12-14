@@ -1,4 +1,4 @@
 export interface UsageEntry {
-  word: string;
+  word: string | undefined;
   flags: readonly string[];
 }

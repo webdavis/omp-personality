@@ -54,6 +54,16 @@ test("warns that only one scope flag can be used, with the usage", () => {
   ]);
 });
 
+test("names the choice of a personality by its name in the usage", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "unknown subcommand", word: "nonsense", usage: [{ word: undefined, flags: [] }] });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: there is no /personality nonsense. Usage: /personality <name>." },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new CommandProblemPresenter(view);
