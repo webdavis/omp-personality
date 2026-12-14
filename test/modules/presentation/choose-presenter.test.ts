@@ -11,6 +11,16 @@ test("tells that the personality is now set for the session", () => {
   expect(view.messages).toEqual([{ info: "omp-personality: terse is now set for this session." }]);
 });
 
+test("warns that no personality has the name, with the names to choose from", () => {
+  const { sut, view } = makeSUT();
+
+  sut.unknown("gone", ["friendly", "terse"]);
+
+  expect(view.messages).toEqual([
+    { warn: 'omp-personality: there is no personality named "gone". Choose one of: friendly, terse.' },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ChoosePresenter(view);

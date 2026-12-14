@@ -7,4 +7,8 @@ export class ChoosePresenter implements ChooseOutput {
   chosen(name: string): void {
     this.view.info(`omp-personality: ${name} is now set for this session.`);
   }
+
+  unknown(name: string, names: readonly string[]): void {
+    this.view.warn(`omp-personality: there is no personality named "${name}". Choose one of: ${names.join(", ")}.`);
+  }
 }
