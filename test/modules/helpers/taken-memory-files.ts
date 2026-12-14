@@ -1,6 +1,6 @@
-import { NodeFileWrites } from "../../../src/modules/files/node-file-writes.ts";
+import { MemoryFiles } from "./memory-files.ts";
 
-export class TakenFileWrites extends NodeFileWrites {
+export class TakenMemoryFiles extends MemoryFiles {
   readonly removed: string[] = [];
 
   override async write(): Promise<void> {
