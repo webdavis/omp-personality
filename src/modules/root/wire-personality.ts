@@ -11,6 +11,7 @@ import { OmpContext } from "../omp-context/omp-context.ts";
 import { OmpMessageView } from "../omp-ui/omp-message-view.ts";
 import { OmpPersonalityCommand } from "../omp-ui/omp-personality-command.ts";
 import { OmpPersonalityInjector } from "../omp-ui/omp-personality-injector.ts";
+import { OmpSessionEvents } from "../omp-ui/omp-session-events.ts";
 import { OncePerSessionMessageView } from "../omp-ui/once-per-session-message-view.ts";
 import { CommandProblemPresenter } from "../presentation/command-problem-presenter.ts";
 import { ProblemPresenter } from "../presentation/problem-presenter.ts";
@@ -25,6 +26,7 @@ export function wirePersonality(
   { folders, parser, shippedFolder }: PersonalityPorts,
 ): void {
   const context = new OmpContext();
+  new OmpSessionEvents(context).register(omp);
   const currentFolder = () => context.current().cwd;
   const messages = new OmpMessageView(context);
   const problems = new ProblemPresenter(new OncePerSessionMessageView(messages));

@@ -67,6 +67,23 @@ test("/personality nonsense warns that there is no such subcommand, with the usa
   ]);
 });
 
+test("/personality completes every personality's name, the subcommand words and the scope flags, each with a hint", async () => {
+  const { omp } = makeSUT();
+  aFile(user, "terse.md", "---\ndescription: Pragmatic\n---\nShort replies.\n");
+  aFile(shipped, "friendly.md", "Warm replies.\n");
+  await omp.emit("session_start");
+
+  const completions = omp.completionsFor("personality", "");
+
+  expect(completions).toEqual([
+    { value: "friendly ", label: "friendly", description: "" },
+    { value: "terse ", label: "terse", description: "Pragmatic" },
+    { value: "show ", label: "show", description: "Show the personality in use" },
+    { value: "--project ", label: "--project", description: "This project's personality" },
+    { value: "--user ", label: "--user", description: "Your personality in every project" },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
