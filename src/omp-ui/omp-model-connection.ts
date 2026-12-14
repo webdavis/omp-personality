@@ -36,6 +36,7 @@ export class OmpModelConnection implements ModelConnection {
       { systemPrompt, messages },
       { apiKey: this.auth.apiKey, headers: this.auth.headers, signal: this.cancel.signal },
     );
+    if (reply.stopReason !== "stop") throw new Error(reply.errorMessage ?? reply.stopReason);
     return reply.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("");
   }
 

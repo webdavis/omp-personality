@@ -95,6 +95,20 @@ test("reaches no model when omp's system prompt has no personality part to swap"
   expect(completer.calls).toEqual([]);
 });
 
+test.each([
+  [{ content: [], stopReason: "error" as const, errorMessage: "Overloaded" }, "Overloaded"],
+  [{ content: [], stopReason: "aborted" as const }, "aborted"],
+  [{ content: [{ type: "text" as const, text: "A closure is" }], stopReason: "length" as const }, "length"],
+  [{ content: [], stopReason: "toolUse" as const }, "toolUse"],
+])("fails a call whose reply did not finish: %p", async (reply, reason) => {
+  const { sut, completer } = connectable();
+  completer.reply = reply;
+
+  const connection = (await sut.connect()) as ModelConnection;
+
+  await expect(connection.ask("You score replies.", "Score this.")).rejects.toThrow(reason);
+});
+
 function connectable() {
   const made = makeSUT();
   made.omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
