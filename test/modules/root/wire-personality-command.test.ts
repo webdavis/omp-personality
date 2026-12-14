@@ -25,6 +25,22 @@ test("/personality show shows the name, the file and the full text of the person
   ]);
 });
 
+test("/personality alone sums up the personality in use, every personality's name and the usage", async () => {
+  const { omp } = makeSUT();
+  aFile(user, "terse.md", "---\ndescription: Pragmatic\n---\nShort replies.\n");
+  aFile(shipped, "friendly.md", "Warm replies.\n");
+  aFile(user, "selected", "terse\n");
+
+  await omp.runCommand("personality", "");
+
+  expect(omp.notifications).toEqual([
+    {
+      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show.",
+      type: "info",
+    },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
