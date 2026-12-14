@@ -1,0 +1,55 @@
+import { beforeEach, expect, test } from "bun:test";
+import { join } from "node:path";
+import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
+import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
+import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { MemoryFiles } from "../helpers/memory-files.ts";
+import { OmpFake } from "../helpers/omp-fake.ts";
+import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
+import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
+import { StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";
+
+const user = "/home/personalities";
+const shipped = "/package/personalities";
+const project = "/repo/.omp/personalities";
+const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
+let files = new MemoryFiles();
+let editor = new ExternalEditorStub();
+
+beforeEach(() => {
+  files = new MemoryFiles();
+  editor = new ExternalEditorStub();
+  files.texts.set(join(shipped, "terse.md"), "Short replies.\n");
+});
+
+test("/personality <new name> --project, answered yes, creates it in the project from the template and chooses it", async () => {
+  const omp = await aSession();
+  omp.confirms = true;
+  editor.edits = (path) => files.texts.set(path, `${files.texts.get(path)}Arr, matey.\n`);
+
+  await omp.runCommand("personality", "pirate --project");
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(editor.opened).toEqual([["vim", join(project, "pirate.md")]]);
+  expect(omp.notifications).toEqual([
+    { text: "omp-personality: pirate is created and is now this project's personality.", type: "info" },
+  ]);
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("## Habits\nArr, matey.")] });
+  expect(turn).toMatchObject({ systemPrompt: [expect.not.stringContaining("<!--")] });
+});
+
+async function aSession(): Promise<OmpFake> {
+  const omp = new OmpFake();
+  wirePersonality(omp as never, {
+    folders: new PersonalityFoldersStub(user),
+    parser: new FrontmatterParserStub(),
+    shippedFolder: shipped,
+    reads: files,
+    writes: files,
+    painters: new StatusLinePaintersFake(),
+    pluginSettings: new PluginSettingsLoaderStub(),
+    externalEditor: editor,
+  });
+  await omp.emit("session_start");
+  return omp;
+}
