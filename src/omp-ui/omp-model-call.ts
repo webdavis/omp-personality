@@ -20,6 +20,6 @@ export class OmpModelCall implements ModelCall {
     if (!withPersonality(systemPrompt, "")) return { problem: "no personality part" };
     const auth = await modelRegistry.getApiKeyAndHeaders(model);
     if (!auth.ok) return { problem: "no auth", model: `${model.provider}/${model.id}`, reason: auth.error };
-    return new OmpModelConnection(this.completer, model, auth, systemPrompt);
+    return new OmpModelConnection(this.completer, model, auth, systemPrompt, context.ui);
   }
 }

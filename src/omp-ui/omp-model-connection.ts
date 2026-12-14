@@ -1,9 +1,12 @@
 import type { Api, Message, Model } from "@oh-my-pi/pi-ai";
+import type { ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
 import type { ModelConnection } from "../eval/model-connection.ts";
 import type { Personality } from "../personality/personality.ts";
 import { withPersonality } from "./personality-part.ts";
 import type { ModelCompleter } from "./model-completer.ts";
 import type { RequestAuth } from "./request-auth.ts";
+
+const ESCAPE = /^\x1b(\[27u)?$/;
 
 export class OmpModelConnection implements ModelConnection {
   readonly model: string;
@@ -14,8 +17,14 @@ export class OmpModelConnection implements ModelConnection {
     private readonly target: Model<Api>,
     private readonly auth: RequestAuth,
     private readonly systemPrompt: readonly string[],
+    input: Pick<ExtensionUIContext, "onTerminalInput">,
   ) {
     this.model = `${target.provider}/${target.id}`;
+    input.onTerminalInput((data) => {
+      if (!ESCAPE.test(data)) return undefined;
+      this.cancel.abort();
+      return { consume: true };
+    });
   }
 
   async ask(systemPrompt: string, message: string): Promise<string> {
@@ -41,7 +50,7 @@ export class OmpModelConnection implements ModelConnection {
   }
 
   cancelled(): boolean {
-    return false;
+    return this.cancel.signal.aborted;
   }
 
   close(): void {}

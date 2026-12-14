@@ -109,6 +109,22 @@ test.each([
   await expect(connection.ask("You score replies.", "Score this.")).rejects.toThrow(reason);
 });
 
+test.each(["\x1b", "\x1b[27u"])("cancels the calls when the user presses Esc: %p", async (escape) => {
+  const { sut, omp, completer } = connectable();
+  const connection = (await sut.connect()) as ModelConnection;
+
+  const typed = omp.terminalInputs.map((handler) => handler("a"));
+  const escaped = omp.terminalInputs.map((handler) => handler(escape));
+  await connection.ask("You score replies.", "Score this.");
+
+  expect([typed, escaped, connection.cancelled(), completer.calls[0]!.options!.signal!.aborted]).toEqual([
+    [undefined],
+    [{ consume: true }],
+    true,
+    true,
+  ]);
+});
+
 function connectable() {
   const made = makeSUT();
   made.omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
