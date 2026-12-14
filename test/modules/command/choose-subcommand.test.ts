@@ -55,6 +55,15 @@ test("saves the named personality for the scope it is given, and tells so", asyn
   expect([chooser.scopes, output.messages]).toEqual([["project"], [{ chosen: "terse", scope: "project" }]]);
 });
 
+test("tells nothing more when a listed personality cannot be chosen", async () => {
+  const output = new ChooseOutputSpy();
+  const sut = new ChooseSubcommand(new PersonalityChooserSpy(false), new PersonalityListingStub(LISTED), output);
+
+  await sut.run({ words: ["terse"], scope: "user", usage: [] });
+
+  expect(output.messages).toEqual([]);
+});
+
 function makeSUT() {
   const chooser = new PersonalityChooserSpy();
   const output = new ChooseOutputSpy();
