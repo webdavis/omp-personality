@@ -15,8 +15,4 @@ export class EvalOutputSpy implements EvalOutput {
   unknown(name: string, names: readonly string[]): void {
     this.messages.push({ unknown: name, names });
   }
-
-  badLimit(most: number): void {
-    this.messages.push({ badLimit: most });
-  }
 }

@@ -62,6 +62,17 @@ test("/personality eval terse warns, and calls no model, while omp has no model 
   ]);
 });
 
+test("/personality eval terse gives one warning, and calls no model, for a test prompts file that is not a list", async () => {
+  const omp = aSession();
+  omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
+  files.texts.set(prompts, "not json");
+
+  await omp.runCommand("personality", "eval terse");
+
+  expect(completer.calls).toEqual([]);
+  expect(omp.notifications).toEqual([{ text: expect.stringContaining(prompts), type: "warning" }]);
+});
+
 function aSession(): OmpFake {
   const omp = new OmpFake();
   wirePersonality(

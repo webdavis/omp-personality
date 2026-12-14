@@ -116,7 +116,7 @@ test("warns that there is no personality of that name to evaluate, naming the on
 test("warns that --limit must be a whole number in range, so the eval does not run", () => {
   const { sut, view } = makeSUT();
 
-  sut.badLimit(8);
+  sut.report({ problem: "bad limit", most: 8 });
 
   expect(view.messages).toEqual([
     { warn: "omp-personality: --limit must be a whole number from 1 to 8, so the eval does not run." },

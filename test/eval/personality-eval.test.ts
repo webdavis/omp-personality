@@ -112,20 +112,17 @@ test("runs nothing, and reaches no model, for a personality the store cannot giv
   expect([outcome, listener.started, connection.calls]).toEqual([{ problem: "unavailable" }, [], []]);
 });
 
-test("gives how many test prompts there are to evaluate with", () => {
-  const { sut } = makeSUT(new ModelConnectionFake());
+test.each([0, 4, 2.5, Number.NaN])(
+  "runs nothing for a limit of %p, giving how many test prompts there are",
+  async (limit) => {
+    const connection = new ModelConnectionFake();
+    const { sut, listener } = makeSUT(connection);
 
-  expect(sut.size()).toBe(3);
-});
+    const outcome = await sut.run("terse", limit, listener);
 
-test.each([0, 4])("runs nothing for a limit of %p, giving how many test prompts there are", async (limit) => {
-  const connection = new ModelConnectionFake();
-  const { sut, listener } = makeSUT(connection);
-
-  const outcome = await sut.run("terse", limit, listener);
-
-  expect([outcome, listener.started, connection.calls]).toEqual([{ problem: "bad limit", most: 3 }, [], []]);
-});
+    expect([outcome, listener.started, connection.calls]).toEqual([{ problem: "bad limit", most: 3 }, [], []]);
+  },
+);
 
 test.each([
   [PROMPTS, 3],

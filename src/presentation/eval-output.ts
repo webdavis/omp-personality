@@ -4,5 +4,4 @@ import type { EvalOutcome } from "../eval/eval-outcome.ts";
 export interface EvalOutput extends EvalListener {
   report(outcome: EvalOutcome): void;
   unknown(name: string, names: readonly string[]): void;
-  badLimit(most: number): void;
 }

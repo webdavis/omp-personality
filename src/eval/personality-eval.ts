@@ -19,17 +19,13 @@ export class PersonalityEval implements Evaluator {
     private readonly prompts: TestPrompts,
   ) {}
 
-  size(): number {
-    return this.prompts.list().length;
-  }
-
   async run(name: string, wanted: number | undefined, listener: EvalListener): Promise<EvalOutcome> {
     const personality = await this.store.retrieve(name);
     if (!personality) return { problem: "unavailable" };
     const all = this.prompts.list();
     if (all.length === 0) return { problem: "no prompts" };
     const limit = wanted ?? Math.min(DEFAULT_LIMIT, all.length);
-    if (limit < 1 || limit > all.length) return { problem: "bad limit", most: all.length };
+    if (!Number.isInteger(limit) || limit < 1 || limit > all.length) return { problem: "bad limit", most: all.length };
     const prompts = all.slice(0, limit);
     const connection = await this.model.connect();
     if ("problem" in connection) return connection;

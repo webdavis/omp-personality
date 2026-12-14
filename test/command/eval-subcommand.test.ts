@@ -9,12 +9,12 @@ import { PersonalityListingStub } from "../helpers/personality-listing-stub.ts";
 const TERSE = { name: "terse", description: "Pragmatic", place: "shipped" as const, path: "/package/terse.md" };
 const OUTCOME = { problem: "no model" } as const;
 
-test("evaluates the named personality over 5 test prompts, telling progress and the outcome through the output", async () => {
+test("evaluates the named personality with no limit, telling progress and the outcome through the output", async () => {
   const { sut, evaluator, output } = makeSUT();
 
   await sut.run({ words: ["terse"], scope: undefined, usage: [] });
 
-  expect(evaluator.runs).toEqual([["terse", 5, output]]);
+  expect(evaluator.runs).toEqual([["terse", undefined, output]]);
   expect(output.messages).toEqual([{ report: OUTCOME }]);
 });
 
@@ -27,19 +27,19 @@ test("evaluates over as many test prompts as --limit gives", async () => {
 });
 
 test.each([
-  [["terse", "--limit", "0"]],
-  [["terse", "--limit", "9"]],
-  [["terse", "--limit", "2.5"]],
-  [["terse", "--limit", "two"]],
-  [["terse", "--limit"]],
-  [["terse", "--fast", "3"]],
-  [["terse", "3"]],
-])("runs nothing, warning about --limit, for %p", async (words) => {
-  const { sut, evaluator, output } = makeSUT();
+  [["terse", "--limit", "0"], 0],
+  [["terse", "--limit", "9"], 9],
+  [["terse", "--limit", "2.5"], Number.NaN],
+  [["terse", "--limit", "two"], Number.NaN],
+  [["terse", "--limit"], Number.NaN],
+  [["terse", "--fast", "3"], Number.NaN],
+  [["terse", "3"], Number.NaN],
+])("leaves the eval to judge the limit of %p, passing it %p", async (words, limit) => {
+  const { sut, evaluator } = makeSUT();
 
   await sut.run({ words, scope: undefined, usage: [] });
 
-  expect([evaluator.runs, output.messages]).toEqual([[], [{ badLimit: 8 }]]);
+  expect(evaluator.runs.map(([, given]) => given)).toEqual([limit]);
 });
 
 test("runs nothing, warning with the names there are, for a name with no personality", async () => {
@@ -57,7 +57,7 @@ test("completes the names of the personalities, with their description and place
 });
 
 function makeSUT() {
-  const evaluator = new EvaluatorStub(8, OUTCOME);
+  const evaluator = new EvaluatorStub(OUTCOME);
   const output = new EvalOutputSpy();
   const sut = new EvalSubcommand(new PersonalityListingStub([TERSE]), evaluator, output, new CommandHints());
   trackForMemoryLeaks(sut, "EvalSubcommand");

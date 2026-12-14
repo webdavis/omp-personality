@@ -6,8 +6,6 @@ import type { PersonalityListing } from "./personality-listing.ts";
 import type { Subcommand } from "./subcommand.ts";
 import type { SubcommandInput } from "./subcommand-input.ts";
 
-const DEFAULT_LIMIT = 5;
-
 export class EvalSubcommand implements Subcommand {
   readonly word = "eval";
   readonly takesScope = false;
@@ -25,9 +23,7 @@ export class EvalSubcommand implements Subcommand {
     const [name = "", ...rest] = words;
     const names = this.listing.list().map((each) => each.name);
     if (!names.includes(name)) return this.output.unknown(name, names);
-    const most = this.evaluator.size();
-    const limit = rest.length === 0 ? Math.min(DEFAULT_LIMIT, most) : limitOf(rest);
-    if (limit === undefined || limit < 1 || limit > most) return this.output.badLimit(most);
+    const limit = rest.length === 0 ? undefined : limitOf(rest);
     this.output.report(await this.evaluator.run(name, limit, this.output));
   }
 
@@ -38,7 +34,7 @@ export class EvalSubcommand implements Subcommand {
   }
 }
 
-function limitOf([option, count, ...rest]: string[]): number | undefined {
-  if (option !== "--limit" || count === undefined || rest.length > 0 || !/^\d+$/.test(count)) return undefined;
+function limitOf([option, count, ...rest]: string[]): number {
+  if (option !== "--limit" || count === undefined || rest.length > 0 || !/^\d+$/.test(count)) return Number.NaN;
   return Number(count);
 }
