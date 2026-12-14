@@ -39,6 +39,15 @@ test("passes over the folder's personalities that claim no models, and its other
   expect(claims).toEqual([{ name: "claude", models: ["anthropic/claude-*"] }]);
 });
 
+test("lists the claims of the project's personalities in the current folder", () => {
+  const { sut } = makeSUT("project");
+  files.texts.set("/repo/.omp/personalities/claude.md", '---\nmodels: ["anthropic/claude-*"]\n---\nClaude replies.\n');
+
+  const claims = sut.claims();
+
+  expect(claims).toEqual([{ name: "claude", models: ["anthropic/claude-*"] }]);
+});
+
 function makeSUT(scope: Scope = "user") {
   const problems = new ProblemReporterSpy();
   const sut = new FileModelLists(

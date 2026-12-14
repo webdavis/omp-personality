@@ -18,7 +18,7 @@ export class FileModelLists implements ModelLists {
   ) {}
 
   claims(): ModelClaim[] {
-    const folder = this.folders.user();
+    const folder = this.scope === "project" ? this.folders.project(this.currentFolder()) : this.folders.user();
     return this.reads
       .list(folder)
       .filter((file) => file.endsWith(".md"))
