@@ -1,3 +1,4 @@
+import type { Scope } from "../personality/scope.ts";
 import type { CreateOutput } from "./create-output.ts";
 import type { MessageView } from "./message-view.ts";
 import type { Question } from "./question.ts";
@@ -18,11 +19,21 @@ const TEMPLATE = [
   "",
 ].join("\n");
 
+const CHOSEN_FOR = {
+  session: "set for this session",
+  project: "this project's personality",
+  user: "your personality in every project",
+};
+
 export class CreatePresenter implements CreateOutput {
   constructor(private readonly view: MessageView) {}
 
   template(): string {
     return TEMPLATE;
+  }
+
+  created(name: string, scope?: Scope): void {
+    this.view.info(`omp-personality: ${name} is created and is now ${CHOSEN_FOR[scope ?? "session"]}.`);
   }
 
   notCreated(name: string): void {
