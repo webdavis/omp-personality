@@ -78,6 +78,21 @@ test("clears the project's saved personality, telling what changed", async () =>
   expect([changed, session.pauses]).toEqual(["unchanged", []]);
 });
 
+test("clears the user's saved personality, telling what changed", async () => {
+  const session = new ScopeWritesSpy();
+  const sut = new PersonalitySetter(
+    new PersonalityStoreStub([TERSE]),
+    new PersonalitySelectorStub(TERSE),
+    session,
+    new ScopeWritesSpy(),
+    new ScopeWritesSpy("failed"),
+  );
+
+  const changed = await sut.off("user");
+
+  expect([changed, session.pauses]).toEqual(["failed", []]);
+});
+
 function makeSUT() {
   const session = new ScopeWritesSpy();
   const project = new ScopeWritesSpy();

@@ -22,6 +22,7 @@ export class PersonalitySetter {
 
   async off(scope?: Scope): Promise<Change> {
     if (scope === "project") return this.project.clear();
+    if (scope === "user") return this.user.clear();
     this.session.pause((await this.selector.select())?.name);
     return "changed";
   }
