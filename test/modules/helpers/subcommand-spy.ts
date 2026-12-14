@@ -5,6 +5,7 @@ import type { SubcommandInput } from "../../../src/command/subcommand-input.ts";
 export class SubcommandSpy implements Subcommand {
   readonly inputs: SubcommandInput[] = [];
   takesName = false;
+  options: readonly string[] | undefined;
 
   constructor(
     readonly word: string,

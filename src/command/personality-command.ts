@@ -58,9 +58,9 @@ export class PersonalityCommand {
   private usage(): UsageEntry[] {
     const flags = this.line.flags.map(({ flag }) => flag);
     return [
-      ...this.subcommands.map(({ word, takesScope, takesName }) => ({
+      ...this.subcommands.map(({ word, takesScope, takesName, options }) => ({
         word,
-        flags: takesScope ? flags : [],
+        flags: takesScope ? flags : (options ?? []),
         ...(takesName && { takesName }),
       })),
       { word: undefined, flags: this.fallback.takesScope ? flags : [] },

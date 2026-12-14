@@ -217,6 +217,23 @@ test("marks a subcommand that takes a name in the usage", async () => {
   expect(fallback.inputs.map(({ usage }) => usage[0])).toEqual([{ word: "edit", flags: [], takesName: true }]);
 });
 
+test("lists a subcommand's own options in the usage", async () => {
+  const fallback = new SubcommandSpy("");
+  const evaluate = new SubcommandSpy("eval");
+  evaluate.options = ["--limit <n>"];
+  const sut = new PersonalityCommand(
+    [evaluate],
+    fallback,
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
+
+  await sut.run("terse");
+
+  expect(fallback.inputs.map(({ usage }) => usage[0])).toEqual([{ word: "eval", flags: ["--limit <n>"] }]);
+});
+
 test("completes what the subcommand offers after its word, once", () => {
   const edit = new SubcommandSpy("edit", false, [
     { label: "friendly", hint: "Warm" },
