@@ -236,7 +236,7 @@ scripts. If necessary, it also logs in to GitHub.
 ### Commands
 
 ```bash
-bun run test               # runs the unit and integration tests in test/modules, in memory
+bun run test               # runs the tests in test, except test/omp, in memory
 bun run test:omp           # runs the contract tests in test/omp, which load omp
 bun run load:check         # loads the packed extension in the compiled omp on your PATH
 bun run typechecker        # runs the TypeScript type-checker on each module project

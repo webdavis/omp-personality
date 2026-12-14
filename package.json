@@ -57,7 +57,7 @@
   },
   "scripts": {
     "setup": "bun install && brew install actionlint zizmor shellcheck shfmt && (gh auth status >/dev/null 2>&1 || gh auth login)",
-    "test": "bun test test/modules --timeout=50",
+    "test": "bun test test --path-ignore-patterns='test/omp/**' --timeout=50",
     "typechecker": "tsc -b tsconfig.modules.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -17,6 +17,6 @@
     { "path": "src/omp-session" },
     { "path": "src/omp-ui" },
     { "path": "src/root" },
-    { "path": "test/modules" }
+    { "path": "test" }
   ]
 }
