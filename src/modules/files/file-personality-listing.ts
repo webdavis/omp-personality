@@ -6,8 +6,7 @@ import type { Place } from "../command/place.ts";
 import type { ProblemReporter } from "../personality/problem-reporter.ts";
 import type { FrontmatterParser } from "./frontmatter-parser.ts";
 import type { PersonalityFolders } from "./personality-folders.ts";
-
-const PERSONALITY_NAME = /^[a-z0-9][a-z0-9-]*$/;
+import { PERSONALITY_NAME } from "./personality-name.ts";
 
 export class FilePersonalityListing implements PersonalityListing {
   constructor(

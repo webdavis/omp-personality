@@ -5,8 +5,7 @@ import type { ProblemReporter } from "../personality/problem-reporter.ts";
 import type { PersonalityStore } from "../selection/personality-store.ts";
 import type { FrontmatterParser } from "./frontmatter-parser.ts";
 import type { PersonalityFolders } from "./personality-folders.ts";
-
-const PERSONALITY_NAME = /^[a-z0-9][a-z0-9-]*$/;
+import { PERSONALITY_NAME } from "./personality-name.ts";
 
 export class FilePersonalityStore implements PersonalityStore {
   constructor(
