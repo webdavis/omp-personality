@@ -28,7 +28,7 @@ export class FilePersonalityStore implements PersonalityStore {
       if (text === undefined) continue;
       try {
         const { fields, body } = this.parser.parse(text);
-        return { name, instructions: body.trim(), reminder: reminderOf(fields) };
+        return { name, path, instructions: body.trim(), reminder: reminderOf(fields) };
       } catch (error) {
         this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
       }

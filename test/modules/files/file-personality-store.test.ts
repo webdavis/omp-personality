@@ -21,7 +21,22 @@ test("retrieves the user's personality file of that name: the body as instructio
 
   const personality = await sut.retrieve("terse");
 
-  expect(personality).toEqual({ name: "terse", instructions: "Short replies.", reminder: "Keep it short." });
+  expect(personality).toEqual({
+    name: "terse",
+    path: join(user, "terse.md"),
+    instructions: "Short replies.",
+    reminder: "Keep it short.",
+  });
+});
+
+test("gives the path of the file it retrieves, past a malformed one of the same name", async () => {
+  const { sut } = makeSUT();
+  aFile(join(project, ".omp", "personalities"), "terse.md", "---\na misplaced line\n---\nThe project's terse.");
+  aFile(shipped, "terse.md", "The shipped terse.");
+
+  const personality = await sut.retrieve("terse");
+
+  expect(personality?.path).toBe(join(shipped, "terse.md"));
 });
 
 test("prefers the project's personality file to the user's", async () => {
