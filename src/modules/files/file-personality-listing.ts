@@ -1,0 +1,43 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { ListedPersonality } from "../command/listed-personality.ts";
+import type { PersonalityListing } from "../command/personality-listing.ts";
+import type { Place } from "../command/place.ts";
+import type { ProblemReporter } from "../personality/problem-reporter.ts";
+import type { FrontmatterParser } from "./frontmatter-parser.ts";
+import type { PersonalityFolders } from "./personality-folders.ts";
+
+export class FilePersonalityListing implements PersonalityListing {
+  constructor(
+    private readonly currentFolder: () => string,
+    private readonly folders: PersonalityFolders,
+    private readonly shippedFolder: string,
+    private readonly parser: FrontmatterParser,
+    private readonly reporter: ProblemReporter,
+  ) {}
+
+  list(): ListedPersonality[] {
+    const places: [Place, string][] = [
+      ["project", this.folders.project(this.currentFolder())],
+      ["user", this.folders.user()],
+      ["shipped", this.shippedFolder],
+    ];
+    return places.flatMap(([place, folder]) => this.listIn(place, folder));
+  }
+
+  private listIn(place: Place, folder: string): ListedPersonality[] {
+    return namesIn(folder).map((file) => {
+      const path = join(folder, file);
+      const { fields } = this.parser.parse(readFileSync(path, "utf8"));
+      return { name: file.slice(0, -".md".length), description: fields.description as string, place, path };
+    });
+  }
+}
+
+function namesIn(folder: string): string[] {
+  try {
+    return readdirSync(folder);
+  } catch {
+    return [];
+  }
+}
