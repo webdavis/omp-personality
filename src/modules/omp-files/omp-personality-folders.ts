@@ -10,6 +10,6 @@ export class OmpPersonalityFolders implements PersonalityFolders {
   }
 
   user(): string {
-    return "";
+    return resolve(this.omp.getAgentDir(), "personalities");
   }
 }

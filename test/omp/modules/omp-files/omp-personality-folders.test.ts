@@ -16,6 +16,18 @@ test(
   LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST,
 );
 
+test(
+  "finds the user's personalities in omp's agent folder",
+  async () => {
+    const { sut, ompPaths } = await makeSUT();
+
+    const folder = sut.user();
+
+    expect(folder).toBe(join(ompPaths.getAgentDir(), "personalities"));
+  },
+  LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST,
+);
+
 async function makeSUT() {
   const ompPaths = await import("@oh-my-pi/pi-utils");
   return { sut: new OmpPersonalityFolders(ompPaths), ompPaths };
