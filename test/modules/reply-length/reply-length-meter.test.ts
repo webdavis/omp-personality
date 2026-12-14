@@ -33,6 +33,12 @@ test("averages only the last replies it is asked over", () => {
   expect(sut.average(2)).toBe(2);
 });
 
+test("gives no average before any reply", () => {
+  const sut = makeSUT();
+
+  expect(sut.average(5)).toBeUndefined();
+});
+
 function makeSUT() {
   const sut = new ReplyLengthMeter();
   trackForMemoryLeaks(sut, "ReplyLengthMeter");
