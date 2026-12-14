@@ -23,7 +23,8 @@ export class PickSubcommand implements Subcommand {
   async run({ usage }: SubcommandInput): Promise<void> {
     const inUse = (await this.selector.select())?.name;
     const picked = await this.picker.pick(this.rows.menuOf(this.listing.list(), inUse));
-    if (typeof picked === "object" && "choose" in picked)
-      await this.choose.run({ words: [picked.choose], scope: undefined, usage });
+    if (typeof picked !== "object") return;
+    if ("choose" in picked) return this.choose.run({ words: [picked.choose], scope: undefined, usage });
+    await this.off.run({ words: [], scope: undefined, usage });
   }
 }

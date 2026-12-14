@@ -21,6 +21,14 @@ test("opens the picker on the personalities, the one in use marked, and chooses 
   expect(choose.inputs).toEqual([{ words: ["terse"], scope: undefined, usage: [] }]);
 });
 
+test("turns the personality off when omp's own is picked", async () => {
+  const { sut, choose, off } = makeSUT({ off: true });
+
+  await sut.run(INPUT);
+
+  expect([choose.inputs, off.inputs]).toEqual([[], [{ words: [], scope: undefined, usage: [] }]]);
+});
+
 function makeSUT(picked: Picked) {
   const rows = new PickerRowsSpy();
   const picker = new PickerStub(picked);
