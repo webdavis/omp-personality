@@ -2,6 +2,7 @@ import type { Personality } from "../personality/personality.ts";
 import { wordsIn } from "../reply-length/words-in.ts";
 import type { PersonalityStore } from "../selection/personality-store.ts";
 import { REVIEW_INSTRUCTIONS, SCORE_INSTRUCTIONS } from "./eval-instructions.ts";
+import type { Evaluator } from "./evaluator.ts";
 import type { EvalListener } from "./eval-listener.ts";
 import type { EvalOutcome } from "./eval-outcome.ts";
 import type { EvalResult } from "./eval-result.ts";
@@ -9,12 +10,16 @@ import type { ModelCall } from "./model-call.ts";
 import type { ModelConnection } from "./model-connection.ts";
 import type { TestPrompts } from "./test-prompts.ts";
 
-export class PersonalityEval {
+export class PersonalityEval implements Evaluator {
   constructor(
     private readonly store: PersonalityStore,
     private readonly model: ModelCall,
     private readonly prompts: TestPrompts,
   ) {}
+
+  size(): number {
+    return this.prompts.list().length;
+  }
 
   async run(name: string, limit: number, listener: EvalListener): Promise<EvalOutcome> {
     const personality = await this.store.retrieve(name);

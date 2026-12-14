@@ -112,6 +112,12 @@ test("runs nothing, and reaches no model, for a personality the store cannot giv
   expect([outcome, listener.started, connection.calls]).toEqual([{ problem: "unavailable" }, [], []]);
 });
 
+test("gives how many test prompts there are to evaluate with", () => {
+  const { sut } = makeSUT(new ModelConnectionFake());
+
+  expect(sut.size()).toBe(3);
+});
+
 function makeSUT(connection: ModelConnectionFake | ConnectProblem) {
   const listener = new EvalListenerSpy();
   const sut = new PersonalityEval(
