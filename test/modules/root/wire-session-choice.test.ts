@@ -105,6 +105,18 @@ test("/personality with an unknown name warns with the names to choose from and 
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
 });
 
+test("/personality with a name that breaks the name rule gives one warning", async () => {
+  const { omp } = makeSUT();
+  aFile(shipped, "terse.md", "Short replies.\n");
+  await omp.emit("session_start");
+
+  await omp.runCommand("personality", "Bad");
+
+  expect(omp.notifications).toEqual([
+    { text: 'omp-personality: there is no personality named "Bad". Choose one of: terse.', type: "warning" },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
