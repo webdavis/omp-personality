@@ -25,6 +25,14 @@ test("hands over omp's context of the /personality run", async () => {
   expect(context.current().cwd).toBe("/elsewhere");
 });
 
+test("completes /personality with each completion's hint as omp's description", () => {
+  const { omp } = makeSUT();
+
+  const completions = omp.completionsFor("personality", "sh");
+
+  expect(completions).toEqual([{ value: "show ", label: "show", description: "Show the personality in use" }]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
