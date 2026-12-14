@@ -82,6 +82,15 @@ test("shows the shortest label when none fits", () => {
   expect(omp.status).toBe("<accent>p: t</accent>");
 });
 
+test("gives omp's status line painters back when omp ends the session", async () => {
+  const { sut, omp, room } = makeSUT();
+  sut.show({ labels: LABELS, color: "accent" });
+
+  await omp.emit("session_shutdown");
+
+  expect(room.messages).toEqual(["watch", "stopWatching"]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
@@ -89,6 +98,7 @@ function makeSUT() {
   const room = new RoomSpy();
   const problems = new ProblemReporterSpy();
   const sut = new OmpStatusView(context, room, problems);
+  sut.register(omp as never);
   trackForMemoryLeaks(sut, "OmpStatusView");
   return { sut, omp, room, problems };
 }

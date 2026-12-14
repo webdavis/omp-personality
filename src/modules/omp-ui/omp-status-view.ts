@@ -1,3 +1,4 @@
+import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import type { OmpContext } from "../omp-context/omp-context.ts";
 import type { ProblemReporter } from "../personality/problem-reporter.ts";
 import type { StatusChip } from "../presentation/status-chip.ts";
@@ -18,6 +19,12 @@ export class OmpStatusView implements StatusView {
     private readonly room: Room,
     private readonly reporter: ProblemReporter,
   ) {}
+
+  register(omp: Pick<ExtensionAPI, "on">): void {
+    omp.on("session_shutdown", () => {
+      this.room.stopWatching();
+    });
+  }
 
   show(chip: StatusChip): void {
     this.chip = chip;
