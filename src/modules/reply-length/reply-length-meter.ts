@@ -5,7 +5,8 @@ export class ReplyLengthMeter {
     this.lengths.push(reply.split(/\s+/).filter(Boolean).length);
   }
 
-  average(_over: number): number | undefined {
-    return Math.round(this.lengths.reduce((sum, length) => sum + length, 0) / this.lengths.length);
+  average(over: number): number | undefined {
+    const last = this.lengths.slice(-over);
+    return Math.round(last.reduce((sum, length) => sum + length, 0) / last.length);
   }
 }
