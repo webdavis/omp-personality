@@ -1,6 +1,7 @@
 import type { CommandProblemOutput } from "../presentation/command-problem-output.ts";
 import type { UsageEntry } from "../presentation/usage-entry.ts";
 import type { CommandLine } from "./command-line.ts";
+import type { Completion } from "./completion.ts";
 import type { Fallback } from "./fallback.ts";
 import type { Subcommand } from "./subcommand.ts";
 
@@ -22,6 +23,12 @@ export class PersonalityCommand {
     const scope = flag?.scope;
     if (!subcommand) return this.fallback.run({ words, scope, usage });
     await subcommand.run({ words: rest, scope, usage });
+  }
+
+  completions(prefix: string): Completion[] {
+    return this.subcommands
+      .filter(({ word }) => word !== "" && word.startsWith(prefix))
+      .map(({ word, hint }) => ({ label: word, hint }));
   }
 
   private usage(): UsageEntry[] {

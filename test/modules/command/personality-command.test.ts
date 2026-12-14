@@ -54,6 +54,14 @@ test("hands the scope to a subcommand that takes one, and lists the scope flags 
   ]);
 });
 
+test("completes the subcommand words that start with what is typed", () => {
+  const { sut } = makeSUT();
+
+  const completions = sut.completions("sh");
+
+  expect(completions).toEqual([{ label: "show", hint: "Show the personality in use" }]);
+});
+
 function makeSUT() {
   const summary = new SubcommandSpy("");
   const show = new SubcommandSpy("show", "Show the personality in use");
