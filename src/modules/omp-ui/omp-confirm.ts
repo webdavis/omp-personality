@@ -5,7 +5,9 @@ import type { Question } from "../presentation/question.ts";
 export class OmpConfirm implements Confirm {
   constructor(private readonly context: OmpContext) {}
 
-  ask({ title, message }: Question): Promise<boolean | "no screen"> {
-    return this.context.current().ui.confirm(title, message);
+  async ask({ title, message }: Question): Promise<boolean | "no screen"> {
+    const { hasUI, ui } = this.context.current();
+    if (!hasUI) return "no screen";
+    return ui.confirm(title, message);
   }
 }
