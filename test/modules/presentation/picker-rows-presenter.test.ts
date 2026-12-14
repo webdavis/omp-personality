@@ -25,6 +25,20 @@ test("offers each personality with its description and where it lives, then omp'
   });
 });
 
+test("marks the personality in use", () => {
+  const sut = makeSUT();
+
+  const menu = sut.menuOf(
+    [
+      { name: "friendly", description: undefined, place: "user" },
+      { name: "terse", description: undefined, place: "user" },
+    ],
+    "terse",
+  );
+
+  expect(menu.rows.map(({ label }) => label)).toEqual(["friendly", "terse (in use)", "omp's own personality"]);
+});
+
 function makeSUT() {
   const sut = new PickerRowsPresenter();
   trackForMemoryLeaks(sut, "PickerRowsPresenter");
