@@ -52,6 +52,14 @@ test("gives back the personality in use before off, recording it, when the sessi
   expect([resumed, history.choices.at(-1)]).toEqual(["terse", { name: "terse" }]);
 });
 
+test("gives back nothing, recording nothing, when the session resumes without being off", () => {
+  const { sut, history } = makeSUT([{ name: "terse" }]);
+
+  const resumed = sut.resume();
+
+  expect([resumed, history.choices]).toEqual([undefined, [{ name: "terse" }]]);
+});
+
 function makeSUT(choices: RecordedChoice[] = []) {
   const history = new SessionHistoryFake(choices);
   const sut = new SessionPersonalityScope(history);
