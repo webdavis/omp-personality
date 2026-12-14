@@ -63,6 +63,16 @@ test("warns that a file cannot be written, so nothing changes", () => {
   ]);
 });
 
+test("warns that a personalities folder cannot be read, so its personalities are skipped", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "unreadable folder", path: "/user", reason: "EACCES" });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: /user cannot be read, so its personalities are skipped: EACCES" },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);
