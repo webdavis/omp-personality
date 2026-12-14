@@ -11,6 +11,7 @@
     { "path": "../selection" },
     { "path": "../saved-scope" },
     { "path": "../presentation" },
+    { "path": "../command" },
     { "path": "../files" },
     { "path": "../omp-files" },
     { "path": "../omp-context" },

@@ -1,0 +1,42 @@
+import { afterEach, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
+import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { OmpFake } from "../helpers/omp-fake.ts";
+import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
+
+const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
+const user = join(scratch, "user");
+const shipped = join(scratch, "shipped");
+
+afterEach(() => rmSync(scratch, { recursive: true, force: true }));
+
+test("/personality show shows the name, the file and the full text of the personality the user selected", async () => {
+  const { omp } = makeSUT();
+  aFile(user, "terse.md", "---\ndescription: Pragmatic\nreminder: Keep it short.\n---\nShort replies.\n");
+  aFile(user, "selected", "terse\n");
+
+  await omp.runCommand("personality", "show");
+
+  expect(omp.notifications).toEqual([
+    { text: `omp-personality: terse is in use, from ${join(user, "terse.md")}:\n\nShort replies.`, type: "info" },
+  ]);
+});
+
+function aFile(folder: string, name: string, text: string): void {
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, name), text);
+}
+
+function makeSUT() {
+  const omp = new OmpFake();
+  omp.cwd = join(scratch, "repo");
+  wirePersonality(omp as never, {
+    folders: new PersonalityFoldersStub(user),
+    parser: new FrontmatterParserStub(),
+    shippedFolder: shipped,
+  });
+  return { omp };
+}
