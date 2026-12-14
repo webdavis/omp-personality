@@ -1,0 +1,32 @@
+import { expect, test } from "bun:test";
+import { OmpPersonalityInjector } from "../../../src/modules/omp-ui/omp-personality-injector.ts";
+import type { Personality } from "../../../src/modules/personality/personality.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { OmpFake } from "../helpers/omp-fake.ts";
+import { PersonalitySelectorStub } from "../helpers/personality-selector-stub.ts";
+import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
+
+const BEFORE = "You are omp's trusted coding assistant.\n\n# Engineering\n- Correctness, then maintainability.\n\n";
+const AFTER = "\n\n⁂ Runtime\n# Skills & Rules\n- a skill";
+const OMP_PROMPT = [
+  `${BEFORE}# Personality\nEvidence-first terse engineer.\n\n# Tone\n- Fragments.${AFTER}`,
+  "the next part",
+];
+const TERSE: Personality = { name: "terse", instructions: "Short replies." };
+
+test("puts the selected personality's instructions in place of the personality part of omp's instructions", async () => {
+  const { omp } = makeSUT(TERSE);
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(result).toEqual({ systemPrompt: [`${BEFORE}# Personality\nShort replies.${AFTER}`, "the next part"] });
+});
+
+function makeSUT(selected: Personality | undefined) {
+  const omp = new OmpFake();
+  const reporter = new ProblemReporterSpy();
+  const sut = new OmpPersonalityInjector(new PersonalitySelectorStub(selected), reporter);
+  sut.register(omp as never);
+  trackForMemoryLeaks(sut, "OmpPersonalityInjector");
+  return { sut, omp, reporter };
+}
