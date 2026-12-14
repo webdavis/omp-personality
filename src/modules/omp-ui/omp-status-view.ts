@@ -24,7 +24,7 @@ export class OmpStatusView implements StatusView {
     this.watchTheRoom();
     const { labels, color } = chip;
     const { ui } = this.context.current();
-    const shown = labels[this.fits.indexOf(true)] ?? labels[0]!;
+    const shown = this.fits.length === 0 ? labels[0]! : (labels[this.fits.indexOf(true)] ?? labels.at(-1)!);
     this.offered = { shown, chips: labels };
     ui.setStatus(KEY, ui.theme.fg(this.known(color), shown));
   }

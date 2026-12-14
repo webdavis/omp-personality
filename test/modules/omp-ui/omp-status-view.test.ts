@@ -73,6 +73,15 @@ test("offers the room nothing, and stays hidden when it lays out the status line
   expect([omp.status, room.offeredChips()]).toEqual([undefined, undefined]);
 });
 
+test("shows the shortest label when none fits", () => {
+  const { sut, omp, room } = makeSUT();
+  sut.show({ labels: LABELS, color: "accent" });
+
+  room.layOut([false, false, false]);
+
+  expect(omp.status).toBe("<accent>p: t</accent>");
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
