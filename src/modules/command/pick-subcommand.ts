@@ -20,9 +20,11 @@ export class PickSubcommand implements Subcommand {
     private readonly summary: Fallback,
   ) {}
 
-  async run({ usage }: SubcommandInput): Promise<void> {
+  async run(input: SubcommandInput): Promise<void> {
+    const { usage } = input;
     const inUse = (await this.selector.select())?.name;
     const picked = await this.picker.pick(this.rows.menuOf(this.listing.list(), inUse));
+    if (picked === "no screen") return this.summary.run(input);
     if (typeof picked !== "object") return;
     if ("choose" in picked) return this.choose.run({ words: [picked.choose], scope: undefined, usage });
     await this.off.run({ words: [], scope: undefined, usage });

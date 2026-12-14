@@ -29,6 +29,14 @@ test("turns the personality off when omp's own is picked", async () => {
   expect([choose.inputs, off.inputs]).toEqual([[], [{ words: [], scope: undefined, usage: [] }]]);
 });
 
+test("gives the summary when omp has no screen to open the picker on", async () => {
+  const { sut, summary, choose, off } = makeSUT("no screen");
+
+  await sut.run(INPUT);
+
+  expect([summary.inputs, choose.inputs, off.inputs]).toEqual([[INPUT], [], []]);
+});
+
 function makeSUT(picked: Picked) {
   const rows = new PickerRowsSpy();
   const picker = new PickerStub(picked);
