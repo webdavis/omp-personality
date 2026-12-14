@@ -16,6 +16,15 @@ test("runs /personality with the words typed after it", async () => {
   expect(show.inputs.map(({ words }) => words)).toEqual([["terse"]]);
 });
 
+test("hands over omp's context of the /personality run", async () => {
+  const { omp, context } = makeSUT();
+  omp.cwd = "/elsewhere";
+
+  await omp.runCommand("personality", "show");
+
+  expect(context.current().cwd).toBe("/elsewhere");
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();

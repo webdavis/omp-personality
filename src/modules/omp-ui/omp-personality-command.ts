@@ -10,7 +10,10 @@ export class OmpPersonalityCommand {
 
   register(omp: Pick<ExtensionAPI, "registerCommand">): void {
     omp.registerCommand("personality", {
-      handler: (args) => this.command.run(args),
+      handler: (args, ctx) => {
+        this.context.update(ctx);
+        return this.command.run(args);
+      },
     });
   }
 }
