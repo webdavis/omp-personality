@@ -37,6 +37,17 @@ test("/personality alone opens the picker, and the personality picked applies to
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
 });
 
+test("a cancelled picker changes nothing", async () => {
+  const omp = await aSession();
+  await omp.runCommand("personality", "terse");
+
+  await omp.runCommand("personality", "");
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(omp.notifications).toHaveLength(1);
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
+});
+
 async function aSession(): Promise<OmpFake> {
   const omp = new OmpFake();
   wirePersonality(omp as never, {
