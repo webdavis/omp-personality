@@ -185,14 +185,26 @@ test("keeps a malformed file already at the new personality's path, reporting it
 });
 
 test.each([
-  ["Arr.\n", true],
-  [" \n\n", true],
-  ["Arr, matey.\n", false],
-])("tells whether a new personality is left as the template or empty: %p", (text, untouched) => {
+  ["Arr.\n", "untouched"],
+  [" \n\n", "untouched"],
+  ["Arr, matey.\n", "valid"],
+  ["---\na misplaced line\n---\nArr, matey.\n", "invalid"],
+])("tells whether a new personality is left as the template or empty, or else well formed: %p", (text, reviewed) => {
   const { sut } = makeSUT();
   files.texts.set("/home/personalities/pirate.md", text);
 
-  expect(sut.untouched("/home/personalities/pirate.md", "Arr.\n")).toBe(untouched);
+  expect<string>(sut.review("/home/personalities/pirate.md", "Arr.\n")).toBe(reviewed);
+});
+
+test("warns, without failing, that a new personality gone after the editor cannot be read", () => {
+  const { sut, problems } = makeSUT();
+
+  const reviewed = sut.review("/home/personalities/pirate.md", "Arr.\n");
+
+  expect([reviewed, problems.problems]).toEqual([
+    "invalid",
+    [{ kind: "unreadable file", path: "/home/personalities/pirate.md", reason: "ENOENT" }],
+  ]);
 });
 
 test("removes a personality that is not created", async () => {

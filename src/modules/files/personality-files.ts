@@ -34,6 +34,7 @@ export class PersonalityFiles {
         file: {
           name,
           path,
+          text,
           body,
           description: descriptionOf(fields),
           reminder: reminderOf(fields),

@@ -21,14 +21,15 @@ export class CreateSubcommand {
     const template = this.output.template();
     const path = await this.files.create(name, scope, template);
     if (path === undefined) return true;
-    if (!(await this.editor.open(path)) || this.files.untouched(path, template)) {
+    const closed = await this.editor.open(path);
+    const edited = this.files.review(path, template);
+    if (edited === "untouched") {
       await this.files.remove(path);
       this.output.notCreated(name);
       return true;
     }
-    if (!this.files.check(path)) return true;
-    await this.chooser.choose(name, scope);
-    this.output.created(name, scope);
+    if (!closed || edited === "invalid") return true;
+    if (await this.chooser.choose(name, scope)) this.output.created(name, scope);
     return true;
   }
 }
