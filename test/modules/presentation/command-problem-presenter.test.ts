@@ -1,0 +1,26 @@
+import { expect, test } from "bun:test";
+import { CommandProblemPresenter } from "../../../src/modules/presentation/command-problem-presenter.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { MessageViewSpy } from "../helpers/message-view-spy.ts";
+
+const USAGE = [
+  { word: "", flags: [] },
+  { word: "show", flags: [] },
+];
+
+test("warns that there is no such subcommand, with the usage", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "unknown subcommand", word: "nonsense", usage: USAGE });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: there is no /personality nonsense. Usage: /personality, /personality show." },
+  ]);
+});
+
+function makeSUT() {
+  const view = new MessageViewSpy();
+  const sut = new CommandProblemPresenter(view);
+  trackForMemoryLeaks(sut, "CommandProblemPresenter");
+  return { sut, view };
+}
