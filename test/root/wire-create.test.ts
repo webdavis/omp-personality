@@ -68,6 +68,18 @@ test("/personality <new name> keeps a malformed new personality, warns, and choo
   expect(turn).toBeUndefined();
 });
 
+test.each(["off", "on", "show", "edit", "eval"])(
+  "/personality %s runs its subcommand and never asks to create a personality of that name",
+  async (word) => {
+    const omp = await aSession();
+    omp.confirms = true;
+
+    await omp.runCommand("personality", word);
+
+    expect([omp.questions, editor.opened, files.texts.has(join(user, `${word}.md`))]).toEqual([[], [], false]);
+  },
+);
+
 async function aSession(): Promise<OmpFake> {
   const omp = new OmpFake();
   wirePersonality(omp as never, rootPorts({ user, shipped, files, externalEditor: editor }));
