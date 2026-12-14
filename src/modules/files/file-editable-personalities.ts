@@ -50,6 +50,11 @@ export class FileEditablePersonalities implements EditablePersonalities {
     }
   }
 
+  untouched(path: string, template: string): boolean {
+    const text = this.reads.read(path);
+    return text === template || text.trim() === "";
+  }
+
   check(path: string): boolean {
     const read = new PersonalityFiles(this.reads, this.parser).read(dirname(path), basename(path, ".md"));
     if ("missing" in read) this.reporter.report({ kind: "unreadable file", path, reason: "ENOENT" });

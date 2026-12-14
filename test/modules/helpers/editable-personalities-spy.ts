@@ -7,6 +7,7 @@ export class EditablePersonalitiesSpy implements EditablePersonalities {
 
   editable: string | undefined = "/home/terse.md";
   wellFormed = true;
+  leftUntouched = false;
   created: string | undefined = "/home/pirate.md";
 
   async editablePath(listed: ListedPersonality): Promise<string | undefined> {
@@ -17,6 +18,11 @@ export class EditablePersonalitiesSpy implements EditablePersonalities {
   async create(name: string, scope: Scope | undefined, text: string): Promise<string | undefined> {
     this.messages.push({ create: name, scope, text });
     return this.created;
+  }
+
+  untouched(path: string, template: string): boolean {
+    this.messages.push({ untouched: path, template });
+    return this.leftUntouched;
   }
 
   check(path: string): boolean {

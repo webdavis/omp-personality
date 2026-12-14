@@ -151,6 +151,17 @@ test("reports a new personality it cannot write, leaving no half file", async ()
   ]);
 });
 
+test.each([
+  ["Arr.\n", true],
+  [" \n\n", true],
+  ["Arr, matey.\n", false],
+])("tells whether a new personality is left as the template or empty: %p", (text, untouched) => {
+  const { sut } = makeSUT();
+  files.texts.set("/home/personalities/pirate.md", text);
+
+  expect(sut.untouched("/home/personalities/pirate.md", "Arr.\n")).toBe(untouched);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileEditablePersonalities(
