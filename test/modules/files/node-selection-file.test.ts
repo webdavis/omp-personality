@@ -20,6 +20,14 @@ test("reads the name saved in the folder's selected file", async () => {
   expect(name).toBe("terse");
 });
 
+test("reads nothing when the folder has no selected file", async () => {
+  const { sut } = makeSUT();
+
+  const name = await sut.read();
+
+  expect(name).toBeUndefined();
+});
+
 function aSelectedFile(text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "selected"), text);

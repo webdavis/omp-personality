@@ -10,6 +10,10 @@ export class NodeSelectionFile implements SelectionFile {
   ) {}
 
   async read(): Promise<string | undefined> {
-    return (await readFile(join(this.folder, "selected"), "utf8")).trim();
+    const text = await readFile(join(this.folder, "selected"), "utf8").catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "ENOENT") throw error;
+      return undefined;
+    });
+    return text?.trim();
   }
 }
