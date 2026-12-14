@@ -29,6 +29,16 @@ test("tells that the user's saved personality is cleared", () => {
   expect(view.messages).toEqual([{ info: "omp-personality: your saved personality is cleared." }]);
 });
 
+test("tells that nothing changes when the scope has no saved personality", () => {
+  const { sut, view } = makeSUT();
+
+  sut.nothingSaved("project");
+
+  expect(view.messages).toEqual([
+    { info: "omp-personality: this project's saved personality is not set, so nothing changes." },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new OffPresenter(view);

@@ -17,4 +17,8 @@ export class OffPresenter implements OffOutput {
   cleared(scope: Scope): void {
     this.view.info(`omp-personality: ${SAVED[scope]} is cleared.`);
   }
+
+  nothingSaved(scope: Scope): void {
+    this.view.info(`omp-personality: ${SAVED[scope]} is not set, so nothing changes.`);
+  }
 }
