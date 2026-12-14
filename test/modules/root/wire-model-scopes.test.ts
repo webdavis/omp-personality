@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
 import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
+import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
@@ -90,6 +91,7 @@ async function aSession(model: OmpFake["model"]): Promise<OmpFake> {
     writes: files,
     painters: new StatusLinePaintersFake(),
     pluginSettings: new PluginSettingsLoaderStub(),
+    externalEditor: new ExternalEditorStub(),
   });
   await omp.emit("session_start");
   return omp;

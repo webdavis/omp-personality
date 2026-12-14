@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
 import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
+import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
@@ -129,6 +130,7 @@ function makeSUT() {
     writes: files,
     painters: new StatusLinePaintersFake(),
     pluginSettings: new PluginSettingsLoaderStub(),
+    externalEditor: new ExternalEditorStub(),
   });
   return { omp };
 }
