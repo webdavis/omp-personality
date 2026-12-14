@@ -75,6 +75,19 @@ test("reads the choices 0.1.0 recorded in a session: off there keeps omp's own p
   expect(turn).toBeUndefined();
 });
 
+test("passes over a session choice that is both off and named, keeping the one before it", async () => {
+  const { omp } = makeSUT();
+  aFile(shipped, "terse.md", "Short replies.\n");
+  aFile(shipped, "friendly.md", "Warm replies.\n");
+  omp.appendEntry("omp-personality", { name: "friendly" });
+  omp.appendEntry("omp-personality", { off: true, name: "terse" });
+  await omp.emit("session_start");
+
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
