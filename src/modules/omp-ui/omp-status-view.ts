@@ -15,7 +15,17 @@ export class OmpStatusView implements StatusView {
 
   show({ labels, color }: StatusChip): void {
     const { ui } = this.context.current();
-    ui.setStatus(KEY, ui.theme.fg(color, labels[0]!));
+    ui.setStatus(KEY, ui.theme.fg(this.known(color), labels[0]!));
+  }
+
+  private known(color: string): string {
+    try {
+      this.context.current().ui.theme.fgSgr(color);
+      return color;
+    } catch {
+      this.reporter.report({ kind: "unknown colour", colour: color });
+      return "accent";
+    }
   }
 
   hide(): void {

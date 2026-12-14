@@ -25,6 +25,15 @@ test("takes the chip off omp's status line when hidden", () => {
   expect(omp.status).toBeUndefined();
 });
 
+test("draws the chip in accent, reporting it, when its colour is none of omp's theme", () => {
+  const { sut, omp, problems } = makeSUT();
+
+  sut.show({ labels: LABELS, color: "mauve" });
+
+  expect(omp.status).toBe("<accent>personality: terse</accent>");
+  expect(problems.problems).toEqual([{ kind: "unknown colour", colour: "mauve" }]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
