@@ -1,0 +1,32 @@
+import { expect, test } from "bun:test";
+import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
+import { OmpReplyCounter } from "../../../src/modules/omp-ui/omp-reply-counter.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { OmpFake } from "../helpers/omp-fake.ts";
+import { ReplyCountSpy } from "../helpers/reply-count-spy.ts";
+import { StatusRefreshSpy } from "../helpers/status-refresh-spy.ts";
+
+test("counts the last reply the main agent wrote when its run ends", async () => {
+  const { omp, meter } = makeSUT();
+
+  await omp.emit("agent_end", {
+    messages: [
+      { role: "user", content: "Rename the file." },
+      { role: "assistant", content: [{ type: "text", text: "Which file?" }] },
+      { role: "user", content: "notes.md" },
+      { role: "assistant", content: [{ type: "text", text: "Renamed notes.md." }] },
+    ],
+  });
+
+  expect(meter.replies).toEqual(["Renamed notes.md."]);
+});
+
+function makeSUT() {
+  const omp = new OmpFake();
+  const meter = new ReplyCountSpy();
+  const status = new StatusRefreshSpy();
+  const sut = new OmpReplyCounter(new OmpContext(), meter, status);
+  sut.register(omp as never);
+  trackForMemoryLeaks(sut, "OmpReplyCounter");
+  return { omp, meter, status };
+}
