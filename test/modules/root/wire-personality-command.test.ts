@@ -105,6 +105,19 @@ test("/personality -- completes the scope flags", async () => {
   ]);
 });
 
+test("/personality nonsense --project warns that there is no such subcommand, with the usage", async () => {
+  const { omp } = makeSUT();
+
+  await omp.runCommand("personality", "nonsense --project");
+
+  expect(omp.notifications).toEqual([
+    {
+      text: "omp-personality: there is no /personality nonsense. Usage: /personality, /personality show.",
+      type: "warning",
+    },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
