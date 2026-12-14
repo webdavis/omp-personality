@@ -20,7 +20,7 @@ export class PersonalityCommand {
     const [word = "", ...rest] = words;
     const subcommand = this.subcommands.find((each) => each.word === word);
     const usage = this.usage();
-    if (flag && !(subcommand ?? this.fallback).takesScope)
+    if (flag && subcommand && !subcommand.takesScope)
       return this.problems.report({ kind: "scope not taken", word, flag: flag.flag, usage });
     const scope = flag?.scope;
     if (!subcommand) return this.fallback.run({ words, scope, usage });

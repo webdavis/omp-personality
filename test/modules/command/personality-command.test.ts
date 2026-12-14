@@ -44,6 +44,15 @@ test("reports a scope flag on a subcommand that takes no scope, with the usage, 
   expect(problems.problems).toEqual([{ kind: "scope not taken", word: "", flag: "--project", usage: USAGE }]);
 });
 
+test("hands a scope flag after any other first word to the fallback", async () => {
+  const { sut, fallback, problems } = makeSUT();
+
+  await sut.run("nonsense --project");
+
+  expect(fallback.inputs).toEqual([{ words: ["nonsense"], scope: "project", usage: USAGE }]);
+  expect(problems.problems).toEqual([]);
+});
+
 test("hands the scope to a subcommand that takes one, and lists the scope flags in its usage", async () => {
   const save = new SubcommandSpy("save", true);
   const sut = new PersonalityCommand(
