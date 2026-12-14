@@ -28,6 +28,17 @@ test("lists the model globs each of the folder's personalities claims", () => {
   ]);
 });
 
+test("passes over the folder's personalities that claim no models, and its other files", () => {
+  const { sut } = makeSUT();
+  files.texts.set(join(user, "claude.md"), '---\nmodels: ["anthropic/claude-*"]\n---\nClaude replies.\n');
+  files.texts.set(join(user, "terse.md"), "Short replies.\n");
+  files.texts.set(join(user, "selected"), "terse\n");
+
+  const claims = sut.claims();
+
+  expect(claims).toEqual([{ name: "claude", models: ["anthropic/claude-*"] }]);
+});
+
 function makeSUT(scope: Scope = "user") {
   const problems = new ProblemReporterSpy();
   const sut = new FileModelLists(
