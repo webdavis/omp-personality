@@ -1,10 +1,14 @@
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 
 export class ReplyLengthMeter {
-  private readonly lengths: number[] = [];
+  private lengths: number[] = [];
 
   count(reply: string): void {
     this.lengths.push(proseOf(reply).split(/\s+/).filter(Boolean).length);
+  }
+
+  reset(): void {
+    this.lengths = [];
   }
 
   average(over: number): number | undefined {

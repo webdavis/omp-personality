@@ -53,6 +53,15 @@ test.each([
   expect(sut.average(5)).toBe(words);
 });
 
+test("forgets the replies once reset", () => {
+  const sut = makeSUT();
+  sut.count("Renamed the file.");
+
+  sut.reset();
+
+  expect(sut.average(5)).toBeUndefined();
+});
+
 function makeSUT() {
   const sut = new ReplyLengthMeter();
   trackForMemoryLeaks(sut, "ReplyLengthMeter");
