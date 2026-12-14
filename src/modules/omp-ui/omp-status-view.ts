@@ -18,5 +18,7 @@ export class OmpStatusView implements StatusView {
     ui.setStatus(KEY, ui.theme.fg(color, labels[0]!));
   }
 
-  hide(): void {}
+  hide(): void {
+    this.context.current().ui.setStatus(KEY, undefined);
+  }
 }

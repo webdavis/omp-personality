@@ -16,6 +16,15 @@ test("puts the longest label on omp's status line in its colour", () => {
   expect(omp.status).toBe("<success>personality: terse</success>");
 });
 
+test("takes the chip off omp's status line when hidden", () => {
+  const { sut, omp } = makeSUT();
+  sut.show({ labels: LABELS, color: "accent" });
+
+  sut.hide();
+
+  expect(omp.status).toBeUndefined();
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
