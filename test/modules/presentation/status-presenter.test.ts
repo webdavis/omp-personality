@@ -15,6 +15,16 @@ test("shows the personality in use, labelled from long to short, in the status c
   expect(view.shown).toEqual([{ labels: ["personality: terse", "p: terse", "p: t"], color: "success" }]);
 });
 
+test("adds the replies' average words to the longest label", () => {
+  const { sut, view } = makeSUT();
+
+  sut.present(TERSE, 120, DISPLAY);
+
+  expect(view.shown).toEqual([
+    { labels: ["personality: terse · 120w", "personality: terse", "p: terse", "p: t"], color: "accent" },
+  ]);
+});
+
 function makeSUT() {
   const view = new StatusViewSpy();
   const sut = new StatusPresenter(view);

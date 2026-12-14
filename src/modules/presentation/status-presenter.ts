@@ -6,11 +6,10 @@ import type { StatusView } from "./status-view.ts";
 export class StatusPresenter implements StatusOutput {
   constructor(private readonly view: StatusView) {}
 
-  present(personality: Personality | undefined, _averageWords: number | undefined, display: StatusDisplay): void {
+  present(personality: Personality | undefined, averageWords: number | undefined, display: StatusDisplay): void {
     const { name } = personality!;
-    this.view.show({
-      labels: [`personality: ${name}`, `p: ${name}`, `p: ${[...name][0]}`],
-      color: display.statusColor,
-    });
+    const labels = [`personality: ${name}`, `p: ${name}`, `p: ${[...name][0]}`];
+    if (averageWords !== undefined) labels.unshift(`personality: ${name} · ${averageWords}w`);
+    this.view.show({ labels, color: display.statusColor });
   }
 }
