@@ -1,0 +1,23 @@
+import { expect, test } from "bun:test";
+import { OffSubcommand } from "../../../src/modules/command/off-subcommand.ts";
+import type { Subcommand } from "../../../src/modules/command/subcommand.ts";
+import type { Change } from "../../../src/modules/personality/change.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { OffOutputSpy } from "../helpers/off-output-spy.ts";
+import { PersonalityOffSpy } from "../helpers/personality-off-spy.ts";
+
+test("turns the session off and tells so", async () => {
+  const { sut, personality, output } = makeSUT();
+
+  await sut.run({ words: [], scope: undefined, usage: [] });
+
+  expect([personality.scopes, output.messages]).toEqual([[undefined], ["off"]]);
+});
+
+function makeSUT(change: Change = "changed") {
+  const personality = new PersonalityOffSpy(change);
+  const output = new OffOutputSpy();
+  const sut: Subcommand = new OffSubcommand(personality, output);
+  trackForMemoryLeaks(sut, "OffSubcommand");
+  return { sut, personality, output };
+}
