@@ -37,6 +37,19 @@ test("lists the project's personality in place of the user's of the same name", 
   ]);
 });
 
+test("lists the personalities of every folder in the order of their names", () => {
+  const { sut } = makeSUT();
+  aFile(user, "terse.md", "The user's terse.");
+  aFile(shipped, "friendly.md", "The shipped friendly.");
+
+  const listed = sut.list();
+
+  expect(listed.map(({ name, place }) => [name, place])).toEqual([
+    ["friendly", "shipped"],
+    ["terse", "user"],
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
