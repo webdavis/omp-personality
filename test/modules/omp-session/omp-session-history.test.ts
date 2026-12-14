@@ -26,6 +26,16 @@ test("passes over the entries of other extensions", () => {
   expect(latest).toEqual({ name: "terse" });
 });
 
+test("passes over a choice that is both off and named, keeping the one before it", () => {
+  const { sut, omp } = makeSUT();
+  omp.appendEntry("omp-personality", { name: "friendly" });
+  omp.appendEntry("omp-personality", { off: true, name: "terse" });
+
+  const latest = sut.latest();
+
+  expect(latest).toEqual({ name: "friendly" });
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();

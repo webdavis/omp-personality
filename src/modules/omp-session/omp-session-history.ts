@@ -12,14 +12,18 @@ export class OmpSessionHistory implements SessionHistory {
   ) {}
 
   latest(): RecordedChoice | undefined {
-    const entry = this.context
-      .current()
-      .sessionManager.getBranch()
-      .findLast((each) => each.type === "custom" && each.customType === CHOICE_ENTRY);
-    return entry && "data" in entry ? (entry.data as RecordedChoice) : undefined;
+    for (const entry of this.context.current().sessionManager.getBranch().toReversed())
+      if (entry.type === "custom" && entry.customType === CHOICE_ENTRY && isRecordedChoice(entry.data))
+        return entry.data;
+    return undefined;
   }
 
   record(choice: RecordedChoice): void {
     this.omp.appendEntry(CHOICE_ENTRY, choice);
   }
+}
+
+function isRecordedChoice(data: unknown): data is RecordedChoice {
+  const { name, off } = (data ?? {}) as Record<string, unknown>;
+  return !(off === true && name !== undefined);
 }
