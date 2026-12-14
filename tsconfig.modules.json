@@ -1,4 +1,4 @@
 {
   "files": [],
-  "references": [{ "path": "src/modules/personality" }]
+  "references": [{ "path": "src/modules/personality" }, { "path": "test/modules" }]
 }

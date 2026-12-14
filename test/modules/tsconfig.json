@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "rootDir": "..",
+    "outDir": "../../.tsbuild/test"
+  },
+  "include": [".", "../omp/modules", "../helpers/track-for-memory-leaks.ts"],
+  "references": [{ "path": "../../src/modules/personality" }]
+}

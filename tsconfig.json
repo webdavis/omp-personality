@@ -10,5 +10,5 @@
     "types": ["bun"]
   },
   "include": ["src", "test"],
-  "exclude": ["src/modules", "test/modules"]
+  "exclude": ["src/modules", "test/modules", "test/omp/modules"]
 }
