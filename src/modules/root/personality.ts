@@ -8,11 +8,15 @@ import { wirePersonality } from "./wire-personality.ts";
 
 export default async function personality(omp: ExtensionAPI): Promise<void> {
   const ompUtils = await import("@oh-my-pi/pi-utils");
+  const painters = await import("@oh-my-pi/pi-tui/term/paint");
+  const pluginSettings = await import("@oh-my-pi/pi-coding-agent/extensibility/plugins/loader");
   wirePersonality(omp, {
     folders: new OmpPersonalityFolders(ompUtils),
     parser: new OmpFrontmatterParser(ompUtils),
     shippedFolder: join(import.meta.dir, "..", "..", "..", "personalities"),
     reads: new NodeFileReads(),
     writes: new NodeFileWrites(),
+    painters,
+    pluginSettings,
   });
 }

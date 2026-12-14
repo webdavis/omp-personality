@@ -2,6 +2,8 @@ import type { FileReads } from "../files/file-reads.ts";
 import type { FileWrites } from "../files/file-writes.ts";
 import type { FrontmatterParser } from "../files/frontmatter-parser.ts";
 import type { PersonalityFolders } from "../files/personality-folders.ts";
+import type { PainterRegistry } from "../omp-ui/painter-registry.ts";
+import type { PluginSettingsLoader } from "../omp-ui/plugin-settings-loader.ts";
 
 export interface PersonalityPorts {
   folders: PersonalityFolders;
@@ -9,4 +11,6 @@ export interface PersonalityPorts {
   shippedFolder: string;
   reads: FileReads;
   writes: FileWrites;
+  painters: PainterRegistry;
+  pluginSettings: PluginSettingsLoader;
 }

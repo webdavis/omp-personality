@@ -4,6 +4,8 @@ import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
+import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
+import { StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 
 const user = "/home/personalities";
@@ -86,6 +88,8 @@ async function aSession(model: OmpFake["model"]): Promise<OmpFake> {
     shippedFolder: shipped,
     reads: files,
     writes: files,
+    painters: new StatusLinePaintersFake(),
+    pluginSettings: new PluginSettingsLoaderStub(),
   });
   await omp.emit("session_start");
   return omp;
