@@ -31,12 +31,12 @@ test("asks nothing and writes nothing when omp has no screen, so the caller can 
   expect([asked, files.messages, editor.opened]).toEqual([false, [], []]);
 });
 
-test("writes nothing and says nothing when the answer is no", async () => {
+test("writes nothing and says it was not created when the answer is no", async () => {
   const { sut, files, output } = makeSUT(new ConfirmStub(false));
 
   const asked = await sut.create("pirate", undefined);
 
-  expect([asked, files.messages, output.messages]).toEqual([true, [], []]);
+  expect([asked, files.messages, output.messages]).toEqual([true, [], [{ declined: "pirate" }]]);
 });
 
 test("opens no editor when the new personality cannot be written", async () => {

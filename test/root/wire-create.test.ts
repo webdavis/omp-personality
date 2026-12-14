@@ -35,7 +35,7 @@ test("/personality <new name> --project, answered yes, creates it in the project
   expect(turn).toMatchObject({ systemPrompt: [expect.not.stringContaining("<!--")] });
 });
 
-test("/personality <new name>, answered no, creates nothing and changes nothing", async () => {
+test("/personality <new name>, answered no, creates nothing, changes nothing and says so", async () => {
   const omp = await aSession();
   omp.confirms = false;
 
@@ -45,7 +45,7 @@ test("/personality <new name>, answered no, creates nothing and changes nothing"
   expect([[...files.texts.keys()], editor.opened, omp.notifications, turn]).toEqual([
     [join(shipped, "terse.md")],
     [],
-    [],
+    [{ text: "omp-personality: pirate was not created.", type: "info" }],
     undefined,
   ]);
 });
