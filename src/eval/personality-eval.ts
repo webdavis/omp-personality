@@ -24,6 +24,8 @@ export class PersonalityEval {
     const result: EvalResult = { name, model: connection.model, review: undefined, replies: [], stopped: undefined };
     try {
       await this.evaluate(personality, prompts, connection, result);
+    } catch (error) {
+      result.stopped = connection.cancelled() ? "cancelled" : (error as Error).message;
     } finally {
       connection.close();
     }
