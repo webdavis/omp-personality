@@ -32,6 +32,16 @@ test("sums up omp's own personality as the one in use when none is selected", ()
   ]);
 });
 
+test("shows a subcommand that takes a name with <name> in the usage", () => {
+  const { sut, view } = makeSUT();
+
+  sut.summarize({ inUse: "terse", names: ["terse"], usage: [{ word: "edit", flags: [], takesName: true }] });
+
+  expect(view.messages).toEqual([
+    { info: "omp-personality: terse is in use. Personalities: terse. Usage: /personality edit <name>." },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new SummaryPresenter(view);
