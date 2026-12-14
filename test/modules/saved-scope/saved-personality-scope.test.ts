@@ -27,6 +27,14 @@ test("saves a name set for its scope in the selection file", async () => {
   expect([set, file.written]).toEqual([true, ["terse"]]);
 });
 
+test("clears its scope by removing the selection file, telling what changed", async () => {
+  const sut = new SavedPersonalityScope(new SelectionFileStub("terse", "unchanged"));
+
+  const cleared = await sut.clear();
+
+  expect(cleared).toBe("unchanged");
+});
+
 function makeSUT(saved: string | undefined) {
   const file = new SelectionFileStub(saved);
   const sut = new SavedPersonalityScope(file);
