@@ -6,5 +6,5 @@
     "outDir": "../../.tsbuild/test"
   },
   "include": [".", "../omp/modules", "../helpers/track-for-memory-leaks.ts"],
-  "references": [{ "path": "../../src/modules/personality" }]
+  "references": [{ "path": "../../src/modules/personality" }, { "path": "../../src/modules/selection" }]
 }
