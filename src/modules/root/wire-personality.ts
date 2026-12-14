@@ -41,7 +41,7 @@ export function wirePersonality(
   const listing = new FilePersonalityListing(currentFolder, folders, shippedFolder, parser, problems);
   const userScope = new SavedPersonalityScope(new NodeSelectionFile(folders.user(), problems));
   const sessionScope = new SessionPersonalityScope(new OmpSessionHistory(context, omp));
-  const scopes = [sessionScope, userScope].map((scope) => new FoundPersonalityScope(scope, store, problems));
+  const scopes = [sessionScope, userScope].map((scope) => new FoundPersonalityScope(scope, store));
   const selector = new ScopedPersonalitySelector(new CompositePersonalityScope(scopes), store);
   new OmpPersonalityInjector(context, selector, problems).register(omp);
   const subcommands = [

@@ -117,6 +117,21 @@ test("/personality with a name that breaks the name rule gives one warning", asy
   ]);
 });
 
+test("a recorded session choice that breaks the name rule falls through to the user's, with one warning", async () => {
+  const { omp } = makeSUT();
+  aFile(user, "friendly.md", "Warm replies.\n");
+  aFile(user, "selected", "friendly\n");
+  omp.appendEntry("omp-personality", { name: "Bad" });
+  await omp.emit("session_start");
+
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
+  expect(omp.notifications.map(({ text }) => text)).toEqual([
+    'omp-personality: "Bad" is no valid personality name, so it is skipped. A name is lowercase letters, digits and dashes, and starts with a letter or digit.',
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
