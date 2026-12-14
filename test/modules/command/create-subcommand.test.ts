@@ -49,6 +49,18 @@ test("opens no editor when the new personality cannot be written", async () => {
   expect([editor.opened, chooser.names]).toEqual([[], []]);
 });
 
+test("removes the new personality and says it is not created when the editor fails", async () => {
+  const { sut, files, chooser, output } = makeSUT(new ConfirmStub(), new EditorStub(false));
+
+  await sut.create("pirate", undefined);
+
+  expect(files.messages).toEqual([
+    { create: "pirate", scope: undefined, text: "TEMPLATE" },
+    { remove: "/home/pirate.md" },
+  ]);
+  expect([chooser.names, output.messages]).toEqual([[], [{ notCreated: "pirate" }]]);
+});
+
 function makeSUT(confirm = new ConfirmStub(), editor = new EditorStub()) {
   const files = new EditablePersonalitiesSpy();
   const chooser = new PersonalityChooserSpy();
