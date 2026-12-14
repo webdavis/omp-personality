@@ -7,6 +7,7 @@ export class StatusPresenter implements StatusOutput {
   constructor(private readonly view: StatusView) {}
 
   present(personality: Personality | undefined, averageWords: number | undefined, display: StatusDisplay): void {
+    if (!personality && averageWords === undefined) return this.view.hide();
     if (!personality) return this.view.show({ labels: [`${averageWords}w`], color: display.statusColor });
     const { name } = personality;
     const labels = [`personality: ${name}`, `p: ${name}`, `p: ${[...name][0]}`];

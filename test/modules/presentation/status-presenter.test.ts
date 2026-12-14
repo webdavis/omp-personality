@@ -33,6 +33,14 @@ test("shows only the replies' average words while omp's own personality applies"
   expect(view.shown).toEqual([{ labels: ["120w"], color: "accent" }]);
 });
 
+test("hides the status chip while omp's own personality applies and no reply is counted", () => {
+  const { sut, view } = makeSUT();
+
+  sut.present(undefined, undefined, DISPLAY);
+
+  expect(view.shown).toEqual(["hidden"]);
+});
+
 function makeSUT() {
   const view = new StatusViewSpy();
   const sut = new StatusPresenter(view);
