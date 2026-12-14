@@ -22,15 +22,15 @@ export class FileModelLists implements ModelLists {
     return this.namesIn(folder)
       .filter((file) => file.endsWith(".md"))
       .flatMap((file) => {
-        const { fields } = this.parser.parse(this.reads.read(join(folder, file)));
         const path = join(folder, file);
-        const { models } = fields;
-        if (models === undefined) return [];
-        if (!Array.isArray(models) || !models.every((model) => typeof model === "string")) {
-          this.reporter.report({ kind: "malformed file", path, reason: "models must be a list of model ids" });
+        const text = this.reads.read(path);
+        try {
+          const models = modelsOf(this.parser.parse(text).fields);
+          return models === undefined ? [] : [{ name: file.slice(0, -".md".length), models }];
+        } catch (error) {
+          this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
           return [];
         }
-        return [{ name: file.slice(0, -".md".length), models }];
       });
   }
 
@@ -41,4 +41,10 @@ export class FileModelLists implements ModelLists {
       return [];
     }
   }
+}
+
+function modelsOf({ models }: Record<string, unknown>): string[] | undefined {
+  if (models === undefined) return undefined;
+  if (Array.isArray(models) && models.every((model) => typeof model === "string")) return models;
+  throw new Error("models must be a list of model ids");
 }

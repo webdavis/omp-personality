@@ -72,6 +72,18 @@ test("passes over a personality whose models are not a list of model ids, report
   ]);
 });
 
+test("passes over a personality whose frontmatter is malformed, reporting it", () => {
+  const { sut, problems } = makeSUT();
+  files.texts.set(join(user, "claude.md"), "---\na misplaced line\n---\nClaude replies.\n");
+
+  const claims = sut.claims();
+
+  expect([claims, problems.problems]).toEqual([
+    [],
+    [{ kind: "malformed file", path: join(user, "claude.md"), reason: "unexpected line: a misplaced line" }],
+  ]);
+});
+
 function makeSUT(scope: Scope = "user") {
   const problems = new ProblemReporterSpy();
   const sut = new FileModelLists(
