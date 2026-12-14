@@ -129,6 +129,20 @@ test("completes the scope flags after a subcommand that takes a scope", () => {
   expect(completions).toEqual([{ label: "--project", hint: "This project's personality" }]);
 });
 
+test("completes the scope flags after a first word the fallback takes, when the fallback takes a scope", () => {
+  const sut = new PersonalityCommand(
+    [new SubcommandSpy("show")],
+    new SubcommandSpy("", true),
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
+
+  const completions = sut.completions("terse --");
+
+  expect(completions.map(({ label }) => label)).toEqual(["--project", "--user"]);
+});
+
 function makeSUT() {
   const summary = new SubcommandSpy("");
   const show = new SubcommandSpy("show");
