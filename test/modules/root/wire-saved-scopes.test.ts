@@ -46,6 +46,22 @@ test("/personality <name> --user saves it for the user, and a new session uses i
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
 });
 
+test("the session's personality beats the project's, which beats the user's", async () => {
+  aFile(shipped, "plain.md", "Plain replies.\n");
+  aFile(user, "selected", "plain\n");
+  aFile(project, "selected", "terse\n");
+  const omp = await aSession();
+
+  const projects = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+  await omp.runCommand("personality", "friendly");
+  const sessions = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect([projects, sessions]).toMatchObject([
+    { systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] },
+    { systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
