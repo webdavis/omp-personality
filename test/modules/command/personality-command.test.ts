@@ -114,6 +114,21 @@ test("completes what the fallback offers before the subcommand words and the sco
   expect(completions.map(({ label }) => label)).toEqual(["terse", "show", "--project", "--user"]);
 });
 
+test("completes what the fallback offers after a scope flag typed first, with no second scope flag", () => {
+  const fallback = new SubcommandSpy("", true, [{ label: "terse", hint: "Pragmatic, with replies kept short" }]);
+  const sut = new PersonalityCommand(
+    [new SubcommandSpy("show")],
+    fallback,
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
+
+  const completions = [sut.completions("--project te"), sut.completions("--project --")];
+
+  expect(completions.map((each) => each.map(({ label }) => label))).toEqual([["terse"], []]);
+});
+
 test("completes the scope flags after a subcommand that takes a scope", () => {
   const save = new SubcommandSpy("save", true);
   const sut = new PersonalityCommand(
@@ -141,6 +156,20 @@ test("completes the scope flags after a first word the fallback takes, when the 
   const completions = sut.completions("terse --");
 
   expect(completions.map(({ label }) => label)).toEqual(["--project", "--user"]);
+});
+
+test("completes no second scope flag", () => {
+  const sut = new PersonalityCommand(
+    [new SubcommandSpy("save", true)],
+    new SubcommandSpy(""),
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
+
+  const completions = sut.completions("save --project --");
+
+  expect(completions).toEqual([]);
 });
 
 function makeSUT() {
