@@ -30,6 +30,8 @@ function wordsOf(problem: Problem): string {
       return `${problem.path} cannot be copied to your folder, so the editor does not open: ${problem.reason}`;
     case "no editor":
       return "set $VISUAL or $EDITOR to the editor to open personalities in.";
+    case "no screen":
+      return "omp has no screen here to open an editor on.";
     case "malformed file":
       return `${problem.path} is malformed, so it is skipped: ${problem.reason}`;
   }

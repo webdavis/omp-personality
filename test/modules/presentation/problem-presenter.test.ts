@@ -103,6 +103,14 @@ test("warns that no editor is set", () => {
   ]);
 });
 
+test("warns that omp has no screen to open an editor on", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "no screen" });
+
+  expect(view.messages).toEqual([{ warn: "omp-personality: omp has no screen here to open an editor on." }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);
