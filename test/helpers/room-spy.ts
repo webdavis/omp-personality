@@ -1,7 +1,8 @@
-import type { OfferedChips, Room } from "../../src/status/room.ts";
+import type { OfferedChips } from "../../src/omp-ui/offered-chips.ts";
+import type { Room } from "../../src/omp-ui/room.ts";
 
 export class RoomSpy implements Room {
-  messages: "watch"[] = [];
+  readonly messages: ("watch" | "stopWatching")[] = [];
   private offered: () => OfferedChips | undefined = () => undefined;
   private onLayout: (fits: readonly boolean[]) => void = () => {};
 
@@ -9,6 +10,10 @@ export class RoomSpy implements Room {
     this.messages.push("watch");
     this.offered = offered;
     this.onLayout = onLayout;
+  }
+
+  stopWatching(): void {
+    this.messages.push("stopWatching");
   }
 
   offeredChips(): OfferedChips | undefined {
