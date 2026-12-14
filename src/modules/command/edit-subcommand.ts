@@ -9,6 +9,7 @@ import type { SubcommandInput } from "./subcommand-input.ts";
 export class EditSubcommand implements Subcommand {
   readonly word = "edit";
   readonly takesScope = false;
+  readonly takesName = true;
 
   constructor(
     private readonly listing: PersonalityListing,

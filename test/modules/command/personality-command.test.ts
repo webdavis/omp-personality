@@ -200,6 +200,23 @@ test("lists the fallback's choice by name last in the usage, with the scope flag
   ]);
 });
 
+test("marks a subcommand that takes a name in the usage", async () => {
+  const fallback = new SubcommandSpy("");
+  const edit = new SubcommandSpy("edit");
+  edit.takesName = true;
+  const sut = new PersonalityCommand(
+    [edit],
+    fallback,
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
+
+  await sut.run("terse");
+
+  expect(fallback.inputs.map(({ usage }) => usage[0])).toEqual([{ word: "edit", flags: [], takesName: true }]);
+});
+
 test("completes what the subcommand offers after its word, once", () => {
   const edit = new SubcommandSpy("edit", false, [
     { label: "friendly", hint: "Warm" },

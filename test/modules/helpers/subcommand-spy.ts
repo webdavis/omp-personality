@@ -4,6 +4,7 @@ import type { SubcommandInput } from "../../../src/modules/command/subcommand-in
 
 export class SubcommandSpy implements Subcommand {
   readonly inputs: SubcommandInput[] = [];
+  takesName = false;
 
   constructor(
     readonly word: string,

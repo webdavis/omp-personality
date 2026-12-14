@@ -42,7 +42,7 @@ test("/personality alone, with no screen, sums up the personality in use, every 
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality edit, /personality <name> [--project | --user].",
+      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality edit <name>, /personality <name> [--project | --user].",
       type: "info",
     },
   ]);
@@ -55,7 +55,7 @@ test("/personality --project warns that it takes no scope flag, with the usage",
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality edit, /personality <name> [--project | --user].",
+      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality edit <name>, /personality <name> [--project | --user].",
       type: "warning",
     },
   ]);
