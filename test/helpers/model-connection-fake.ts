@@ -4,6 +4,7 @@ import type { Personality } from "../../src/personality/personality.ts";
 
 export class ModelConnectionFake implements ModelConnection {
   readonly model = "anthropic/claude-opus-4-5";
+  readonly judge = "openai/gpt-5";
   readonly calls: ({ ask: string; message: string } | { askAs: string; message: string })[] = [];
   review = "- No findings.";
   reply = "Renamed it here.";

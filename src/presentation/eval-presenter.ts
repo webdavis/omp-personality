@@ -11,10 +11,12 @@ export class EvalPresenter implements EvalOutput {
     private readonly documents: DocumentView,
   ) {}
 
-  starting(name: string, model: string, calls: number): void {
-    this.view.info(
-      `omp-personality: evaluating ${name} with ${calls} calls to ${model}, one at a time. Press Esc to stop.`,
-    );
+  starting(name: string, model: string, judge: string, prompts: number): void {
+    const calls =
+      model === judge
+        ? `${1 + 2 * prompts} calls to ${model}`
+        : `${prompts} calls to ${model}, ${prompts + 1} calls to ${judge}`;
+    this.view.info(`omp-personality: evaluating ${name} with ${calls}, one at a time. Press Esc to stop.`);
   }
 
   unknown(name: string, names: readonly string[]): void {

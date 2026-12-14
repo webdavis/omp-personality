@@ -12,13 +12,13 @@ import { TestPromptsStub } from "../helpers/test-prompts-stub.ts";
 const TERSE = { name: "terse", instructions: "Short replies.", reminder: "Keep it short." };
 const PROMPTS = ["What is a closure?", "How do I rename a branch?", "Explain the event loop."];
 
-test("announces 1 + 2n calls, then reviews the personality and asks and scores each of the first n prompts in turn", async () => {
+test("announces the model, the judge and the n prompts, then reviews the personality and asks and scores each of the first n prompts in turn", async () => {
   const connection = new ModelConnectionFake();
   const { sut, listener } = makeSUT(connection);
 
   const outcome = await sut.run("terse", 2, listener);
 
-  expect(listener.started).toEqual([["terse", "anthropic/claude-opus-4-5", 5]]);
+  expect(listener.started).toEqual([["terse", "anthropic/claude-opus-4-5", "openai/gpt-5", 2]]);
   expect(connection.calls.map((call) => ("ask" in call ? call.ask : `as ${call.askAs}: ${call.message}`))).toEqual([
     REVIEW_INSTRUCTIONS,
     "as terse: What is a closure?",

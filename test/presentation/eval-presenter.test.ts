@@ -76,11 +76,23 @@ test("averages only the words when no reply has a score", () => {
 test("tells how many calls the eval makes to which model before it starts, and how to stop it", () => {
   const { sut, view } = makeSUT();
 
-  sut.starting("terse", "anthropic/claude-opus-4-5", 11);
+  sut.starting("terse", "anthropic/claude-opus-4-5", "anthropic/claude-opus-4-5", 5);
 
   expect(view.messages).toEqual([
     {
       info: "omp-personality: evaluating terse with 11 calls to anthropic/claude-opus-4-5, one at a time. Press Esc to stop.",
+    },
+  ]);
+});
+
+test("tells the calls to the model in use and to a different judge apart before it starts", () => {
+  const { sut, view } = makeSUT();
+
+  sut.starting("terse", "anthropic/claude-opus-4-5", "openai/gpt-5", 5);
+
+  expect(view.messages).toEqual([
+    {
+      info: "omp-personality: evaluating terse with 5 calls to anthropic/claude-opus-4-5, 6 calls to openai/gpt-5, one at a time. Press Esc to stop.",
     },
   ]);
 });

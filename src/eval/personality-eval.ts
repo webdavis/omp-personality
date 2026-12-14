@@ -29,7 +29,7 @@ export class PersonalityEval implements Evaluator {
     const prompts = all.slice(0, limit);
     const connection = await this.model.connect();
     if ("problem" in connection) return connection;
-    listener.starting(name, connection.model, 1 + 2 * prompts.length);
+    listener.starting(name, connection.model, connection.judge, prompts.length);
     const result: EvalResult = { name, model: connection.model, review: undefined, replies: [], stopped: undefined };
     try {
       await this.evaluate(personality, prompts, connection, result);

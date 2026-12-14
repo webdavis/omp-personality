@@ -1,9 +1,9 @@
 import type { EvalListener } from "../../src/eval/eval-listener.ts";
 
 export class EvalListenerSpy implements EvalListener {
-  readonly started: [string, string, number][] = [];
+  readonly started: [string, string, string, number][] = [];
 
-  starting(name: string, model: string, calls: number): void {
-    this.started.push([name, model, calls]);
+  starting(name: string, model: string, judge: string, prompts: number): void {
+    this.started.push([name, model, judge, prompts]);
   }
 }
