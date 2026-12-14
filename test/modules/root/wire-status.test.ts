@@ -6,7 +6,7 @@ import { MemoryFiles } from "../helpers/memory-files.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
-import { StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";
+import { aStatusLine, StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";
 
 const user = "/home/personalities";
 const shipped = "/package/personalities";
@@ -70,6 +70,18 @@ test("the status chip forgets the replies' words when omp switches to another se
   await omp.emit("session_switch");
 
   expect(omp.status).toBe("<accent>personality: terse</accent>");
+});
+
+test("omp gets its own status line painters back when it ends the session", async () => {
+  const ompsPainter = painters.painterFor(aStatusLine([]));
+  const omp = await aSession();
+  await omp.runCommand("personality", "terse");
+  const watching = painters.painterFor(aStatusLine([]));
+
+  await omp.emit("session_shutdown");
+
+  expect(watching).not.toBe(ompsPainter);
+  expect(painters.painterFor(aStatusLine([]))).toBe(ompsPainter);
 });
 
 function aReply(text: string) {
