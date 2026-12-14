@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from "bun:test";
 import { FileEditablePersonalities } from "../../../src/modules/files/file-editable-personalities.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { HalfWritingMemoryFiles } from "../helpers/half-writing-memory-files.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
@@ -35,6 +36,24 @@ test("copies a shipped personality to the user's folder and gives the copy", asy
   expect([path, files.texts.get("/home/personalities/terse.md")]).toEqual([
     "/home/personalities/terse.md",
     "Short replies.\n",
+  ]);
+});
+
+test("reports a shipped personality it cannot copy to the user's folder, giving no file to edit", async () => {
+  files = new HalfWritingMemoryFiles();
+  const { sut, problems } = makeSUT();
+  files.texts.set("/package/terse.md", "Short replies.\n");
+
+  const path = await sut.editablePath({
+    name: "terse",
+    description: undefined,
+    place: "shipped",
+    path: "/package/terse.md",
+  });
+
+  expect([path, problems.problems]).toEqual([
+    undefined,
+    [{ kind: "uncopied personality", path: "/package/terse.md", reason: "ENOSPC" }],
   ]);
 });
 

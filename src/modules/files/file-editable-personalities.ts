@@ -21,9 +21,15 @@ export class FileEditablePersonalities implements EditablePersonalities {
     if (listed.place !== "shipped") return listed.path;
     const folder = this.folders.user();
     const copy = join(folder, basename(listed.path));
-    await this.writes.makeFolder(folder);
-    await this.writes.write(copy, this.reads.read(listed.path));
-    return copy;
+    try {
+      await this.writes.makeFolder(folder);
+      await this.writes.write(copy, this.reads.read(listed.path));
+      return copy;
+    } catch (error) {
+      const { code, message } = error as NodeJS.ErrnoException;
+      this.reporter.report({ kind: "uncopied personality", path: listed.path, reason: code ?? message });
+      return undefined;
+    }
   }
 
   check(_path: string): boolean {
