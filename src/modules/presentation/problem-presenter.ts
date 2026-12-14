@@ -32,6 +32,8 @@ function wordsOf(problem: Problem): string {
       return "set $VISUAL or $EDITOR to the editor to open personalities in.";
     case "no screen":
       return "omp has no screen here to open an editor on.";
+    case "editor not started":
+      return `the editor cannot start, so ${problem.path} does not open: ${problem.reason}`;
     case "malformed file":
       return `${problem.path} is malformed, so it is skipped: ${problem.reason}`;
   }

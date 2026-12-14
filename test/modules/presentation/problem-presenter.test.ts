@@ -111,6 +111,16 @@ test("warns that omp has no screen to open an editor on", () => {
   expect(view.messages).toEqual([{ warn: "omp-personality: omp has no screen here to open an editor on." }]);
 });
 
+test("warns that the editor cannot start", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "editor not started", path: "/home/terse.md", reason: "ENOENT" });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: the editor cannot start, so /home/terse.md does not open: ENOENT" },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);
