@@ -58,6 +58,21 @@ test("with no model in use, a personality that claims every model answers nothin
   expect(turn).toBeUndefined();
 });
 
+test("a user personality that claims the model beats the user's saved choice, not the project's", async () => {
+  aFile(user, "claude.md", '---\nmodels: ["anthropic/claude-*"]\n---\nClaude replies.\n');
+  aFile(user, "selected", "terse\n");
+  const omp = await aSession(CLAUDE);
+
+  const users = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+  aFile(project, "selected", "friendly\n");
+  const projects = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect([users, projects]).toMatchObject([
+    { systemPrompt: [expect.stringContaining("# Personality\nClaude replies.")] },
+    { systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
