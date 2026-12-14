@@ -1,0 +1,51 @@
+import { beforeEach, expect, test } from "bun:test";
+import { join } from "node:path";
+import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
+import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { MemoryFiles } from "../helpers/memory-files.ts";
+import { OmpFake } from "../helpers/omp-fake.ts";
+import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
+
+const user = "/home/personalities";
+const shipped = "/package/personalities";
+const project = "/repo/.omp/personalities";
+const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
+let files = new MemoryFiles();
+
+beforeEach(() => {
+  files = new MemoryFiles();
+  aFile(shipped, "terse.md", "Short replies.\n");
+  aFile(shipped, "friendly.md", "Warm replies.\n");
+});
+
+test("/personality <name> --project saves it for the project, and a new session uses it", async () => {
+  const first = await aSession();
+
+  await first.runCommand("personality", "terse --project");
+  const next = await aSession();
+  const turn = await next.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(first.notifications).toEqual([
+    { text: "omp-personality: terse is now this project's personality.", type: "info" },
+  ]);
+  expect(files.texts.get(join(project, "selected"))).toBe("terse\n");
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
+});
+
+function aFile(folder: string, name: string, text: string): void {
+  files.texts.set(join(folder, name), text);
+}
+
+async function aSession(): Promise<OmpFake> {
+  const omp = new OmpFake();
+  omp.cwd = "/repo";
+  wirePersonality(omp as never, {
+    folders: new PersonalityFoldersStub(user),
+    parser: new FrontmatterParserStub(),
+    shippedFolder: shipped,
+    reads: files,
+    writes: files,
+  });
+  await omp.emit("session_start");
+  return omp;
+}
