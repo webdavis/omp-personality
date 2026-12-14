@@ -1,20 +1,21 @@
-import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
-import { NodeFileReads } from "../../../src/modules/files/node-file-reads.ts";
 import { FilePersonalityStore } from "../../../src/modules/files/file-personality-store.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { MemoryFiles } from "../helpers/memory-files.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
 
-const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
+const scratch = "/scratch";
+let files = new MemoryFiles();
 const user = join(scratch, "user");
 const project = join(scratch, "repo");
 const shipped = join(scratch, "shipped");
 
-afterEach(() => rmSync(scratch, { recursive: true, force: true }));
+beforeEach(() => {
+  files = new MemoryFiles();
+});
 
 test("retrieves the user's personality file of that name: the body as instructions, the reminder from the frontmatter", async () => {
   const { sut } = makeSUT();
@@ -108,7 +109,7 @@ test("reports a personality file whose reminder runs over more than one line as 
 
 test("skips a personality file it cannot read, reporting it, and looks in the next folder", async () => {
   const { sut, problems } = makeSUT();
-  mkdirSync(join(user, "terse.md"), { recursive: true });
+  files.unreadable.set(join(user, "terse.md"), "EISDIR");
   aFile(shipped, "terse.md", "The shipped terse.");
 
   const personality = await sut.retrieve("terse");
@@ -144,8 +145,7 @@ test("reports a valid name no folder holds as missing", async () => {
 });
 
 function aFile(folder: string, name: string, text: string): void {
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(join(folder, name), text);
+  files.texts.set(join(folder, name), text);
 }
 
 function makeSUT() {
@@ -155,7 +155,7 @@ function makeSUT() {
     new PersonalityFoldersStub(user),
     shipped,
     new FrontmatterParserStub(),
-    new NodeFileReads(),
+    files,
     problems,
   );
   trackForMemoryLeaks(sut, "FilePersonalityStore");

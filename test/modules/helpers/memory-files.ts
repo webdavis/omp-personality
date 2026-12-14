@@ -4,15 +4,20 @@ import type { FileWrites } from "../../../src/modules/files/file-writes.ts";
 
 export class MemoryFiles implements FileReads, FileWrites {
   readonly texts = new Map<string, string>();
+  readonly unreadable = new Map<string, string>();
 
   read(path: string): string {
+    const code = this.unreadable.get(path);
+    if (code) throw Object.assign(new Error(`${code}: ${path}`), { code });
     const text = this.texts.get(path);
     if (text === undefined) throw missing(path);
     return text;
   }
 
   list(folder: string): string[] {
-    const names = [...this.texts.keys()].filter((path) => dirname(path) === folder).map((path) => basename(path));
+    const names = [...this.texts.keys(), ...this.unreadable.keys()]
+      .filter((path) => dirname(path) === folder)
+      .map((path) => basename(path));
     if (names.length === 0) throw missing(folder);
     return names;
   }
