@@ -1,17 +1,20 @@
-import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
 import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
+import { MemoryFiles } from "../helpers/memory-files.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 
-const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
+const scratch = "/scratch";
 const user = join(scratch, "user");
 const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
 
-afterEach(() => rmSync(scratch, { recursive: true, force: true }));
+let files = new MemoryFiles();
+
+beforeEach(() => {
+  files = new MemoryFiles();
+});
 
 test("puts the personality the user selected in omp's instructions and hands the model its reminder, hidden", async () => {
   const { omp } = makeSUT();
@@ -66,8 +69,7 @@ test("leaves a subagent's instructions to omp", async () => {
 });
 
 function aFile(name: string, text: string): void {
-  mkdirSync(user, { recursive: true });
-  writeFileSync(join(user, name), text);
+  files.texts.set(join(user, name), text);
 }
 
 function makeSUT() {
@@ -77,6 +79,8 @@ function makeSUT() {
     folders: new PersonalityFoldersStub(user),
     parser: new FrontmatterParserStub(),
     shippedFolder: join(scratch, "shipped"),
+    reads: files,
+    writes: files,
   });
   return { omp };
 }

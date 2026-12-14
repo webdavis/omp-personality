@@ -1,18 +1,21 @@
-import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
 import { wirePersonality } from "../../../src/modules/root/wire-personality.ts";
+import { MemoryFiles } from "../helpers/memory-files.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 
-const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
+const scratch = "/scratch";
 const user = join(scratch, "user");
 const shipped = join(scratch, "shipped");
 const OMP_PROMPT = ["# Engineering\n- Correctness.\n\n# Personality\nomp's own personality.\n\n⁂ Runtime\n- tools"];
 
-afterEach(() => rmSync(scratch, { recursive: true, force: true }));
+let files = new MemoryFiles();
+
+beforeEach(() => {
+  files = new MemoryFiles();
+});
 
 test("/personality <name> sets the personality for the session from the next turn", async () => {
   const { omp } = makeSUT();
@@ -133,8 +136,7 @@ test("a recorded session choice that breaks the name rule falls through to the u
 });
 
 function aFile(folder: string, name: string, text: string): void {
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(join(folder, name), text);
+  files.texts.set(join(folder, name), text);
 }
 
 function makeSUT() {
@@ -144,6 +146,8 @@ function makeSUT() {
     folders: new PersonalityFoldersStub(user),
     parser: new FrontmatterParserStub(),
     shippedFolder: shipped,
+    reads: files,
+    writes: files,
   });
   return { omp };
 }

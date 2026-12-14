@@ -6,8 +6,6 @@ import { ShowSubcommand } from "../command/show-subcommand.ts";
 import { SummarySubcommand } from "../command/summary-subcommand.ts";
 import { FilePersonalityListing } from "../files/file-personality-listing.ts";
 import { FilePersonalityStore } from "../files/file-personality-store.ts";
-import { NodeFileReads } from "../files/node-file-reads.ts";
-import { NodeFileWrites } from "../files/node-file-writes.ts";
 import { NodeSelectionFile } from "../files/node-selection-file.ts";
 import { OmpContext } from "../omp-context/omp-context.ts";
 import { OmpSessionHistory } from "../omp-session/omp-session-history.ts";
@@ -32,17 +30,15 @@ import type { PersonalityPorts } from "./personality-ports.ts";
 
 export function wirePersonality(
   omp: Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry">,
-  { folders, parser, shippedFolder }: PersonalityPorts,
+  { folders, parser, shippedFolder, reads, writes }: PersonalityPorts,
 ): void {
   const context = new OmpContext();
   new OmpSessionEvents(context).register(omp);
   const currentFolder = () => context.current().cwd;
   const messages = new OmpMessageView(context);
   const problems = new ProblemPresenter(new OncePerSessionMessageView(messages));
-  const reads = new NodeFileReads();
   const store = new FilePersonalityStore(currentFolder, folders, shippedFolder, parser, reads, problems);
   const listing = new FilePersonalityListing(currentFolder, folders, shippedFolder, parser, reads, problems);
-  const writes = new NodeFileWrites();
   const projectScope = new SavedPersonalityScope(
     new NodeSelectionFile(currentFolder, folders, "project", reads, writes, problems),
   );
