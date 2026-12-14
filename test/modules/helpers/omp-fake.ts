@@ -17,6 +17,13 @@ export class OmpFake {
   readonly selects: { title: string; options: unknown[]; dialog?: unknown }[] = [];
   themeColors = ["accent", "success"];
   model: { provider: string; id: string } | undefined = undefined;
+  auth: { ok: true; apiKey?: string; headers?: Record<string, string> } | { ok: false; error: string } = {
+    ok: true,
+    apiKey: "key",
+    headers: { "x-team": "core" },
+  };
+  systemPrompt = ["You are omp.\n\n# Personality\nomp's own.", "the next part"];
+  readonly terminalInputs: ((data: string) => unknown)[] = [];
   readonly entries: { type: string; customType?: string; data?: unknown }[] = [];
   private readonly handlers = new Map<string, Handler[]>();
   private readonly commands = new Map<string, CommandOptions>();
@@ -61,7 +68,13 @@ export class OmpFake {
       model: this.model,
       agent: { kind: this.agentKind, id: "Main", name: "main" },
       sessionManager: { getBranch: () => this.entries },
+      modelRegistry: { getApiKeyAndHeaders: async () => this.auth },
+      getSystemPrompt: () => this.systemPrompt,
       ui: {
+        onTerminalInput: (handler: (data: string) => unknown) => {
+          this.terminalInputs.push(handler);
+          return () => this.terminalInputs.splice(this.terminalInputs.indexOf(handler), 1);
+        },
         notify: (text: string, type?: string) => {
           this.notifications.push({ text, type });
         },
