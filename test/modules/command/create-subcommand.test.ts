@@ -71,6 +71,16 @@ test("removes the new personality and says it is not created when it is left as 
   expect([chooser.names, output.messages]).toEqual([[], [{ notCreated: "pirate" }]]);
 });
 
+test("keeps a malformed new personality and chooses nothing", async () => {
+  const { sut, files, chooser, output } = makeSUT();
+  files.wellFormed = false;
+
+  await sut.create("pirate", undefined);
+
+  expect(files.messages.at(-1)).toEqual({ check: "/home/pirate.md" });
+  expect([chooser.names, output.messages]).toEqual([[], []]);
+});
+
 function makeSUT(confirm = new ConfirmStub(), editor = new EditorStub()) {
   const files = new EditablePersonalitiesSpy();
   const chooser = new PersonalityChooserSpy();

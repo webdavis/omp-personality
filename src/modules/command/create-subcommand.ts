@@ -26,7 +26,7 @@ export class CreateSubcommand {
       this.output.notCreated(name);
       return true;
     }
-    this.files.check(path);
+    if (!this.files.check(path)) return true;
     await this.chooser.choose(name, scope);
     this.output.created(name, scope);
     return true;
