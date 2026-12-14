@@ -1,5 +1,5 @@
 import type { UsageEntry } from "../presentation/usage-entry.ts";
-import type { Scope } from "./scope.ts";
+import type { Scope } from "../personality/scope.ts";
 
 export interface SubcommandInput {
   words: string[];
