@@ -1,3 +1,5 @@
+import type { Api, Model } from "@oh-my-pi/pi-ai";
+import type { ModelRegistry } from "@oh-my-pi/pi-coding-agent";
 import type { ConnectProblem } from "../eval/connect-problem.ts";
 import type { ModelCall } from "../eval/model-call.ts";
 import type { ModelConnection } from "../eval/model-connection.ts";
@@ -24,8 +26,9 @@ export class OmpModelCall implements ModelCall {
     const auth = await modelRegistry.getApiKeyAndHeaders(model);
     if (!auth.ok) return { problem: "no auth", model: `${model.provider}/${model.id}`, reason: auth.error };
     const { evalJudgeModel } = await this.settings.read(PLUGIN);
-    const [provider = "", ...id] = typeof evalJudgeModel === "string" ? evalJudgeModel.split("/") : [];
-    const judge = modelRegistry.find(provider, id.join("/")) ?? model;
+    const named = typeof evalJudgeModel === "string" && evalJudgeModel !== "" ? evalJudgeModel : undefined;
+    const judge = named === undefined ? model : findModel(modelRegistry, named);
+    if (!judge) return { problem: "unknown judge", judge: named! };
     const judgeAuth = await modelRegistry.getApiKeyAndHeaders(judge);
     if (!judgeAuth.ok) return { problem: "no auth", model: `${judge.provider}/${judge.id}`, reason: judgeAuth.error };
     return new OmpModelConnection(
@@ -36,4 +39,9 @@ export class OmpModelCall implements ModelCall {
       context.ui,
     );
   }
+}
+
+function findModel(registry: ModelRegistry, named: string): Model<Api> | undefined {
+  const [provider = "", ...id] = named.split("/");
+  return id.length === 0 ? undefined : registry.find(provider, id.join("/"));
 }

@@ -154,6 +154,19 @@ test("judges with the model the evalJudgeModel setting names, authenticated for 
   ]);
 });
 
+test.each(["openai/gpt-9", "gpt-5"])(
+  "reaches no model when evalJudgeModel names one omp does not know: %p",
+  async (judge) => {
+    const { sut, omp, context, completer, settings } = connectable();
+    omp.knownModels.push({ provider: "openai", id: "gpt-5" });
+    settings.settings.set("@webdavis/omp-personality", { evalJudgeModel: judge });
+    context.update(omp.context() as never);
+
+    expect(await sut.connect()).toEqual({ problem: "unknown judge", judge });
+    expect([completer.calls, omp.terminalInputs]).toEqual([[], []]);
+  },
+);
+
 function connectable() {
   const made = makeSUT();
   made.omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
