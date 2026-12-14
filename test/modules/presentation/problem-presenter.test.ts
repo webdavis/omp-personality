@@ -83,6 +83,16 @@ test("warns that the status colour is no colour in omp's theme, so the chip is d
   ]);
 });
 
+test("warns that a shipped personality cannot be copied to the user's folder", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "uncopied personality", path: "/package/terse.md", reason: "EACCES" });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: /package/terse.md cannot be copied to your folder, so the editor does not open: EACCES" },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);
