@@ -10,7 +10,10 @@ export class FoundPersonalityScope implements PersonalityScope {
     private readonly reporter: ProblemReporter,
   ) {}
 
-  answer(): Promise<ScopeAnswer> {
-    return this.scope.answer();
+  async answer(): Promise<ScopeAnswer> {
+    const answer = await this.scope.answer();
+    if (typeof answer !== "object" || (await this.store.retrieve(answer.name))) return answer;
+    this.reporter.report({ kind: "missing name", name: answer.name });
+    return undefined;
   }
 }

@@ -17,6 +17,15 @@ test("answers the name the scope answers when the store has it", async () => {
   expect(answer).toEqual({ name: "terse" });
 });
 
+test("answers nothing, reporting it, when the store has no personality of the name the scope answers", async () => {
+  const { sut, problems } = makeSUT({ name: "gone" });
+
+  const answer = await sut.answer();
+
+  expect(answer).toBeUndefined();
+  expect(problems.problems).toEqual([{ kind: "missing name", name: "gone" }]);
+});
+
 function makeSUT(answer: ScopeAnswer) {
   const problems = new ProblemReporterSpy();
   const sut = new FoundPersonalityScope(new PersonalityScopeStub(answer), new PersonalityStoreStub([TERSE]), problems);
