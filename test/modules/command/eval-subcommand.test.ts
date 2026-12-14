@@ -1,0 +1,27 @@
+import { expect, test } from "bun:test";
+import { EvalSubcommand } from "../../../src/command/eval-subcommand.ts";
+import { CommandHints } from "../../../src/presentation/command-hints.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { EvalOutputSpy } from "../helpers/eval-output-spy.ts";
+import { EvaluatorStub } from "../helpers/evaluator-stub.ts";
+import { PersonalityListingStub } from "../helpers/personality-listing-stub.ts";
+
+const TERSE = { name: "terse", description: "Pragmatic", place: "shipped" as const, path: "/package/terse.md" };
+const OUTCOME = { problem: "no model" } as const;
+
+test("evaluates the named personality over 5 test prompts, telling progress and the outcome through the output", async () => {
+  const { sut, evaluator, output } = makeSUT();
+
+  await sut.run({ words: ["terse"], scope: undefined, usage: [] });
+
+  expect(evaluator.runs).toEqual([["terse", 5, output]]);
+  expect(output.messages).toEqual([{ report: OUTCOME }]);
+});
+
+function makeSUT() {
+  const evaluator = new EvaluatorStub(8, OUTCOME);
+  const output = new EvalOutputSpy();
+  const sut = new EvalSubcommand(new PersonalityListingStub([TERSE]), evaluator, output, new CommandHints());
+  trackForMemoryLeaks(sut, "EvalSubcommand");
+  return { sut, evaluator, output };
+}
