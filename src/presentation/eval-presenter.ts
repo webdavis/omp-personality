@@ -1,0 +1,51 @@
+import type { EvalOutcome } from "../eval/eval-outcome.ts";
+import type { EvalResult } from "../eval/eval-result.ts";
+import type { ScoredReply } from "../eval/scored-reply.ts";
+import type { DocumentView } from "./document-view.ts";
+import type { EvalOutput } from "./eval-output.ts";
+import type { MessageView } from "./message-view.ts";
+
+export class EvalPresenter implements EvalOutput {
+  constructor(
+    private readonly view: MessageView,
+    private readonly documents: DocumentView,
+  ) {}
+
+  starting(_name: string, _model: string, _calls: number): void {}
+
+  report(outcome: EvalOutcome): void {
+    if ("problem" in outcome) return;
+    this.documents.show(documentOf(outcome));
+  }
+}
+
+function documentOf({ name, model, review, replies }: EvalResult): string {
+  return [
+    `# Eval: ${name}`,
+    `Model: \`${model}\`.`,
+    "## Review",
+    `Reminder: ${review!.reminder ? "present" : "missing"}. Instructions: ${review!.instructionWords} words.`,
+    review!.findings,
+    "## Replies",
+    tableOf(replies),
+    averagesOf(replies),
+  ].join("\n\n");
+}
+
+function tableOf(replies: ScoredReply[]): string {
+  const rows = replies.map(
+    ({ prompt, words, score, reason }) => `| ${cell(prompt)} | ${words} | ${score ?? "-"} | ${cell(reason)} |`,
+  );
+  return ["| Prompt | Words | Score | Reason |", "| --- | --- | --- | --- |", ...rows].join("\n");
+}
+
+function averagesOf(replies: ScoredReply[]): string {
+  const scores = replies.flatMap(({ score }) => (score === undefined ? [] : [score]));
+  const words = Math.round(replies.reduce((sum, reply) => sum + reply.words, 0) / replies.length);
+  const score = scores.reduce((sum, each) => sum + each, 0) / scores.length;
+  return `Average: ${words} words, score ${Math.round(score * 10) / 10} of 5.`;
+}
+
+function cell(text: string): string {
+  return text.replaceAll("|", "\\|").replaceAll("\n", " ");
+}
