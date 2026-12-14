@@ -57,6 +57,12 @@ export class OmpFake {
         notify: (text: string, type?: string) => {
           this.notifications.push({ text, type });
         },
+        custom: (
+          factory: (host: unknown, theme: unknown, keybindings: unknown, done: (value: unknown) => void) => unknown,
+        ) =>
+          new Promise((done) => {
+            factory({ suspend: async (task: () => unknown) => task() }, undefined, undefined, done);
+          }),
         select: async (title: string, options: unknown[]) => {
           this.selects.push({ title, options });
           return this.picked;

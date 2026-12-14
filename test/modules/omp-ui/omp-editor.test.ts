@@ -1,0 +1,25 @@
+import { expect, test } from "bun:test";
+import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
+import { OmpEditor } from "../../../src/modules/omp-ui/omp-editor.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
+import { OmpFake } from "../helpers/omp-fake.ts";
+import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
+
+test("opens the file in the user's editor, omp's screen suspended, and tells it closed fine", async () => {
+  const { sut, editor } = makeSUT();
+
+  const closed = await sut.open("/home/terse.md");
+
+  expect([closed, editor.opened]).toEqual([true, [["vim", "/home/terse.md"]]]);
+});
+
+function makeSUT(omp = new OmpFake()) {
+  const context = new OmpContext();
+  context.update(omp.context() as never);
+  const editor = new ExternalEditorStub();
+  const problems = new ProblemReporterSpy();
+  const sut = new OmpEditor(context, editor, problems);
+  trackForMemoryLeaks(sut, "OmpEditor");
+  return { sut, editor, problems };
+}
