@@ -34,6 +34,15 @@ test("hands any other first word to the fallback, with every word", async () => 
   expect(fallback.inputs).toEqual([{ words: ["nonsense", "words"], scope: undefined, usage: USAGE }]);
 });
 
+test("reports a scope flag on a subcommand that takes no scope, with the usage, and runs nothing", async () => {
+  const { sut, summary, problems } = makeSUT();
+
+  await sut.run("--project");
+
+  expect(summary.inputs).toEqual([]);
+  expect(problems.problems).toEqual([{ kind: "scope not taken", word: "", flag: "--project", usage: USAGE }]);
+});
+
 function makeSUT() {
   const summary = new SubcommandSpy("");
   const show = new SubcommandSpy("show", "Show the personality in use");

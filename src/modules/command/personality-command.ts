@@ -13,11 +13,14 @@ export class PersonalityCommand {
   ) {}
 
   async run(args: string): Promise<void> {
-    const { words } = this.line.read(args);
+    const { words, flag } = this.line.read(args);
     const [word = "", ...rest] = words;
     const subcommand = this.subcommands.find((each) => each.word === word);
-    if (!subcommand) return this.fallback.run({ words, scope: undefined, usage: this.usage() });
-    await subcommand.run({ words: rest, scope: undefined, usage: this.usage() });
+    const usage = this.usage();
+    if (flag && !(subcommand ?? this.fallback).takesScope)
+      return this.problems.report({ kind: "scope not taken", word, flag: flag.flag, usage });
+    if (!subcommand) return this.fallback.run({ words, scope: undefined, usage });
+    await subcommand.run({ words: rest, scope: undefined, usage });
   }
 
   private usage(): UsageEntry[] {
