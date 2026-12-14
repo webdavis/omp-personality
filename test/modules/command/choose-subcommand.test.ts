@@ -5,6 +5,7 @@ import type { ListedPersonality } from "../../../src/modules/command/listed-pers
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { ChooseOutputSpy } from "../helpers/choose-output-spy.ts";
 import { PersonalityChooserSpy } from "../helpers/personality-chooser-spy.ts";
+import { PersonalityCreatorSpy } from "../helpers/personality-creator-spy.ts";
 import { PersonalityListingStub } from "../helpers/personality-listing-stub.ts";
 
 const LISTED: ListedPersonality[] = [
@@ -57,17 +58,32 @@ test("saves the named personality for the scope it is given, and tells so", asyn
 
 test("tells nothing more when a listed personality cannot be chosen", async () => {
   const output = new ChooseOutputSpy();
-  const sut = new ChooseSubcommand(new PersonalityChooserSpy(false), new PersonalityListingStub(LISTED), output);
+  const sut = new ChooseSubcommand(
+    new PersonalityChooserSpy(false),
+    new PersonalityListingStub(LISTED),
+    output,
+    new PersonalityCreatorSpy(),
+  );
 
   await sut.run({ words: ["terse"], scope: "user", usage: [] });
 
   expect(output.messages).toEqual([]);
 });
 
+test("offers to create a personality of a new name, warning nothing when it is asked", async () => {
+  const { sut, creator, output } = makeSUT();
+  creator.asks = true;
+
+  await sut.run({ words: ["pirate"], scope: "project", usage: [] });
+
+  expect([creator.created, output.messages]).toEqual([[["pirate", "project"]], []]);
+});
+
 function makeSUT() {
   const chooser = new PersonalityChooserSpy();
   const output = new ChooseOutputSpy();
-  const sut: Fallback = new ChooseSubcommand(chooser, new PersonalityListingStub(LISTED), output);
+  const creator = new PersonalityCreatorSpy();
+  const sut: Fallback = new ChooseSubcommand(chooser, new PersonalityListingStub(LISTED), output, creator);
   trackForMemoryLeaks(sut, "ChooseSubcommand");
-  return { sut, chooser, output };
+  return { sut, chooser, output, creator };
 }

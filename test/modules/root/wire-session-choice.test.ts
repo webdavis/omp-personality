@@ -94,8 +94,9 @@ test("passes over a session choice that is both off and named, keeping the one b
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
 });
 
-test("/personality with an unknown name warns with the names to choose from and changes nothing", async () => {
+test("/personality with an unknown name, with no screen, warns with the names to choose from and changes nothing", async () => {
   const { omp } = makeSUT();
+  omp.hasUI = false;
   aFile(shipped, "terse.md", "Short replies.\n");
   aFile(user, "friendly.md", "Warm replies.\n");
   aFile(user, "selected", "friendly\n");

@@ -61,8 +61,9 @@ test("/personality --project warns that it takes no scope flag, with the usage",
   ]);
 });
 
-test("/personality nonsense warns that no personality has the name, with the names to choose from", async () => {
+test("/personality nonsense, with no screen, warns that no personality has the name, with the names to choose from", async () => {
   const { omp } = makeSUT();
+  omp.hasUI = false;
   aFile(shipped, "terse.md", "Short replies.\n");
 
   await omp.runCommand("personality", "nonsense");
