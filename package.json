@@ -23,7 +23,8 @@
   "type": "module",
   "files": [
     "src",
-    "personalities"
+    "personalities",
+    "evals"
   ],
   "omp": {
     "extensions": [
