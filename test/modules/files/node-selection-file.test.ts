@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { NodeFileWrites } from "../../../src/modules/files/node-file-writes.ts";
 import { NodeSelectionFile } from "../../../src/modules/files/node-selection-file.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { HalfWritingFileWrites } from "../helpers/half-writing-file-writes.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
 
@@ -74,6 +75,23 @@ test("saves the name in the folder's selected file, making the folder", async ()
   const saved = await sut.write("terse");
 
   expect([saved, readFileSync(join(folder, "selected"), "utf8")]).toEqual([true, "terse\n"]);
+});
+
+test("leaves the saved name whole, reporting it, when writing the new one fails halfway", async () => {
+  const problems = new ProblemReporterSpy();
+  const sut = new NodeSelectionFile(
+    () => scratch,
+    new PersonalityFoldersStub(folder),
+    "user",
+    new HalfWritingFileWrites(),
+    problems,
+  );
+  aSelectedFile("friendly\n");
+
+  const saved = await sut.write("terse");
+
+  expect([saved, readFileSync(join(folder, "selected"), "utf8")]).toEqual([false, "friendly\n"]);
+  expect(problems.problems).toEqual([{ kind: "unwritable file", path: join(folder, "selected"), reason: "ENOSPC" }]);
 });
 
 function writeIn(personalities: string, text: string): void {

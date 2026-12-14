@@ -26,9 +26,20 @@ export class NodeSelectionFile implements SelectionFile {
   }
 
   async write(name: string): Promise<boolean> {
-    await this.writes.makeFolder(this.folder());
-    await this.writes.write(join(this.folder(), "selected"), `${name}\n`);
-    return true;
+    const folder = this.folder();
+    const path = join(folder, "selected");
+    const temporary = `${path}.${process.pid}.tmp`;
+    try {
+      await this.writes.makeFolder(folder);
+      await this.writes.write(temporary, `${name}\n`);
+      await this.writes.rename(temporary, path);
+      return true;
+    } catch (error) {
+      const { code, message } = error as NodeJS.ErrnoException;
+      this.reporter.report({ kind: "unwritable file", path, reason: code ?? message });
+      await this.writes.remove(temporary).catch(() => undefined);
+      return false;
+    }
   }
 
   private folder(): string {
