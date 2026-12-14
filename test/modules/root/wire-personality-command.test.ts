@@ -41,6 +41,19 @@ test("/personality alone sums up the personality in use, every personality's nam
   ]);
 });
 
+test("/personality --project warns that it takes no scope flag, with the usage", async () => {
+  const { omp } = makeSUT();
+
+  await omp.runCommand("personality", "--project");
+
+  expect(omp.notifications).toEqual([
+    {
+      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show.",
+      type: "warning",
+    },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
