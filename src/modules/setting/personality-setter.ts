@@ -27,6 +27,13 @@ export class PersonalitySetter {
     return "changed";
   }
 
+  async on(): Promise<string | undefined | false> {
+    const previous = this.session.paused();
+    if (previous === undefined) return undefined;
+    if (!(await this.store.retrieve(previous))) return false;
+    return this.session.resume();
+  }
+
   private settable(scope: Scope | undefined): SettablePersonalityScope {
     if (scope === "project") return this.project;
     if (scope === "user") return this.user;

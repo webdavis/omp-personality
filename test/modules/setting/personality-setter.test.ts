@@ -93,6 +93,35 @@ test("clears the user's saved personality, telling what changed", async () => {
   expect([changed, session.pauses]).toEqual(["failed", []]);
 });
 
+test("turns the session back on, giving the personality in use before off", async () => {
+  const sut = new PersonalitySetter(
+    new PersonalityStoreStub([TERSE]),
+    new PersonalitySelectorStub(undefined),
+    new ScopeWritesSpy("changed", "terse"),
+    new ScopeWritesSpy(),
+    new ScopeWritesSpy(),
+  );
+
+  const resumed = await sut.on();
+
+  expect(resumed).toBe("terse");
+});
+
+test("keeps the session off, turning nothing on, when the store cannot give the personality in use before off", async () => {
+  const session = new ScopeWritesSpy("changed", "gone");
+  const sut = new PersonalitySetter(
+    new PersonalityStoreStub([TERSE]),
+    new PersonalitySelectorStub(undefined),
+    session,
+    new ScopeWritesSpy(),
+    new ScopeWritesSpy(),
+  );
+
+  const resumed = await sut.on();
+
+  expect([resumed, session.resumes]).toEqual([false, 0]);
+});
+
 function makeSUT() {
   const session = new ScopeWritesSpy();
   const project = new ScopeWritesSpy();

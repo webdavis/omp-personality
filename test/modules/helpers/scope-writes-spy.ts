@@ -6,6 +6,7 @@ import type { SettablePersonalityScope } from "../../../src/modules/setting/sett
 export class ScopeWritesSpy implements SettablePersonalityScope, ClearablePersonalityScope, PausablePersonalityScope {
   readonly names: string[] = [];
   readonly pauses: (string | undefined)[] = [];
+  resumes = 0;
 
   constructor(
     private readonly clearing: Change = "changed",
@@ -26,7 +27,12 @@ export class ScopeWritesSpy implements SettablePersonalityScope, ClearablePerson
     this.pauses.push(previous);
   }
 
+  paused(): string | undefined {
+    return this.resumed;
+  }
+
   resume(): string | undefined {
+    this.resumes++;
     return this.resumed;
   }
 }

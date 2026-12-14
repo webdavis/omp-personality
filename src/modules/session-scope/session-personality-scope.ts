@@ -24,10 +24,14 @@ export class SessionPersonalityScope implements PersonalityScope, SettablePerson
     this.history.record({ off: true, previous: earlier ?? previous });
   }
 
-  resume(): string | undefined {
+  paused(): string | undefined {
     const latest = this.history.latest();
-    if (!latest || !("off" in latest) || latest.previous === undefined) return undefined;
-    this.history.record({ name: latest.previous });
-    return latest.previous;
+    return latest && "off" in latest ? latest.previous : undefined;
+  }
+
+  resume(): string | undefined {
+    const previous = this.paused();
+    if (previous !== undefined) this.history.record({ name: previous });
+    return previous;
   }
 }
