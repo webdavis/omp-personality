@@ -56,6 +56,22 @@ test("lists no claims when the folder is not there", () => {
   expect(claims).toEqual([]);
 });
 
+test("passes over a personality whose models are not a list of model ids, reporting it as malformed", () => {
+  const { sut, problems } = makeSUT();
+  files.texts.set(join(user, "claude.md"), "---\nmodels: anthropic/claude-*\n---\nClaude replies.\n");
+  files.texts.set(join(user, "gpt.md"), '---\nmodels: ["openai/*", 5]\n---\nGPT replies.\n');
+
+  const claims = sut.claims();
+
+  expect([claims, problems.problems]).toEqual([
+    [],
+    [
+      { kind: "malformed file", path: join(user, "claude.md"), reason: "models must be a list of model ids" },
+      { kind: "malformed file", path: join(user, "gpt.md"), reason: "models must be a list of model ids" },
+    ],
+  ]);
+});
+
 function makeSUT(scope: Scope = "user") {
   const problems = new ProblemReporterSpy();
   const sut = new FileModelLists(

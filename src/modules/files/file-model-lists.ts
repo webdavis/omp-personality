@@ -23,8 +23,14 @@ export class FileModelLists implements ModelLists {
       .filter((file) => file.endsWith(".md"))
       .flatMap((file) => {
         const { fields } = this.parser.parse(this.reads.read(join(folder, file)));
-        if (fields.models === undefined) return [];
-        return [{ name: file.slice(0, -".md".length), models: fields.models as string[] }];
+        const path = join(folder, file);
+        const { models } = fields;
+        if (models === undefined) return [];
+        if (!Array.isArray(models) || !models.every((model) => typeof model === "string")) {
+          this.reporter.report({ kind: "malformed file", path, reason: "models must be a list of model ids" });
+          return [];
+        }
+        return [{ name: file.slice(0, -".md".length), models }];
       });
   }
 
