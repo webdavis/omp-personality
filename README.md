@@ -191,6 +191,10 @@ counts the words of the last reply of the main agent. It does not count fenced c
 | `statusColor`     | The colour of the chip, from the omp theme, for example `accent` or `success`. | `accent` |
 | `showReplyLength` | `true` shows the reply length on the chip. `false` hides it.                   | `true`   |
 | `replyLengthOver` | The number of replies that the reply length averages. A whole number above 0.  | `5`      |
+| `evalJudgeModel`  | The model, as `provider/id`, that reviews and scores in `/personality eval`.   | None     |
+
+If you do not set `evalJudgeModel`, the model in use reviews and scores. The replies to the test prompts always come
+from the model in use. If omp does not know the model, the eval does not start, and the extension tells you.
 
 To change a setting, use the omp plugin settings. For example:
 
