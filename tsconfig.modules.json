@@ -6,6 +6,7 @@
     { "path": "src/modules/setting" },
     { "path": "src/modules/saved-scope" },
     { "path": "src/modules/session-scope" },
+    { "path": "src/modules/model-scope" },
     { "path": "src/modules/presentation" },
     { "path": "src/modules/command" },
     { "path": "src/modules/files" },
