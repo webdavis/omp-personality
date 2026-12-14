@@ -1,0 +1,20 @@
+const SUBCOMMAND_HINTS: Record<string, string> = {
+  show: "Show the personality in use",
+};
+
+const FLAG_HINTS: Record<string, string> = {
+  "--project": "This project's personality",
+  "--user": "Your personality in every project",
+};
+
+export class CommandHints {
+  readonly description = "Show the personality in use, or sum up every personality";
+
+  hint(word: string): string {
+    return SUBCOMMAND_HINTS[word] ?? "";
+  }
+
+  flagHint(flag: string): string {
+    return FLAG_HINTS[flag] ?? "";
+  }
+}

@@ -13,6 +13,7 @@ import { OmpPersonalityCommand } from "../omp-ui/omp-personality-command.ts";
 import { OmpPersonalityInjector } from "../omp-ui/omp-personality-injector.ts";
 import { OmpSessionEvents } from "../omp-ui/omp-session-events.ts";
 import { OncePerSessionMessageView } from "../omp-ui/once-per-session-message-view.ts";
+import { CommandHints } from "../presentation/command-hints.ts";
 import { CommandProblemPresenter } from "../presentation/command-problem-presenter.ts";
 import { ProblemPresenter } from "../presentation/problem-presenter.ts";
 import { ShowPresenter } from "../presentation/show-presenter.ts";
@@ -40,11 +41,13 @@ export function wirePersonality(
     new ShowSubcommand(selector, new ShowPresenter(messages)),
   ];
   const fallback = new UsageFallback(listing, new CommandProblemPresenter(messages));
+  const hints = new CommandHints();
   const command = new PersonalityCommand(
     subcommands,
     fallback,
     new CommandLine(),
+    hints,
     new CommandProblemPresenter(messages),
   );
-  new OmpPersonalityCommand(context, command).register(omp);
+  new OmpPersonalityCommand(context, command, hints).register(omp);
 }

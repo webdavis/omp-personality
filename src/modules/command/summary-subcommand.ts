@@ -6,7 +6,6 @@ import type { SubcommandInput } from "./subcommand-input.ts";
 
 export class SummarySubcommand implements Subcommand {
   readonly word = "";
-  readonly hint = "";
   readonly takesScope = false;
 
   constructor(

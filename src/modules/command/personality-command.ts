@@ -1,3 +1,4 @@
+import type { CommandHints } from "../presentation/command-hints.ts";
 import type { CommandProblemOutput } from "../presentation/command-problem-output.ts";
 import type { UsageEntry } from "../presentation/usage-entry.ts";
 import type { CommandLine } from "./command-line.ts";
@@ -10,6 +11,7 @@ export class PersonalityCommand {
     private readonly subcommands: readonly Subcommand[],
     private readonly fallback: Fallback,
     private readonly line: CommandLine,
+    private readonly hints: CommandHints,
     private readonly problems: CommandProblemOutput,
   ) {}
 
@@ -28,8 +30,10 @@ export class PersonalityCommand {
   completions(prefix: string): Completion[] {
     return [
       ...(this.fallback.completions?.() ?? []),
-      ...this.subcommands.filter(({ word }) => word !== "").map(({ word, hint }) => ({ label: word, hint })),
-      ...this.line.flags.map(({ flag, hint }) => ({ label: flag, hint })),
+      ...this.subcommands
+        .filter(({ word }) => word !== "")
+        .map(({ word }) => ({ label: word, hint: this.hints.hint(word) })),
+      ...this.line.flags.map(({ flag }) => ({ label: flag, hint: this.hints.flagHint(flag) })),
     ].filter(({ label }) => label.startsWith(prefix));
   }
 

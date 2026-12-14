@@ -4,7 +4,6 @@ import type { Subcommand } from "./subcommand.ts";
 
 export class ShowSubcommand implements Subcommand {
   readonly word = "show";
-  readonly hint = "Show the personality in use";
   readonly takesScope = false;
 
   constructor(

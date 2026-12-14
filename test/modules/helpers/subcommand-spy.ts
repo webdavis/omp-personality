@@ -7,7 +7,6 @@ export class SubcommandSpy implements Subcommand {
 
   constructor(
     readonly word: string,
-    readonly hint = "",
     readonly takesScope = false,
     private readonly completed: Completion[] = [],
   ) {}

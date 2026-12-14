@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { CommandLine } from "../../../src/modules/command/command-line.ts";
 import { PersonalityCommand } from "../../../src/modules/command/personality-command.ts";
+import { CommandHints } from "../../../src/modules/presentation/command-hints.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { CommandProblemOutputSpy } from "../helpers/command-problem-output-spy.ts";
 import { SubcommandSpy } from "../helpers/subcommand-spy.ts";
@@ -44,8 +45,14 @@ test("reports a scope flag on a subcommand that takes no scope, with the usage, 
 });
 
 test("hands the scope to a subcommand that takes one, and lists the scope flags in its usage", async () => {
-  const save = new SubcommandSpy("save", "", true);
-  const sut = new PersonalityCommand([save], new SubcommandSpy(""), new CommandLine(), new CommandProblemOutputSpy());
+  const save = new SubcommandSpy("save", true);
+  const sut = new PersonalityCommand(
+    [save],
+    new SubcommandSpy(""),
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
 
   await sut.run("save terse --user");
 
@@ -74,9 +81,15 @@ test("completes the scope flags that start with what is typed", () => {
 });
 
 test("completes what the fallback offers before the subcommand words and the scope flags", () => {
-  const fallback = new SubcommandSpy("", "", false, [{ label: "terse", hint: "Pragmatic, with replies kept short" }]);
-  const show = new SubcommandSpy("show", "Show the personality in use");
-  const sut = new PersonalityCommand([show], fallback, new CommandLine(), new CommandProblemOutputSpy());
+  const fallback = new SubcommandSpy("", false, [{ label: "terse", hint: "Pragmatic, with replies kept short" }]);
+  const show = new SubcommandSpy("show");
+  const sut = new PersonalityCommand(
+    [show],
+    fallback,
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
 
   const completions = sut.completions("");
 
@@ -85,10 +98,10 @@ test("completes what the fallback offers before the subcommand words and the sco
 
 function makeSUT() {
   const summary = new SubcommandSpy("");
-  const show = new SubcommandSpy("show", "Show the personality in use");
+  const show = new SubcommandSpy("show");
   const fallback = new SubcommandSpy("<name>");
   const problems = new CommandProblemOutputSpy();
-  const sut = new PersonalityCommand([summary, show], fallback, new CommandLine(), problems);
+  const sut = new PersonalityCommand([summary, show], fallback, new CommandLine(), new CommandHints(), problems);
   trackForMemoryLeaks(sut, "PersonalityCommand");
   return { sut, summary, show, fallback, problems };
 }

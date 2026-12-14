@@ -3,8 +3,8 @@ import type { ScopeFlag } from "./scope-flag.ts";
 
 export class CommandLine {
   readonly flags: readonly ScopeFlag[] = [
-    { flag: "--project", scope: "project", hint: "This project's personality" },
-    { flag: "--user", scope: "user", hint: "Your personality in every project" },
+    { flag: "--project", scope: "project" },
+    { flag: "--user", scope: "user" },
   ];
 
   read(args: string): ReadLine {
