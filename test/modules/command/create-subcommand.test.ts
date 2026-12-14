@@ -24,6 +24,14 @@ test("asks, writes the template, opens it, and chooses the new personality for t
   expect(output.messages).toEqual([{ created: "pirate", scope: "project" }]);
 });
 
+test("asks nothing and writes nothing when omp has no screen, so the caller can warn", async () => {
+  const { sut, files, editor } = makeSUT(new ConfirmStub("no screen"));
+
+  const asked = await sut.create("pirate", undefined);
+
+  expect([asked, files.messages, editor.opened]).toEqual([false, [], []]);
+});
+
 function makeSUT(confirm = new ConfirmStub(), editor = new EditorStub()) {
   const files = new EditablePersonalitiesSpy();
   const chooser = new PersonalityChooserSpy();
