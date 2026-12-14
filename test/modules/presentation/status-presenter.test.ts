@@ -41,6 +41,14 @@ test("hides the status chip while omp's own personality applies and no reply is 
   expect(view.shown).toEqual(["hidden"]);
 });
 
+test("hides the status chip when showStatus is off", () => {
+  const { sut, view } = makeSUT();
+
+  sut.present(TERSE, 120, { ...DISPLAY, showStatus: false });
+
+  expect(view.shown).toEqual(["hidden"]);
+});
+
 function makeSUT() {
   const view = new StatusViewSpy();
   const sut = new StatusPresenter(view);
