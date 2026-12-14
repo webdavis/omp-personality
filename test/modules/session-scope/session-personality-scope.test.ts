@@ -60,6 +60,14 @@ test("gives back nothing, recording nothing, when the session resumes without be
   expect([resumed, history.choices]).toEqual([undefined, [{ name: "terse" }]]);
 });
 
+test("gives back nothing, recording nothing, when nothing was in use before off", () => {
+  const { sut, history } = makeSUT([{ off: true }]);
+
+  const resumed = sut.resume();
+
+  expect([resumed, history.choices]).toEqual([undefined, [{ off: true }]]);
+});
+
 function makeSUT(choices: RecordedChoice[] = []) {
   const history = new SessionHistoryFake(choices);
   const sut = new SessionPersonalityScope(history);

@@ -25,8 +25,8 @@ export class SessionPersonalityScope implements PersonalityScope, SettablePerson
 
   resume(): string | undefined {
     const latest = this.history.latest();
-    if (!latest || !("off" in latest)) return undefined;
-    this.history.record({ name: latest.previous! });
+    if (!latest || !("off" in latest) || latest.previous === undefined) return undefined;
+    this.history.record({ name: latest.previous });
     return latest.previous;
   }
 }
