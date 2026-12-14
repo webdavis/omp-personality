@@ -11,6 +11,7 @@ import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
 const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
 const user = join(scratch, "user");
 const project = join(scratch, "repo");
+const shipped = join(scratch, "shipped");
 
 afterEach(() => rmSync(scratch, { recursive: true, force: true }));
 
@@ -33,6 +34,25 @@ test("prefers the project's personality file to the user's", async () => {
   expect(personality?.instructions).toBe("The project's terse.");
 });
 
+test("falls back to the shipped personality file when neither the project nor the user has one", async () => {
+  const { sut } = makeSUT();
+  aFile(shipped, "terse.md", "The shipped terse.");
+
+  const personality = await sut.retrieve("terse");
+
+  expect(personality?.instructions).toBe("The shipped terse.");
+});
+
+test("prefers the user's personality file to the shipped one", async () => {
+  const { sut } = makeSUT();
+  aFile(user, "terse.md", "The user's terse.");
+  aFile(shipped, "terse.md", "The shipped terse.");
+
+  const personality = await sut.retrieve("terse");
+
+  expect(personality?.instructions).toBe("The user's terse.");
+});
+
 test("retrieves nothing when no folder holds a personality file of that name", async () => {
   const { sut } = makeSUT();
 
@@ -51,6 +71,7 @@ function makeSUT() {
   const sut = new FilePersonalityStore(
     () => project,
     new PersonalityFoldersStub(user),
+    shipped,
     new FrontmatterParserStub(),
     problems,
   );

@@ -10,12 +10,13 @@ export class FilePersonalityStore implements PersonalityStore {
   constructor(
     private readonly currentFolder: () => string,
     private readonly folders: PersonalityFolders,
+    private readonly shippedFolder: string,
     private readonly parser: FrontmatterParser,
     private readonly reporter: ProblemReporter,
   ) {}
 
   async retrieve(name: string): Promise<Personality | undefined> {
-    for (const folder of [this.folders.project(this.currentFolder()), this.folders.user()]) {
+    for (const folder of [this.folders.project(this.currentFolder()), this.folders.user(), this.shippedFolder]) {
       const text = await textOf(join(folder, `${name}.md`));
       if (text === undefined) continue;
       const { fields, body } = this.parser.parse(text);
