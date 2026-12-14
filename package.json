@@ -76,7 +76,6 @@
     "scripts:check": "shellcheck scripts/*.sh && shfmt -d -i 2 scripts/*.sh"
   },
   "devDependencies": {
-    "@babel/parser": "8.1.5",
     "@oh-my-pi/pi-coding-agent": "19.4.11",
     "@oh-my-pi/pi-tui": "19.4.11",
     "@types/bun": "^1.4.5",
