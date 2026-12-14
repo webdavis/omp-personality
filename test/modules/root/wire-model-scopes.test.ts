@@ -39,6 +39,16 @@ test("the session's personality still beats one that claims the model in use", a
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
 });
 
+test("with a model no personality claims, the saved choice answers", async () => {
+  aFile(project, "claude.md", '---\nmodels: ["anthropic/claude-*"]\n---\nClaude replies.\n');
+  aFile(project, "selected", "terse\n");
+  const omp = await aSession({ provider: "openai", id: "gpt-5.1" });
+
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
