@@ -1,7 +1,7 @@
 import { basename, dirname } from "node:path";
-import type { FileReads } from "../../../src/modules/files/file-reads.ts";
-import type { FileWrites } from "../../../src/modules/files/file-writes.ts";
-import { RejectedFile } from "../../../src/modules/files/rejected-file.ts";
+import type { FileReads } from "../../../src/files/file-reads.ts";
+import type { FileWrites } from "../../../src/files/file-writes.ts";
+import { RejectedFile } from "../../../src/files/rejected-file.ts";
 
 export class MemoryFiles implements FileReads, FileWrites {
   readonly texts = new Map<string, string>();

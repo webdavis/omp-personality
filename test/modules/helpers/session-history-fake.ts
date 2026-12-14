@@ -1,5 +1,5 @@
-import type { RecordedChoice } from "../../../src/modules/session-scope/recorded-choice.ts";
-import type { SessionHistory } from "../../../src/modules/session-scope/session-history.ts";
+import type { RecordedChoice } from "../../../src/session-scope/recorded-choice.ts";
+import type { SessionHistory } from "../../../src/session-scope/session-history.ts";
 
 export class SessionHistoryFake implements SessionHistory {
   constructor(readonly choices: RecordedChoice[] = []) {}

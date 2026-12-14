@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { OffPresenter } from "../../../src/modules/presentation/off-presenter.ts";
+import { OffPresenter } from "../../../src/presentation/off-presenter.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { MessageViewSpy } from "../helpers/message-view-spy.ts";
 

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
-import { OmpMessageView } from "../../../src/modules/omp-ui/omp-message-view.ts";
+import { OmpContext } from "../../../src/omp-context/omp-context.ts";
+import { OmpMessageView } from "../../../src/omp-ui/omp-message-view.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 

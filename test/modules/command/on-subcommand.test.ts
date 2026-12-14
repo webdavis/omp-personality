@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { OnSubcommand } from "../../../src/modules/command/on-subcommand.ts";
-import type { Subcommand } from "../../../src/modules/command/subcommand.ts";
+import { OnSubcommand } from "../../../src/command/on-subcommand.ts";
+import type { Subcommand } from "../../../src/command/subcommand.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { CommandProblemOutputSpy } from "../helpers/command-problem-output-spy.ts";
 import { OnOutputSpy } from "../helpers/on-output-spy.ts";

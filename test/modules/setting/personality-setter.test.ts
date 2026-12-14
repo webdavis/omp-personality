@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { Personality } from "../../../src/modules/personality/personality.ts";
-import { PersonalitySetter } from "../../../src/modules/setting/personality-setter.ts";
+import type { Personality } from "../../../src/personality/personality.ts";
+import { PersonalitySetter } from "../../../src/setting/personality-setter.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { PersonalitySelectorStub } from "../helpers/personality-selector-stub.ts";
 import { PersonalityStoreStub } from "../helpers/personality-store-stub.ts";

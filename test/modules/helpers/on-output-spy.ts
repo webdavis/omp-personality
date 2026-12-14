@@ -1,4 +1,4 @@
-import type { OnOutput } from "../../../src/modules/presentation/on-output.ts";
+import type { OnOutput } from "../../../src/presentation/on-output.ts";
 
 export class OnOutputSpy implements OnOutput {
   readonly messages: string[] = [];

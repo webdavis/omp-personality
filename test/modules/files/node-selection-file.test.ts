@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
-import { NodeSelectionFile } from "../../../src/modules/files/node-selection-file.ts";
-import type { Scope } from "../../../src/modules/personality/scope.ts";
+import { NodeSelectionFile } from "../../../src/files/node-selection-file.ts";
+import type { Scope } from "../../../src/personality/scope.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { HalfWritingMemoryFiles } from "../helpers/half-writing-memory-files.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";

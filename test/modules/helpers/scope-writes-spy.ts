@@ -1,7 +1,7 @@
-import type { Change } from "../../../src/modules/personality/change.ts";
-import type { ClearablePersonalityScope } from "../../../src/modules/setting/clearable-personality-scope.ts";
-import type { PausablePersonalityScope } from "../../../src/modules/setting/pausable-personality-scope.ts";
-import type { SettablePersonalityScope } from "../../../src/modules/setting/settable-personality-scope.ts";
+import type { Change } from "../../../src/personality/change.ts";
+import type { ClearablePersonalityScope } from "../../../src/setting/clearable-personality-scope.ts";
+import type { PausablePersonalityScope } from "../../../src/setting/pausable-personality-scope.ts";
+import type { SettablePersonalityScope } from "../../../src/setting/settable-personality-scope.ts";
 
 export class ScopeWritesSpy implements SettablePersonalityScope, ClearablePersonalityScope, PausablePersonalityScope {
   readonly names: string[] = [];

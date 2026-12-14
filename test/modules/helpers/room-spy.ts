@@ -1,5 +1,5 @@
-import type { OfferedChips } from "../../../src/modules/omp-ui/offered-chips.ts";
-import type { Room } from "../../../src/modules/omp-ui/room.ts";
+import type { OfferedChips } from "../../../src/omp-ui/offered-chips.ts";
+import type { Room } from "../../../src/omp-ui/room.ts";
 
 export class RoomSpy implements Room {
   readonly messages: ("watch" | "stopWatching")[] = [];

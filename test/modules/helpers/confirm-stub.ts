@@ -1,5 +1,5 @@
-import type { Confirm } from "../../../src/modules/command/confirm.ts";
-import type { Question } from "../../../src/modules/presentation/question.ts";
+import type { Confirm } from "../../../src/command/confirm.ts";
+import type { Question } from "../../../src/presentation/question.ts";
 
 export class ConfirmStub implements Confirm {
   readonly questions: Question[] = [];

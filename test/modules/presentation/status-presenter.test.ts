@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { StatusDisplay } from "../../../src/modules/presentation/status-display.ts";
-import { StatusPresenter } from "../../../src/modules/presentation/status-presenter.ts";
+import type { StatusDisplay } from "../../../src/presentation/status-display.ts";
+import { StatusPresenter } from "../../../src/presentation/status-presenter.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { StatusViewSpy } from "../helpers/status-view-spy.ts";
 

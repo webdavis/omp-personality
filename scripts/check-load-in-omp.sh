@@ -44,7 +44,7 @@ name_of_the_extension_in() {
 
 also_list_the_new_root_in() {
   local package="$1"
-  node -e 'const fs = require("fs"); const file = process.argv[1]; const manifest = JSON.parse(fs.readFileSync(file, "utf8")); manifest.omp.extensions.push("./src/modules/root/personality.ts"); fs.writeFileSync(file, JSON.stringify(manifest));' "$package/package.json"
+  node -e 'const fs = require("fs"); const file = process.argv[1]; const manifest = JSON.parse(fs.readFileSync(file, "utf8")); manifest.omp.extensions.push("./src/root/personality.ts"); fs.writeFileSync(file, JSON.stringify(manifest));' "$package/package.json"
 }
 
 write_the_canary_into() {

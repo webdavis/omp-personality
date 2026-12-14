@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { RecordedChoice } from "../../../src/modules/session-scope/recorded-choice.ts";
-import { SessionPersonalityScope } from "../../../src/modules/session-scope/session-personality-scope.ts";
+import type { RecordedChoice } from "../../../src/session-scope/recorded-choice.ts";
+import { SessionPersonalityScope } from "../../../src/session-scope/session-personality-scope.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { SessionHistoryFake } from "../helpers/session-history-fake.ts";
 

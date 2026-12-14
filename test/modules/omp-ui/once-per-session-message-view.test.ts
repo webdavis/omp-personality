@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { OncePerSessionMessageView } from "../../../src/modules/omp-ui/once-per-session-message-view.ts";
+import { OncePerSessionMessageView } from "../../../src/omp-ui/once-per-session-message-view.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { MessageViewSpy } from "../helpers/message-view-spy.ts";
 

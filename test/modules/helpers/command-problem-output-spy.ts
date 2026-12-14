@@ -1,5 +1,5 @@
-import type { CommandProblem } from "../../../src/modules/presentation/command-problem.ts";
-import type { CommandProblemOutput } from "../../../src/modules/presentation/command-problem-output.ts";
+import type { CommandProblem } from "../../../src/presentation/command-problem.ts";
+import type { CommandProblemOutput } from "../../../src/presentation/command-problem-output.ts";
 
 export class CommandProblemOutputSpy implements CommandProblemOutput {
   readonly problems: CommandProblem[] = [];

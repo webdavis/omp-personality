@@ -1,4 +1,4 @@
-import type { ExternalEditor } from "../../../src/modules/omp-ui/external-editor.ts";
+import type { ExternalEditor } from "../../../src/omp-ui/external-editor.ts";
 
 export class ExternalEditorStub implements ExternalEditor {
   readonly opened: [string, string][] = [];

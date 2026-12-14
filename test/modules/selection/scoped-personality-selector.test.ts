@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import type { Personality } from "../../../src/modules/personality/personality.ts";
-import { ScopedPersonalitySelector } from "../../../src/modules/selection/scoped-personality-selector.ts";
-import type { ScopeAnswer } from "../../../src/modules/selection/scope-answer.ts";
+import type { Personality } from "../../../src/personality/personality.ts";
+import { ScopedPersonalitySelector } from "../../../src/selection/scoped-personality-selector.ts";
+import type { ScopeAnswer } from "../../../src/selection/scope-answer.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { PersonalityScopeStub } from "../helpers/personality-scope-stub.ts";
 import { PersonalityStoreStub } from "../helpers/personality-store-stub.ts";

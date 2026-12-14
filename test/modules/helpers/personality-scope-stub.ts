@@ -1,5 +1,5 @@
-import type { PersonalityScope } from "../../../src/modules/selection/personality-scope.ts";
-import type { ScopeAnswer } from "../../../src/modules/selection/scope-answer.ts";
+import type { PersonalityScope } from "../../../src/selection/personality-scope.ts";
+import type { ScopeAnswer } from "../../../src/selection/scope-answer.ts";
 
 export class PersonalityScopeStub implements PersonalityScope {
   constructor(private readonly answered: ScopeAnswer) {}

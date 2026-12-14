@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { OffSubcommand } from "../../../src/modules/command/off-subcommand.ts";
-import type { Subcommand } from "../../../src/modules/command/subcommand.ts";
-import type { Change } from "../../../src/modules/personality/change.ts";
+import { OffSubcommand } from "../../../src/command/off-subcommand.ts";
+import type { Subcommand } from "../../../src/command/subcommand.ts";
+import type { Change } from "../../../src/personality/change.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { OffOutputSpy } from "../helpers/off-output-spy.ts";
 import { CommandProblemOutputSpy } from "../helpers/command-problem-output-spy.ts";

@@ -1,4 +1,4 @@
-import type { PersonalityOn } from "../../../src/modules/command/personality-on.ts";
+import type { PersonalityOn } from "../../../src/command/personality-on.ts";
 
 export class PersonalityOnStub implements PersonalityOn {
   calls = 0;

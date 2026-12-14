@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
-import { OmpReplyCounter } from "../../../src/modules/omp-ui/omp-reply-counter.ts";
+import { OmpContext } from "../../../src/omp-context/omp-context.ts";
+import { OmpReplyCounter } from "../../../src/omp-ui/omp-reply-counter.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { ReplyCountSpy } from "../helpers/reply-count-spy.ts";

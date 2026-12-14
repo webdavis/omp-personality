@@ -1,5 +1,5 @@
-import type { Scope } from "../../../src/modules/personality/scope.ts";
-import type { ChooseOutput } from "../../../src/modules/presentation/choose-output.ts";
+import type { Scope } from "../../../src/personality/scope.ts";
+import type { ChooseOutput } from "../../../src/presentation/choose-output.ts";
 
 export class ChooseOutputSpy implements ChooseOutput {
   readonly messages: (

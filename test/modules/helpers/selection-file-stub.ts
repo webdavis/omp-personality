@@ -1,5 +1,5 @@
-import type { Change } from "../../../src/modules/personality/change.ts";
-import type { SelectionFile } from "../../../src/modules/saved-scope/selection-file.ts";
+import type { Change } from "../../../src/personality/change.ts";
+import type { SelectionFile } from "../../../src/saved-scope/selection-file.ts";
 
 export class SelectionFileStub implements SelectionFile {
   readonly written: string[] = [];

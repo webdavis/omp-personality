@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
-import { OmpSessionEvents } from "../../../src/modules/omp-ui/omp-session-events.ts";
+import { OmpContext } from "../../../src/omp-context/omp-context.ts";
+import { OmpSessionEvents } from "../../../src/omp-ui/omp-session-events.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { ResettableSpy } from "../helpers/resettable-spy.ts";
 import { StatusRefreshSpy } from "../helpers/status-refresh-spy.ts";

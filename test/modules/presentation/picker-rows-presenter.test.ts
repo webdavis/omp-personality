@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { PickerRowsPresenter } from "../../../src/modules/presentation/picker-rows-presenter.ts";
+import { PickerRowsPresenter } from "../../../src/presentation/picker-rows-presenter.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 test("offers each personality with its description and where it lives, then omp's own", () => {

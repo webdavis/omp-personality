@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import type { MockResponse } from "@oh-my-pi/pi-ai/providers/mock";
-import { OmpContext } from "../../../../src/modules/omp-context/omp-context.ts";
-import { OmpReplyCounter } from "../../../../src/modules/omp-ui/omp-reply-counter.ts";
+import { OmpContext } from "../../../../src/omp-context/omp-context.ts";
+import { OmpReplyCounter } from "../../../../src/omp-ui/omp-reply-counter.ts";
 import { OmpFake } from "../../../modules/helpers/omp-fake.ts";
 import { ReplyCountSpy } from "../../../modules/helpers/reply-count-spy.ts";
 import { StatusRefreshSpy } from "../../../modules/helpers/status-refresh-spy.ts";

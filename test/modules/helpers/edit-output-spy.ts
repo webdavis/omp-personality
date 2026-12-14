@@ -1,4 +1,4 @@
-import type { EditOutput } from "../../../src/modules/presentation/edit-output.ts";
+import type { EditOutput } from "../../../src/presentation/edit-output.ts";
 
 export class EditOutputSpy implements EditOutput {
   readonly messages: unknown[] = [];

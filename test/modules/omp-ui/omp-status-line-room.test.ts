@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { OfferedChips } from "../../../src/modules/omp-ui/offered-chips.ts";
-import { OmpStatusLineRoom } from "../../../src/modules/omp-ui/omp-status-line-room.ts";
+import type { OfferedChips } from "../../../src/omp-ui/offered-chips.ts";
+import { OmpStatusLineRoom } from "../../../src/omp-ui/omp-status-line-room.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { AfterPaintQueue } from "../helpers/after-paint-queue.ts";
 import { aPaintContext, aSegment, aStatusLine, StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";

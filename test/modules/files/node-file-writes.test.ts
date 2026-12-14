@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { NodeFileWrites } from "../../../src/modules/files/node-file-writes.ts";
+import { NodeFileWrites } from "../../../src/files/node-file-writes.ts";
 
 const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
 

@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { PersonalityFolders } from "../../../src/modules/files/personality-folders.ts";
+import type { PersonalityFolders } from "../../../src/files/personality-folders.ts";
 
 export class PersonalityFoldersStub implements PersonalityFolders {
   constructor(private readonly userFolder: string) {}

@@ -14,7 +14,7 @@ export default async function personality(omp: ExtensionAPI): Promise<void> {
   wirePersonality(omp, {
     folders: new OmpPersonalityFolders(ompUtils),
     parser: new OmpFrontmatterParser(ompUtils),
-    shippedFolder: join(import.meta.dir, "..", "..", "..", "personalities"),
+    shippedFolder: join(import.meta.dir, "..", "..", "personalities"),
     reads: new NodeFileReads(),
     writes: new NodeFileWrites(),
     painters,

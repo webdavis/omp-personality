@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import personality from "../../../../src/modules/root/personality.ts";
+import personality from "../../../../src/root/personality.ts";
 import { OmpFake } from "../../../modules/helpers/omp-fake.ts";
 
 const LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST = 10_000;

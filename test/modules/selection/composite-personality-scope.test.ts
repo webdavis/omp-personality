@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { CompositePersonalityScope } from "../../../src/modules/selection/composite-personality-scope.ts";
-import type { ScopeAnswer } from "../../../src/modules/selection/scope-answer.ts";
+import { CompositePersonalityScope } from "../../../src/selection/composite-personality-scope.ts";
+import type { ScopeAnswer } from "../../../src/selection/scope-answer.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { PersonalityScopeStub } from "../helpers/personality-scope-stub.ts";
 

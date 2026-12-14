@@ -1,5 +1,5 @@
-import type { Scope } from "../../../src/modules/personality/scope.ts";
-import type { OffOutput } from "../../../src/modules/presentation/off-output.ts";
+import type { Scope } from "../../../src/personality/scope.ts";
+import type { OffOutput } from "../../../src/presentation/off-output.ts";
 
 export class OffOutputSpy implements OffOutput {
   readonly messages: string[] = [];

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
-import { OmpDisplaySettings } from "../../../src/modules/omp-ui/omp-display-settings.ts";
+import { OmpContext } from "../../../src/omp-context/omp-context.ts";
+import { OmpDisplaySettings } from "../../../src/omp-ui/omp-display-settings.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";

@@ -1,5 +1,5 @@
-import type { Picked, Picker } from "../../../src/modules/command/picker.ts";
-import type { PickerMenu } from "../../../src/modules/presentation/picker-menu.ts";
+import type { Picked, Picker } from "../../../src/command/picker.ts";
+import type { PickerMenu } from "../../../src/presentation/picker-menu.ts";
 
 export class PickerStub implements Picker {
   readonly menus: PickerMenu[] = [];

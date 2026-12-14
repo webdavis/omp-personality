@@ -1,5 +1,5 @@
-import type { PersonalityCreator } from "../../../src/modules/command/personality-creator.ts";
-import type { Scope } from "../../../src/modules/personality/scope.ts";
+import type { PersonalityCreator } from "../../../src/command/personality-creator.ts";
+import type { Scope } from "../../../src/personality/scope.ts";
 
 export class PersonalityCreatorSpy implements PersonalityCreator {
   readonly created: [string, Scope | undefined][] = [];

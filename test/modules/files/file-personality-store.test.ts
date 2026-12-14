@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
-import { FilePersonalityStore } from "../../../src/modules/files/file-personality-store.ts";
+import { FilePersonalityStore } from "../../../src/files/file-personality-store.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";

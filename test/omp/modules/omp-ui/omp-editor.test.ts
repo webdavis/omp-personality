@@ -2,8 +2,8 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { OmpContext } from "../../../../src/modules/omp-context/omp-context.ts";
-import { OmpEditor } from "../../../../src/modules/omp-ui/omp-editor.ts";
+import { OmpContext } from "../../../../src/omp-context/omp-context.ts";
+import { OmpEditor } from "../../../../src/omp-ui/omp-editor.ts";
 import { OmpFake } from "../../../modules/helpers/omp-fake.ts";
 import { ProblemReporterSpy } from "../../../modules/helpers/problem-reporter-spy.ts";
 

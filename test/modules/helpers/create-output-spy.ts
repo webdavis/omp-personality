@@ -1,6 +1,6 @@
-import type { Scope } from "../../../src/modules/personality/scope.ts";
-import type { CreateOutput } from "../../../src/modules/presentation/create-output.ts";
-import type { Question } from "../../../src/modules/presentation/question.ts";
+import type { Scope } from "../../../src/personality/scope.ts";
+import type { CreateOutput } from "../../../src/presentation/create-output.ts";
+import type { Question } from "../../../src/presentation/question.ts";
 
 export class CreateOutputSpy implements CreateOutput {
   readonly messages: unknown[] = [];

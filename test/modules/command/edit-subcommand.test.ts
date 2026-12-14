@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { EditSubcommand } from "../../../src/modules/command/edit-subcommand.ts";
+import { EditSubcommand } from "../../../src/command/edit-subcommand.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { EditOutputSpy } from "../helpers/edit-output-spy.ts";
 import { EditablePersonalitiesSpy } from "../helpers/editable-personalities-spy.ts";

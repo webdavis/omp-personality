@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
-import { FileModelLists } from "../../../src/modules/files/file-model-lists.ts";
-import type { Scope } from "../../../src/modules/personality/scope.ts";
+import { FileModelLists } from "../../../src/files/file-model-lists.ts";
+import type { Scope } from "../../../src/personality/scope.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { SavedPersonalityScope } from "../../../src/modules/saved-scope/saved-personality-scope.ts";
+import { SavedPersonalityScope } from "../../../src/saved-scope/saved-personality-scope.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { SelectionFileStub } from "../helpers/selection-file-stub.ts";
 

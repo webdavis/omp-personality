@@ -1,4 +1,4 @@
-import type { Editor } from "../../../src/modules/command/editor.ts";
+import type { Editor } from "../../../src/command/editor.ts";
 
 export class EditorStub implements Editor {
   readonly opened: string[] = [];

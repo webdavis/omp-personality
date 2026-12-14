@@ -1,4 +1,4 @@
-import type { ReplyAverage } from "../../../src/modules/omp-ui/reply-average.ts";
+import type { ReplyAverage } from "../../../src/omp-ui/reply-average.ts";
 
 export class ReplyAverageStub implements ReplyAverage {
   readonly overs: number[] = [];

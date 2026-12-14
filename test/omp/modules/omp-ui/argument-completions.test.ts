@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { wirePersonality } from "../../../../src/modules/root/wire-personality.ts";
+import { wirePersonality } from "../../../../src/root/wire-personality.ts";
 import { ExternalEditorStub } from "../../../modules/helpers/external-editor-stub.ts";
 import { FrontmatterParserStub } from "../../../modules/helpers/frontmatter-parser-stub.ts";
 import { MemoryFiles } from "../../../modules/helpers/memory-files.ts";

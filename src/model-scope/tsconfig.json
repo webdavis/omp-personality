@@ -1,10 +1,10 @@
 {
-  "extends": "../../../tsconfig.base.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": [],
     "rootDir": ".",
-    "outDir": "../../../.tsbuild/model-scope",
-    "paths": { "@oh-my-pi/*": ["../../../stubs/no-omp.ts"] }
+    "outDir": "../../.tsbuild/model-scope",
+    "paths": { "@oh-my-pi/*": ["../../stubs/no-omp.ts"] }
   },
   "include": ["."],
   "references": [{ "path": "../personality" }, { "path": "../selection" }]

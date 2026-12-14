@@ -1,5 +1,5 @@
-import type { FrontmatterParser } from "../../../src/modules/files/frontmatter-parser.ts";
-import type { ParsedMarkdown } from "../../../src/modules/files/parsed-markdown.ts";
+import type { FrontmatterParser } from "../../../src/files/frontmatter-parser.ts";
+import type { ParsedMarkdown } from "../../../src/files/parsed-markdown.ts";
 
 export class FrontmatterParserStub implements FrontmatterParser {
   parse(markdown: string): ParsedMarkdown {

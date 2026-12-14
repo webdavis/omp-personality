@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { CommandLine } from "../../../src/modules/command/command-line.ts";
+import { CommandLine } from "../../../src/command/command-line.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 test("splits the line into its words", () => {

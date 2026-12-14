@@ -3,8 +3,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { NodeFileReads } from "../../../src/modules/files/node-file-reads.ts";
-import { RejectedFile } from "../../../src/modules/files/rejected-file.ts";
+import { NodeFileReads } from "../../../src/files/node-file-reads.ts";
+import { RejectedFile } from "../../../src/files/rejected-file.ts";
 
 const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
 

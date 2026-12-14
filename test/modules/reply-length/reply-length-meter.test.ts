@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { ReplyLengthMeter } from "../../../src/modules/reply-length/reply-length-meter.ts";
+import { ReplyLengthMeter } from "../../../src/reply-length/reply-length-meter.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
 test.each([

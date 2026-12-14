@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { OmpFrontmatterParser } from "../../../../src/modules/omp-files/omp-frontmatter-parser.ts";
+import { OmpFrontmatterParser } from "../../../../src/omp-files/omp-frontmatter-parser.ts";
 
 const LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST = 5_000;
 

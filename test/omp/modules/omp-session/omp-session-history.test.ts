@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { OmpContext } from "../../../../src/modules/omp-context/omp-context.ts";
-import { OmpSessionHistory } from "../../../../src/modules/omp-session/omp-session-history.ts";
+import { OmpContext } from "../../../../src/omp-context/omp-context.ts";
+import { OmpSessionHistory } from "../../../../src/omp-session/omp-session-history.ts";
 
 const LOADING_OMP_TAKES_LONGER_THAN_A_UNIT_TEST = 5_000;
 

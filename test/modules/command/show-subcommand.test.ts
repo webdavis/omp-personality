@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import type { Subcommand } from "../../../src/modules/command/subcommand.ts";
-import { ShowSubcommand } from "../../../src/modules/command/show-subcommand.ts";
-import type { Personality } from "../../../src/modules/personality/personality.ts";
+import type { Subcommand } from "../../../src/command/subcommand.ts";
+import { ShowSubcommand } from "../../../src/command/show-subcommand.ts";
+import type { Personality } from "../../../src/personality/personality.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { PersonalitySelectorStub } from "../helpers/personality-selector-stub.ts";
 import { ShowOutputSpy } from "../helpers/show-output-spy.ts";

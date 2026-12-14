@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { OmpStatusRefresher } from "../../../src/modules/omp-ui/omp-status-refresher.ts";
+import { OmpStatusRefresher } from "../../../src/omp-ui/omp-status-refresher.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { DisplaySettingsStub } from "../helpers/display-settings-stub.ts";
 import { PersonalitySelectorStub } from "../helpers/personality-selector-stub.ts";

@@ -1,4 +1,4 @@
-import type { StatusRefresh } from "../../../src/modules/omp-ui/status-refresh.ts";
+import type { StatusRefresh } from "../../../src/omp-ui/status-refresh.ts";
 
 export class StatusRefreshSpy implements StatusRefresh {
   refreshes = 0;

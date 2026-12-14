@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { OmpContext } from "../../../../src/modules/omp-context/omp-context.ts";
-import { OmpStatusView } from "../../../../src/modules/omp-ui/omp-status-view.ts";
+import { OmpContext } from "../../../../src/omp-context/omp-context.ts";
+import { OmpStatusView } from "../../../../src/omp-ui/omp-status-view.ts";
 import { ProblemReporterSpy } from "../../../modules/helpers/problem-reporter-spy.ts";
 import { RoomSpy } from "../../../modules/helpers/room-spy.ts";
 

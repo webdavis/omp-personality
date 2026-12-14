@@ -1,7 +1,7 @@
-import type { EditablePersonalities } from "../../../src/modules/command/editable-personalities.ts";
-import type { EditedPersonality } from "../../../src/modules/command/edited-personality.ts";
-import type { Scope } from "../../../src/modules/personality/scope.ts";
-import type { ListedPersonality } from "../../../src/modules/command/listed-personality.ts";
+import type { EditablePersonalities } from "../../../src/command/editable-personalities.ts";
+import type { EditedPersonality } from "../../../src/command/edited-personality.ts";
+import type { Scope } from "../../../src/personality/scope.ts";
+import type { ListedPersonality } from "../../../src/command/listed-personality.ts";
 
 export class EditablePersonalitiesSpy implements EditablePersonalities {
   readonly messages: unknown[] = [];

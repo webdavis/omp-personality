@@ -27,7 +27,7 @@
   ],
   "omp": {
     "extensions": [
-      "./src/modules/root/personality.ts"
+      "./src/root/personality.ts"
     ],
     "settings": {
       "default": {

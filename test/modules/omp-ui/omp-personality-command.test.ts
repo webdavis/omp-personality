@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { CommandLine } from "../../../src/modules/command/command-line.ts";
-import { PersonalityCommand } from "../../../src/modules/command/personality-command.ts";
-import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
-import { OmpPersonalityCommand } from "../../../src/modules/omp-ui/omp-personality-command.ts";
-import { CommandHints } from "../../../src/modules/presentation/command-hints.ts";
+import { CommandLine } from "../../../src/command/command-line.ts";
+import { PersonalityCommand } from "../../../src/command/personality-command.ts";
+import { OmpContext } from "../../../src/omp-context/omp-context.ts";
+import { OmpPersonalityCommand } from "../../../src/omp-ui/omp-personality-command.ts";
+import { CommandHints } from "../../../src/presentation/command-hints.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { CommandProblemOutputSpy } from "../helpers/command-problem-output-spy.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";

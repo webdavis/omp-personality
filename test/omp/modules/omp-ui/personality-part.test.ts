@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { withPersonality } from "../../../../src/modules/omp-ui/personality-part.ts";
+import { withPersonality } from "../../../../src/omp-ui/personality-part.ts";
 
 const BUILDING_OMP_S_PROMPT_TAKES_LONGER_THAN_A_UNIT_TEST = 10_000;
 

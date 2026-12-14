@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import { FileEditablePersonalities } from "../../../src/modules/files/file-editable-personalities.ts";
+import { FileEditablePersonalities } from "../../../src/files/file-editable-personalities.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { HalfWritingMemoryFiles } from "../helpers/half-writing-memory-files.ts";

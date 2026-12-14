@@ -1,5 +1,5 @@
-import type { StatusChip } from "../../../src/modules/presentation/status-chip.ts";
-import type { StatusView } from "../../../src/modules/presentation/status-view.ts";
+import type { StatusChip } from "../../../src/presentation/status-chip.ts";
+import type { StatusView } from "../../../src/presentation/status-view.ts";
 
 export class StatusViewSpy implements StatusView {
   readonly shown: (StatusChip | "hidden")[] = [];

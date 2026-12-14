@@ -1,4 +1,4 @@
-import type { AfterPaint } from "../../../src/modules/omp-ui/after-paint.ts";
+import type { AfterPaint } from "../../../src/omp-ui/after-paint.ts";
 
 export class AfterPaintQueue implements AfterPaint {
   private readonly pending: (() => void)[] = [];

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { CreateSubcommand } from "../../../src/modules/command/create-subcommand.ts";
+import { CreateSubcommand } from "../../../src/command/create-subcommand.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { ConfirmStub } from "../helpers/confirm-stub.ts";
 import { CreateOutputSpy } from "../helpers/create-output-spy.ts";

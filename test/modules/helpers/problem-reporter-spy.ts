@@ -1,5 +1,5 @@
-import type { Problem } from "../../../src/modules/personality/problem.ts";
-import type { ProblemReporter } from "../../../src/modules/personality/problem-reporter.ts";
+import type { Problem } from "../../../src/personality/problem.ts";
+import type { ProblemReporter } from "../../../src/personality/problem-reporter.ts";
 
 export class ProblemReporterSpy implements ProblemReporter {
   readonly problems: Problem[] = [];

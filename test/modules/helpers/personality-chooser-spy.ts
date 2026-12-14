@@ -1,5 +1,5 @@
-import type { PersonalityChooser } from "../../../src/modules/command/personality-chooser.ts";
-import type { Scope } from "../../../src/modules/personality/scope.ts";
+import type { PersonalityChooser } from "../../../src/command/personality-chooser.ts";
+import type { Scope } from "../../../src/personality/scope.ts";
 
 export class PersonalityChooserSpy implements PersonalityChooser {
   readonly names: string[] = [];

@@ -1,6 +1,6 @@
-import type { PersonalityOff } from "../../../src/modules/command/personality-off.ts";
-import type { Change } from "../../../src/modules/personality/change.ts";
-import type { Scope } from "../../../src/modules/personality/scope.ts";
+import type { PersonalityOff } from "../../../src/command/personality-off.ts";
+import type { Change } from "../../../src/personality/change.ts";
+import type { Scope } from "../../../src/personality/scope.ts";
 
 export class PersonalityOffSpy implements PersonalityOff {
   readonly scopes: (Scope | undefined)[] = [];

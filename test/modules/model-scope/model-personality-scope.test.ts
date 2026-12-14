@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { ModelClaim } from "../../../src/modules/model-scope/model-claim.ts";
-import { ModelPersonalityScope } from "../../../src/modules/model-scope/model-personality-scope.ts";
+import type { ModelClaim } from "../../../src/model-scope/model-claim.ts";
+import { ModelPersonalityScope } from "../../../src/model-scope/model-personality-scope.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { CurrentModelStub } from "../helpers/current-model-stub.ts";
 import { ModelListsStub } from "../helpers/model-lists-stub.ts";

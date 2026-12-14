@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { Picked } from "../../../src/modules/command/picker.ts";
-import { PickSubcommand } from "../../../src/modules/command/pick-subcommand.ts";
+import type { Picked } from "../../../src/command/picker.ts";
+import { PickSubcommand } from "../../../src/command/pick-subcommand.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { PersonalityListingStub } from "../helpers/personality-listing-stub.ts";
 import { PersonalitySelectorStub } from "../helpers/personality-selector-stub.ts";

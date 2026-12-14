@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
-import { OmpPersonalityInjector } from "../../../src/modules/omp-ui/omp-personality-injector.ts";
-import type { Personality } from "../../../src/modules/personality/personality.ts";
+import { OmpContext } from "../../../src/omp-context/omp-context.ts";
+import { OmpPersonalityInjector } from "../../../src/omp-ui/omp-personality-injector.ts";
+import type { Personality } from "../../../src/personality/personality.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PersonalitySelectorStub } from "../helpers/personality-selector-stub.ts";

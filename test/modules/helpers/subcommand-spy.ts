@@ -1,6 +1,6 @@
-import type { Completion } from "../../../src/modules/command/completion.ts";
-import type { Subcommand } from "../../../src/modules/command/subcommand.ts";
-import type { SubcommandInput } from "../../../src/modules/command/subcommand-input.ts";
+import type { Completion } from "../../../src/command/completion.ts";
+import type { Subcommand } from "../../../src/command/subcommand.ts";
+import type { SubcommandInput } from "../../../src/command/subcommand-input.ts";
 
 export class SubcommandSpy implements Subcommand {
   readonly inputs: SubcommandInput[] = [];
