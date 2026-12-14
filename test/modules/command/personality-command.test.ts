@@ -92,7 +92,7 @@ test("completes the subcommand words that start with what is typed", () => {
 
   const completions = sut.completions("sh");
 
-  expect(completions).toEqual([{ label: "show", hint: "Show the personality in use" }]);
+  expect(completions).toEqual([{ label: "show", hint: "Show the personality in use, with its file and full text" }]);
 });
 
 test("completes the scope flags that start with what is typed", () => {

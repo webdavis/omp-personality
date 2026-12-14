@@ -1,8 +1,8 @@
 const SUBCOMMAND_HINTS: Record<string, string> = {
-  show: "Show the personality in use",
-  off: "Go back to omp's own personality",
-  on: "Turn the personality used before off back on",
-  edit: "Open a personality in your editor",
+  show: "Show the personality in use, with its file and full text",
+  off: "Use omp's own personality in this session",
+  on: "Use the personality in use before off again",
+  edit: "Open a personality in your editor; a shipped one is copied to your folder first",
 };
 
 const SAVE_HINTS: Record<string, string> = {
@@ -16,7 +16,7 @@ const REMOVE_HINTS: Record<string, string> = {
 };
 
 export class CommandHints {
-  readonly description = "Pick a personality for this session, or choose one by name";
+  readonly description = "Choose the agent's personality: pick from a list, or name one";
 
   hint(word: string): string {
     return SUBCOMMAND_HINTS[word] ?? "";

@@ -93,10 +93,14 @@ test("/personality completes every personality's name, the subcommand words and 
   expect(completions).toEqual([
     { value: "friendly ", label: "friendly", description: "" },
     { value: "terse ", label: "terse", description: "Pragmatic" },
-    { value: "show ", label: "show", description: "Show the personality in use" },
-    { value: "off ", label: "off", description: "Go back to omp's own personality" },
-    { value: "on ", label: "on", description: "Turn the personality used before off back on" },
-    { value: "edit ", label: "edit", description: "Open a personality in your editor" },
+    { value: "show ", label: "show", description: "Show the personality in use, with its file and full text" },
+    { value: "off ", label: "off", description: "Use omp's own personality in this session" },
+    { value: "on ", label: "on", description: "Use the personality in use before off again" },
+    {
+      value: "edit ",
+      label: "edit",
+      description: "Open a personality in your editor; a shipped one is copied to your folder first",
+    },
     { value: "--project ", label: "--project", description: "Save it for this project" },
     { value: "--user ", label: "--user", description: "Save it for you, in every project" },
   ]);
@@ -108,7 +112,9 @@ test("/personality sh completes the show subcommand", async () => {
 
   const completions = omp.completionsFor("personality", "sh");
 
-  expect(completions).toEqual([{ value: "show ", label: "show", description: "Show the personality in use" }]);
+  expect(completions).toEqual([
+    { value: "show ", label: "show", description: "Show the personality in use, with its file and full text" },
+  ]);
 });
 
 test("/personality -- completes the scope flags", async () => {

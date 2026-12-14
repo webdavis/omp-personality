@@ -32,7 +32,9 @@ test("completes /personality with each completion's hint as omp's description", 
 
   const completions = omp.completionsFor("personality", "sh");
 
-  expect(completions).toEqual([{ value: "show ", label: "show", description: "Show the personality in use" }]);
+  expect(completions).toEqual([
+    { value: "show ", label: "show", description: "Show the personality in use, with its file and full text" },
+  ]);
 });
 
 test("keeps the text before the completed word in what omp puts on the line", () => {
