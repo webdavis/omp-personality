@@ -42,6 +42,14 @@ test.each([
   expect([evaluator.runs, output.messages]).toEqual([[], [{ badLimit: 8 }]]);
 });
 
+test("runs nothing, warning with the names there are, for a name with no personality", async () => {
+  const { sut, evaluator, output } = makeSUT();
+
+  await sut.run({ words: ["tersse"], scope: undefined, usage: [] });
+
+  expect([evaluator.runs, output.messages]).toEqual([[], [{ unknown: "tersse", names: ["terse"] }]]);
+});
+
 function makeSUT() {
   const evaluator = new EvaluatorStub(8, OUTCOME);
   const output = new EvalOutputSpy();

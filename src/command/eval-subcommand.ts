@@ -20,6 +20,8 @@ export class EvalSubcommand implements Subcommand {
 
   async run({ words }: SubcommandInput): Promise<void> {
     const [name = "", ...rest] = words;
+    const names = this.listing.list().map((each) => each.name);
+    if (!names.includes(name)) return this.output.unknown(name, names);
     const most = this.evaluator.size();
     const limit = rest.length === 0 ? Math.min(DEFAULT_LIMIT, most) : limitOf(rest);
     if (limit === undefined || limit < 1 || limit > most) return this.output.badLimit(most);
