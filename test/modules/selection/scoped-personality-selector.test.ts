@@ -16,6 +16,14 @@ test("selects the personality the store holds under the name the scope answers",
   expect(selected).toEqual(TERSE);
 });
 
+test("selects nothing, leaving omp's own personality, when the scope answers nothing", async () => {
+  const { sut } = makeSUT(undefined, [TERSE]);
+
+  const selected = await sut.select();
+
+  expect(selected).toBeUndefined();
+});
+
 function makeSUT(answer: ScopeAnswer, personalities: readonly Personality[]) {
   const sut = new ScopedPersonalitySelector(new PersonalityScopeStub(answer), new PersonalityStoreStub(personalities));
   trackForMemoryLeaks(sut, "ScopedPersonalitySelector");

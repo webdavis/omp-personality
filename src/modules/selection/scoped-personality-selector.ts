@@ -10,7 +10,8 @@ export class ScopedPersonalitySelector implements PersonalitySelector {
   ) {}
 
   async select(): Promise<Personality | undefined> {
-    const answer = (await this.scope.answer()) as { name: string };
+    const answer = await this.scope.answer();
+    if (typeof answer !== "object") return undefined;
     return this.store.retrieve(answer.name);
   }
 }
