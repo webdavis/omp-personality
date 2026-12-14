@@ -18,7 +18,13 @@ export class EditSubcommand implements Subcommand {
 
   async run({ words }: SubcommandInput): Promise<void> {
     const name = words.join(" ");
-    const listed = this.listing.list().find((each) => each.name === name)!;
+    const listing = this.listing.list();
+    const listed = listing.find((each) => each.name === name);
+    if (!listed)
+      return this.output.unknown(
+        name,
+        listing.map((each) => each.name),
+      );
     const path = (await this.files.editablePath(listed))!;
     await this.editor.open(path);
     this.files.check(path);

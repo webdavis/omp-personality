@@ -18,6 +18,15 @@ test("opens the personality's editable file in the editor, checks it once closed
   expect(output.messages).toEqual([{ closed: "terse", path: "/home/terse.md" }]);
 });
 
+test("warns that there is no personality of that name to edit, opening nothing", async () => {
+  const { sut, files, editor, output } = makeSUT();
+
+  await sut.run({ words: ["tersse"], scope: undefined, usage: [] });
+
+  expect([files.messages, editor.opened]).toEqual([[], []]);
+  expect(output.messages).toEqual([{ unknown: "tersse", names: ["terse"] }]);
+});
+
 function makeSUT(files = new EditablePersonalitiesSpy(), editor = new EditorStub()) {
   const output = new EditOutputSpy();
   const sut = new EditSubcommand(new PersonalityListingStub([TERSE]), files, editor, output);
