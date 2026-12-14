@@ -1,0 +1,46 @@
+import type { Personality } from "../personality/personality.ts";
+import { wordsIn } from "../reply-length/words-in.ts";
+import type { PersonalityStore } from "../selection/personality-store.ts";
+import { REVIEW_INSTRUCTIONS, SCORE_INSTRUCTIONS } from "./eval-instructions.ts";
+import type { EvalListener } from "./eval-listener.ts";
+import type { EvalOutcome } from "./eval-outcome.ts";
+import type { EvalResult } from "./eval-result.ts";
+import type { ModelCall } from "./model-call.ts";
+import type { ModelConnection } from "./model-connection.ts";
+import type { TestPrompts } from "./test-prompts.ts";
+
+export class PersonalityEval {
+  constructor(
+    private readonly store: PersonalityStore,
+    private readonly model: ModelCall,
+    private readonly prompts: TestPrompts,
+  ) {}
+
+  async run(name: string, limit: number, listener: EvalListener): Promise<EvalOutcome> {
+    const personality = (await this.store.retrieve(name))!;
+    const connection = (await this.model.connect()) as ModelConnection;
+    const prompts = this.prompts.list().slice(0, limit);
+    listener.starting(name, connection.model, 1 + 2 * prompts.length);
+    const result: EvalResult = { name, model: connection.model, review: undefined, replies: [], stopped: undefined };
+    result.review = {
+      reminder: personality.reminder !== undefined,
+      instructionWords: wordsIn(personality.instructions),
+      findings: await connection.ask(REVIEW_INSTRUCTIONS, describe(personality)),
+    };
+    for (const prompt of prompts) {
+      const reply = await connection.askAs(personality, prompt);
+      const verdict = await connection.ask(
+        SCORE_INSTRUCTIONS,
+        `${describe(personality)}\n\n# Prompt\n${prompt}\n\n# Reply\n${reply}`,
+      );
+      const [, score, reason] = verdict.match(/^\s*([1-5])\s*-\s*(.*)/)!;
+      result.replies.push({ prompt, words: wordsIn(reply), score: Number(score), reason: reason!.trim() });
+    }
+    connection.close();
+    return result;
+  }
+}
+
+function describe({ instructions, reminder }: Personality): string {
+  return `# Instructions\n${instructions}\n\n# Reminder\n${reminder ?? "(none)"}`;
+}

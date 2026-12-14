@@ -1,0 +1,51 @@
+import { expect, test } from "bun:test";
+import type { ConnectProblem } from "../../../src/eval/connect-problem.ts";
+import { REVIEW_INSTRUCTIONS, SCORE_INSTRUCTIONS } from "../../../src/eval/eval-instructions.ts";
+import { PersonalityEval } from "../../../src/eval/personality-eval.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { EvalListenerSpy } from "../helpers/eval-listener-spy.ts";
+import { ModelCallStub } from "../helpers/model-call-stub.ts";
+import { ModelConnectionFake } from "../helpers/model-connection-fake.ts";
+import { PersonalityStoreStub } from "../helpers/personality-store-stub.ts";
+import { TestPromptsStub } from "../helpers/test-prompts-stub.ts";
+
+const TERSE = { name: "terse", instructions: "Short replies.", reminder: "Keep it short." };
+const PROMPTS = ["What is a closure?", "How do I rename a branch?", "Explain the event loop."];
+
+test("announces 1 + 2n calls, then reviews the personality and asks and scores each of the first n prompts in turn", async () => {
+  const connection = new ModelConnectionFake();
+  const { sut, listener } = makeSUT(connection);
+
+  const outcome = await sut.run("terse", 2, listener);
+
+  expect(listener.started).toEqual([["terse", "anthropic/claude-opus-4-5", 5]]);
+  expect(connection.calls.map((call) => ("ask" in call ? call.ask : `as ${call.askAs}: ${call.message}`))).toEqual([
+    REVIEW_INSTRUCTIONS,
+    "as terse: What is a closure?",
+    SCORE_INSTRUCTIONS,
+    "as terse: How do I rename a branch?",
+    SCORE_INSTRUCTIONS,
+  ]);
+  expect(outcome).toEqual({
+    name: "terse",
+    model: "anthropic/claude-opus-4-5",
+    review: { reminder: true, instructionWords: 2, findings: "- No findings." },
+    replies: [
+      { prompt: "What is a closure?", words: 3, score: 4, reason: "Short and plain." },
+      { prompt: "How do I rename a branch?", words: 3, score: 4, reason: "Short and plain." },
+    ],
+    stopped: undefined,
+  });
+  expect(connection.closed).toBe(true);
+});
+
+function makeSUT(connection: ModelConnectionFake | ConnectProblem) {
+  const listener = new EvalListenerSpy();
+  const sut = new PersonalityEval(
+    new PersonalityStoreStub([TERSE]),
+    new ModelCallStub(connection),
+    new TestPromptsStub(PROMPTS),
+  );
+  trackForMemoryLeaks(sut, "PersonalityEval");
+  return { sut, listener };
+}
