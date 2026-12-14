@@ -18,5 +18,7 @@ function wordsOf(problem: CommandProblem): string {
       return `there is no /personality ${problem.word}.`;
     case "scope not taken":
       return `${commandOf(problem.word)} takes no ${problem.flag}.`;
+    case "both scopes":
+      return `use one of ${problem.flags.join(" or ")}, not both.`;
   }
 }

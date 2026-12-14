@@ -42,6 +42,18 @@ test("lists the scope flags a subcommand takes in the usage", () => {
   ]);
 });
 
+test("warns that only one scope flag can be used, with the usage", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "both scopes", flags: ["--project", "--user"], usage: USAGE });
+
+  expect(view.messages).toEqual([
+    {
+      warn: "omp-personality: use one of --project or --user, not both. Usage: /personality, /personality show.",
+    },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new CommandProblemPresenter(view);
