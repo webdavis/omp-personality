@@ -12,6 +12,14 @@ test("answers the name of the first scope that answers one", async () => {
   expect(answer).toEqual({ name: "terse" });
 });
 
+test("answers off when the first scope that answers is off", async () => {
+  const { sut } = makeSUT([undefined, "off", { name: "friendly" }]);
+
+  const answer = await sut.answer();
+
+  expect(answer).toBe("off");
+});
+
 function makeSUT(answers: ScopeAnswer[]) {
   const sut = new CompositePersonalityScope(answers.map((answer) => new PersonalityScopeStub(answer)));
   trackForMemoryLeaks(sut, "CompositePersonalityScope");
