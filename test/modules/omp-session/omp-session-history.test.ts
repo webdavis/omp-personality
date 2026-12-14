@@ -36,6 +36,18 @@ test("passes over a choice that is both off and named, keeping the one before it
   expect(latest).toEqual({ name: "friendly" });
 });
 
+test("passes over a choice it cannot read, keeping the one before it", () => {
+  const { sut, omp } = makeSUT();
+  omp.appendEntry("omp-personality", { name: "friendly" });
+  omp.appendEntry("omp-personality", { name: 5 });
+  omp.appendEntry("omp-personality", { off: true, previous: 5 });
+  omp.appendEntry("omp-personality", "terse");
+
+  const latest = sut.latest();
+
+  expect(latest).toEqual({ name: "friendly" });
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();

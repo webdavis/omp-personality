@@ -24,6 +24,8 @@ export class OmpSessionHistory implements SessionHistory {
 }
 
 function isRecordedChoice(data: unknown): data is RecordedChoice {
-  const { name, off } = (data ?? {}) as Record<string, unknown>;
-  return !(off === true && name !== undefined);
+  if (typeof data !== "object" || data === null) return false;
+  const { name, off, previous } = data as Record<string, unknown>;
+  if (off === true) return name === undefined && (previous === undefined || typeof previous === "string");
+  return typeof name === "string";
 }
