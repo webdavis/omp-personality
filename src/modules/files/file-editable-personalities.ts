@@ -1,11 +1,11 @@
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { EditablePersonalities } from "../command/editable-personalities.ts";
 import type { ListedPersonality } from "../command/listed-personality.ts";
 import type { ProblemReporter } from "../personality/problem-reporter.ts";
 import type { FileReads } from "./file-reads.ts";
 import type { FileWrites } from "./file-writes.ts";
 import type { FrontmatterParser } from "./frontmatter-parser.ts";
-import { descriptionOf, modelsOf, reminderOf } from "./personality-fields.ts";
+import { PersonalityFiles } from "./personality-files.ts";
 import type { PersonalityFolders } from "./personality-folders.ts";
 
 export class FileEditablePersonalities implements EditablePersonalities {
@@ -35,15 +35,9 @@ export class FileEditablePersonalities implements EditablePersonalities {
   }
 
   check(path: string): boolean {
-    try {
-      const { fields } = this.parser.parse(this.reads.read(path));
-      reminderOf(fields);
-      descriptionOf(fields);
-      modelsOf(fields);
-      return true;
-    } catch (error) {
-      this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
-      return false;
-    }
+    const read = new PersonalityFiles(this.reads, this.parser).read(dirname(path), basename(path, ".md"));
+    if ("missing" in read) this.reporter.report({ kind: "unreadable file", path, reason: "ENOENT" });
+    if ("problem" in read) this.reporter.report(read.problem);
+    return "file" in read;
   }
 }

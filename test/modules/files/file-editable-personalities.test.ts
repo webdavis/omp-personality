@@ -95,6 +95,30 @@ test.each([
   ]);
 });
 
+test("reports an edited personality it cannot read, failing the check", () => {
+  const { sut, problems } = makeSUT();
+  files.unreadable.set("/home/personalities/terse.md", "EACCES");
+
+  const wellFormed = sut.check("/home/personalities/terse.md");
+
+  expect([wellFormed, problems.problems]).toEqual([
+    false,
+    [{ kind: "unreadable file", path: "/home/personalities/terse.md", reason: "EACCES" }],
+  ]);
+});
+
+test("reports an edited personality that is not a regular file inside its folder as malformed, failing the check", () => {
+  const { sut, problems } = makeSUT();
+  files.rejected.add("/home/personalities/terse.md");
+
+  const wellFormed = sut.check("/home/personalities/terse.md");
+
+  expect([wellFormed, problems.problems]).toEqual([
+    false,
+    [{ kind: "malformed file", path: "/home/personalities/terse.md", reason: expect.any(String) }],
+  ]);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileEditablePersonalities(
