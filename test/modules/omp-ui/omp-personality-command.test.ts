@@ -41,7 +41,7 @@ test("keeps the text before the completed word in what omp puts on the line", ()
   const completions = omp.completionsFor("personality", "save --p");
 
   expect(completions).toEqual([
-    { value: "save --project ", label: "--project", description: "This project's personality" },
+    { value: "save --project ", label: "--project", description: "Save it for this project" },
   ]);
 });
 

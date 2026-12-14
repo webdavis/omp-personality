@@ -43,16 +43,16 @@ export class PersonalityCommand {
         ...this.subcommands
           .filter(({ word }) => word !== "")
           .map(({ word }) => ({ label: word, hint: this.hints.hint(word) })),
-        ...(scoped ? [] : this.flagCompletions()),
+        ...(scoped ? [] : this.flagCompletions(undefined)),
       ];
     const subcommand = this.subcommands.find((each) => each.word === word);
     const offered = subcommand && rest.length === 0 ? (subcommand.completions?.() ?? []) : [];
     const takesScope = !scoped && (subcommand ?? this.fallback).takesScope;
-    return [...offered, ...(takesScope ? this.flagCompletions() : [])];
+    return [...offered, ...(takesScope ? this.flagCompletions(subcommand?.word) : [])];
   }
 
-  private flagCompletions(): Completion[] {
-    return this.line.flags.map(({ flag }) => ({ label: flag, hint: this.hints.flagHint(flag) }));
+  private flagCompletions(word: string | undefined): Completion[] {
+    return this.line.flags.map(({ flag }) => ({ label: flag, hint: this.hints.flagHint(word, flag) }));
   }
 
   private usage(): UsageEntry[] {

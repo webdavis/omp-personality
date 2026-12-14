@@ -5,9 +5,14 @@ const SUBCOMMAND_HINTS: Record<string, string> = {
   edit: "Open a personality in your editor",
 };
 
-const FLAG_HINTS: Record<string, string> = {
-  "--project": "This project's personality",
-  "--user": "Your personality in every project",
+const SAVE_HINTS: Record<string, string> = {
+  "--project": "Save it for this project",
+  "--user": "Save it for you, in every project",
+};
+
+const REMOVE_HINTS: Record<string, string> = {
+  "--project": "Remove the personality saved for this project",
+  "--user": "Remove the personality saved for you",
 };
 
 export class CommandHints {
@@ -17,7 +22,7 @@ export class CommandHints {
     return SUBCOMMAND_HINTS[word] ?? "";
   }
 
-  flagHint(flag: string): string {
-    return FLAG_HINTS[flag] ?? "";
+  flagHint(word: string | undefined, flag: string): string {
+    return (word === "off" ? REMOVE_HINTS : SAVE_HINTS)[flag] ?? "";
   }
 }

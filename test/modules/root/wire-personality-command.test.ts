@@ -97,8 +97,8 @@ test("/personality completes every personality's name, the subcommand words and 
     { value: "off ", label: "off", description: "Go back to omp's own personality" },
     { value: "on ", label: "on", description: "Turn the personality used before off back on" },
     { value: "edit ", label: "edit", description: "Open a personality in your editor" },
-    { value: "--project ", label: "--project", description: "This project's personality" },
-    { value: "--user ", label: "--user", description: "Your personality in every project" },
+    { value: "--project ", label: "--project", description: "Save it for this project" },
+    { value: "--user ", label: "--user", description: "Save it for you, in every project" },
   ]);
 });
 
@@ -118,8 +118,8 @@ test("/personality -- completes the scope flags", async () => {
   const completions = omp.completionsFor("personality", "--");
 
   expect(completions).toEqual([
-    { value: "--project ", label: "--project", description: "This project's personality" },
-    { value: "--user ", label: "--user", description: "Your personality in every project" },
+    { value: "--project ", label: "--project", description: "Save it for this project" },
+    { value: "--user ", label: "--user", description: "Save it for you, in every project" },
   ]);
 });
 

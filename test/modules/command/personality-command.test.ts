@@ -101,8 +101,8 @@ test("completes the scope flags that start with what is typed", () => {
   const completions = sut.completions("--");
 
   expect(completions).toEqual([
-    { label: "--project", hint: "This project's personality" },
-    { label: "--user", hint: "Your personality in every project" },
+    { label: "--project", hint: "Save it for this project" },
+    { label: "--user", hint: "Save it for you, in every project" },
   ]);
 });
 
@@ -149,7 +149,7 @@ test("completes the scope flags after a subcommand that takes a scope", () => {
 
   const completions = sut.completions("save --p");
 
-  expect(completions).toEqual([{ label: "--project", hint: "This project's personality" }]);
+  expect(completions).toEqual([{ label: "--project", hint: "Save it for this project" }]);
 });
 
 test("completes the scope flags after a first word the fallback takes, when the fallback takes a scope", () => {
@@ -233,6 +233,29 @@ test("completes what the subcommand offers after its word, once", () => {
   const completions = [sut.completions("edit te"), sut.completions("edit terse ")];
 
   expect(completions).toEqual([[{ label: "terse", hint: "Pragmatic" }], []]);
+});
+
+test("hints that a scope flag saves after a name and removes after off", () => {
+  const sut = new PersonalityCommand(
+    [new SubcommandSpy("off", true)],
+    new SubcommandSpy("", true),
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
+
+  const completions = [sut.completions("terse --"), sut.completions("off --")];
+
+  expect(completions).toEqual([
+    [
+      { label: "--project", hint: "Save it for this project" },
+      { label: "--user", hint: "Save it for you, in every project" },
+    ],
+    [
+      { label: "--project", hint: "Remove the personality saved for this project" },
+      { label: "--user", hint: "Remove the personality saved for you" },
+    ],
+  ]);
 });
 
 function makeSUT() {
