@@ -50,6 +50,12 @@ test("runs nothing, warning with the names there are, for a name with no persona
   expect([evaluator.runs, output.messages]).toEqual([[], [{ unknown: "tersse", names: ["terse"] }]]);
 });
 
+test("completes the names of the personalities, with their description and place", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.completions()).toEqual([{ label: "terse", hint: "Pragmatic (shipped)" }]);
+});
+
 function makeSUT() {
   const evaluator = new EvaluatorStub(8, OUTCOME);
   const output = new EvalOutputSpy();
