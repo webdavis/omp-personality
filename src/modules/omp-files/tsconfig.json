@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "rootDir": ".",
+    "outDir": "../../../.tsbuild/omp-files"
+  },
+  "include": ["."],
+  "references": [{ "path": "../files" }]
+}
