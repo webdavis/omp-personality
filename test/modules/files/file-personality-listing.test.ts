@@ -72,6 +72,18 @@ test("skips a file whose name breaks the name rule, reporting it", () => {
   expect(problems.problems).toEqual([{ kind: "invalid name", name: "My Notes" }]);
 });
 
+test("skips a malformed personality file, reporting it", () => {
+  const { sut, problems } = makeSUT();
+  aFile(user, "terse.md", "---\na misplaced line\n---\nThe user's terse.");
+
+  const listed = sut.list();
+
+  expect(listed).toEqual([]);
+  expect(problems.problems).toEqual([
+    { kind: "malformed file", path: join(user, "terse.md"), reason: "unexpected line: a misplaced line" },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);

@@ -38,8 +38,13 @@ export class FilePersonalityListing implements PersonalityListing {
         return [];
       }
       const path = join(folder, file);
-      const { fields } = this.parser.parse(readFileSync(path, "utf8"));
-      return [{ name, description: fields.description as string, place, path }];
+      try {
+        const { fields } = this.parser.parse(readFileSync(path, "utf8"));
+        return [{ name, description: fields.description as string, place, path }];
+      } catch (error) {
+        this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
+        return [];
+      }
     });
   }
 }
