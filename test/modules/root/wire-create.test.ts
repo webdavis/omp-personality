@@ -53,6 +53,24 @@ test("/personality <new name>, answered no, creates nothing and changes nothing"
   ]);
 });
 
+test("/personality <new name> keeps a malformed new personality, warns, and chooses nothing", async () => {
+  const omp = await aSession();
+  omp.confirms = true;
+  editor.edits = (path) => files.texts.set(path, "---\na misplaced line\n---\nArr.\n");
+
+  await omp.runCommand("personality", "pirate");
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(files.texts.has(join(user, "pirate.md"))).toBe(true);
+  expect(omp.notifications).toEqual([
+    {
+      text: `omp-personality: ${join(user, "pirate.md")} is malformed, so it is skipped: unexpected line: a misplaced line`,
+      type: "warning",
+    },
+  ]);
+  expect(turn).toBeUndefined();
+});
+
 async function aSession(): Promise<OmpFake> {
   const omp = new OmpFake();
   wirePersonality(omp as never, {
