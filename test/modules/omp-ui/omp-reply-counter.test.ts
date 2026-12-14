@@ -50,6 +50,14 @@ test("counts no subagent's reply", async () => {
   expect(meter.replies).toEqual([]);
 });
 
+test("counts no reply while the run goes on", async () => {
+  const { omp, meter } = makeSUT();
+
+  await omp.emit("agent_end", { messages: [aReply("Renamed notes.md.")], willContinue: true });
+
+  expect(meter.replies).toEqual([]);
+});
+
 function aReply(text: string) {
   return { role: "assistant", content: [{ type: "text", text }] };
 }
