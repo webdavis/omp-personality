@@ -32,6 +32,14 @@ test("hands the model the selected personality's reminder next to the message, k
   });
 });
 
+test("leaves omp's instructions as they are when no personality is selected", async () => {
+  const { omp } = makeSUT(undefined);
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(result).toBeUndefined();
+});
+
 function makeSUT(selected: Personality | undefined) {
   const omp = new OmpFake();
   const reporter = new ProblemReporterSpy();
