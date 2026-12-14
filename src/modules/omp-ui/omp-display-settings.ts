@@ -3,6 +3,8 @@ import type { Display } from "./display.ts";
 import type { DisplaySettings } from "./display-settings.ts";
 import type { PluginSettingsLoader } from "./plugin-settings-loader.ts";
 
+const PLUGIN = "@webdavis/omp-personality";
+
 export class OmpDisplaySettings implements DisplaySettings {
   constructor(
     private readonly context: OmpContext,
@@ -10,6 +12,12 @@ export class OmpDisplaySettings implements DisplaySettings {
   ) {}
 
   async read(): Promise<Display> {
-    return { showStatus: true, statusColor: "accent", showReplyLength: true, replyLengthOver: 5 };
+    const set = await this.loader.getPluginSettings(PLUGIN, this.context.current().cwd);
+    return {
+      showStatus: (set.showStatus as boolean) ?? true,
+      statusColor: (set.statusColor as string) ?? "accent",
+      showReplyLength: (set.showReplyLength as boolean) ?? true,
+      replyLengthOver: (set.replyLengthOver as number) ?? 5,
+    };
   }
 }

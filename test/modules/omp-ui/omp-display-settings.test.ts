@@ -13,6 +13,16 @@ test("shows the status chip in accent with the average of the last 5 replies whe
   expect(display).toEqual({ showStatus: true, statusColor: "accent", showReplyLength: true, replyLengthOver: 5 });
 });
 
+test("reads the four display settings from omp's plugin settings for the current folder", async () => {
+  const { sut, loader } = makeSUT();
+  const set = { showStatus: false, statusColor: "success", showReplyLength: false, replyLengthOver: 3 };
+  loader.settings.set("@webdavis/omp-personality in /repo", { ...set, other: "left out" });
+
+  const display = await sut.read();
+
+  expect(display).toEqual(set);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
