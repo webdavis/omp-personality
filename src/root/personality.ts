@@ -11,6 +11,7 @@ export default async function personality(omp: ExtensionAPI): Promise<void> {
   const painters = await import("@oh-my-pi/pi-tui/term/paint");
   const pluginSettings = await import("@oh-my-pi/pi-coding-agent/extensibility/plugins/loader");
   const externalEditor = await import("@oh-my-pi/pi-coding-agent/utils/external-editor");
+  const ai = await import("@oh-my-pi/pi-ai");
   wirePersonality(omp, {
     folders: new OmpPersonalityFolders(ompUtils),
     parser: new OmpFrontmatterParser(ompUtils),
@@ -20,5 +21,7 @@ export default async function personality(omp: ExtensionAPI): Promise<void> {
     painters,
     pluginSettings,
     externalEditor,
+    ai,
+    evalPrompts: join(import.meta.dir, "..", "..", "evals", "prompts.json"),
   });
 }

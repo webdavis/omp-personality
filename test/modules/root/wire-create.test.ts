@@ -4,6 +4,7 @@ import { wirePersonality } from "../../../src/root/wire-personality.ts";
 import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
+import { ModelCompleterSpy } from "../helpers/model-completer-spy.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
@@ -71,21 +72,6 @@ test("/personality <new name> keeps a malformed new personality, warns, and choo
   expect(turn).toBeUndefined();
 });
 
-test("/personality eval refuses a subcommand word as the name of a new personality", async () => {
-  const omp = await aSession();
-  omp.confirms = true;
-
-  await omp.runCommand("personality", "eval");
-
-  expect([omp.questions, editor.opened]).toEqual([[], []]);
-  expect(omp.notifications).toEqual([
-    {
-      text: "omp-personality: eval is a /personality subcommand, so it cannot name a personality.",
-      type: "warning",
-    },
-  ]);
-});
-
 async function aSession(): Promise<OmpFake> {
   const omp = new OmpFake();
   wirePersonality(omp as never, {
@@ -97,6 +83,8 @@ async function aSession(): Promise<OmpFake> {
     painters: new StatusLinePaintersFake(),
     pluginSettings: new PluginSettingsLoaderStub(),
     externalEditor: editor,
+    ai: new ModelCompleterSpy(),
+    evalPrompts: "/package/evals/prompts.json",
   });
   await omp.emit("session_start");
   return omp;

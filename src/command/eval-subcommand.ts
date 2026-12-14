@@ -11,6 +11,8 @@ const DEFAULT_LIMIT = 5;
 export class EvalSubcommand implements Subcommand {
   readonly word = "eval";
   readonly takesScope = false;
+  readonly takesName = true;
+  readonly options = ["--limit <n>"];
 
   constructor(
     private readonly listing: PersonalityListing,

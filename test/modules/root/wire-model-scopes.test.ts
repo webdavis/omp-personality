@@ -4,6 +4,7 @@ import { wirePersonality } from "../../../src/root/wire-personality.ts";
 import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
+import { ModelCompleterSpy } from "../helpers/model-completer-spy.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
 import { StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";
@@ -92,6 +93,8 @@ async function aSession(model: OmpFake["model"]): Promise<OmpFake> {
     painters: new StatusLinePaintersFake(),
     pluginSettings: new PluginSettingsLoaderStub(),
     externalEditor: new ExternalEditorStub(),
+    ai: new ModelCompleterSpy(),
+    evalPrompts: "/package/evals/prompts.json",
   });
   await omp.emit("session_start");
   return omp;

@@ -4,6 +4,7 @@ import { wirePersonality } from "../../../src/root/wire-personality.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
 import { ExternalEditorStub } from "../helpers/external-editor-stub.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { ModelCompleterSpy } from "../helpers/model-completer-spy.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
 import { StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";
@@ -48,7 +49,7 @@ test("/personality alone, with no screen, sums up the personality in use, every 
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality edit <name>, /personality <name> [--project | --user].",
+      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality edit <name>, /personality eval <name> [--limit <n>], /personality <name> [--project | --user].",
       type: "info",
     },
   ]);
@@ -61,7 +62,7 @@ test("/personality --project warns that it takes no scope flag, with the usage",
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality edit <name>, /personality <name> [--project | --user].",
+      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show, /personality off [--project | --user], /personality on, /personality edit <name>, /personality eval <name> [--limit <n>], /personality <name> [--project | --user].",
       type: "warning",
     },
   ]);
@@ -100,6 +101,11 @@ test("/personality completes every personality's name, the subcommand words and 
       value: "edit ",
       label: "edit",
       description: "Open a personality in your editor; a shipped one is copied to your folder first",
+    },
+    {
+      value: "eval ",
+      label: "eval",
+      description: "Score a personality with the model in use: a review, then its replies to test prompts",
     },
     { value: "--project ", label: "--project", description: "Save it for this project" },
     { value: "--user ", label: "--user", description: "Save it for you, in every project" },
@@ -145,6 +151,8 @@ function makeSUT() {
     painters: new StatusLinePaintersFake(),
     pluginSettings: new PluginSettingsLoaderStub(),
     externalEditor: new ExternalEditorStub(),
+    ai: new ModelCompleterSpy(),
+    evalPrompts: "/package/evals/prompts.json",
   });
   return { omp };
 }

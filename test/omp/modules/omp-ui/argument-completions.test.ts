@@ -4,6 +4,7 @@ import { wirePersonality } from "../../../../src/root/wire-personality.ts";
 import { ExternalEditorStub } from "../../../modules/helpers/external-editor-stub.ts";
 import { FrontmatterParserStub } from "../../../modules/helpers/frontmatter-parser-stub.ts";
 import { MemoryFiles } from "../../../modules/helpers/memory-files.ts";
+import { ModelCompleterSpy } from "../../../modules/helpers/model-completer-spy.ts";
 import { OmpFake } from "../../../modules/helpers/omp-fake.ts";
 import { PersonalityFoldersStub } from "../../../modules/helpers/personality-folders-stub.ts";
 import { PluginSettingsLoaderStub } from "../../../modules/helpers/plugin-settings-loader-stub.ts";
@@ -42,6 +43,8 @@ function aWiredOmp(): OmpFake {
     painters: new StatusLinePaintersFake(),
     pluginSettings: new PluginSettingsLoaderStub(),
     externalEditor: new ExternalEditorStub(),
+    ai: new ModelCompleterSpy(),
+    evalPrompts: "/package/evals/prompts.json",
   });
   return omp;
 }

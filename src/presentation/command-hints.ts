@@ -3,6 +3,7 @@ const SUBCOMMAND_HINTS: Record<string, string> = {
   off: "Use omp's own personality in this session",
   on: "Use the personality in use before off again",
   edit: "Open a personality in your editor; a shipped one is copied to your folder first",
+  eval: "Score a personality with the model in use: a review, then its replies to test prompts",
 };
 
 const SAVE_HINTS: Record<string, string> = {
