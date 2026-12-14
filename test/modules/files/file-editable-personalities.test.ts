@@ -79,6 +79,22 @@ test("reports a personality whose frontmatter is malformed, failing the check", 
   ]);
 });
 
+test.each([
+  ["---\nreminder: Keep it short.\\nAnd plain.\n---\nShort replies.\n", "reminder must be one line of text"],
+  ['---\ndescription: ["Pragmatic"]\n---\nShort replies.\n', "description must be text"],
+  ["---\nmodels: anthropic/*\n---\nShort replies.\n", "models must be a list of model ids"],
+])("reports a personality with a field of the wrong kind: %p", (text, reason) => {
+  const { sut, problems } = makeSUT();
+  files.texts.set("/home/personalities/terse.md", text);
+
+  const wellFormed = sut.check("/home/personalities/terse.md");
+
+  expect([wellFormed, problems.problems]).toEqual([
+    false,
+    [{ kind: "malformed file", path: "/home/personalities/terse.md", reason }],
+  ]);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileEditablePersonalities(

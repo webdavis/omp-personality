@@ -5,6 +5,7 @@ import type { ProblemReporter } from "../personality/problem-reporter.ts";
 import type { FileReads } from "./file-reads.ts";
 import type { FileWrites } from "./file-writes.ts";
 import type { FrontmatterParser } from "./frontmatter-parser.ts";
+import { descriptionOf, modelsOf, reminderOf } from "./personality-fields.ts";
 import type { PersonalityFolders } from "./personality-folders.ts";
 
 export class FileEditablePersonalities implements EditablePersonalities {
@@ -35,7 +36,10 @@ export class FileEditablePersonalities implements EditablePersonalities {
 
   check(path: string): boolean {
     try {
-      this.parser.parse(this.reads.read(path));
+      const { fields } = this.parser.parse(this.reads.read(path));
+      reminderOf(fields);
+      descriptionOf(fields);
+      modelsOf(fields);
       return true;
     } catch (error) {
       this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
