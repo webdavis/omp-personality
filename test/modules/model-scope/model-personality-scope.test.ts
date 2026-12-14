@@ -42,6 +42,14 @@ test("answers quickly for a glob of many * whose end the model does not match", 
   expect(answer).toBeUndefined();
 });
 
+test("takes a model glob's characters other than * as they are", async () => {
+  const sut = makeSUT([{ name: "gpt", models: ["openai/gpt-5.1"] }], "openai/gpt-501");
+
+  const answer = await sut.answer();
+
+  expect(answer).toBeUndefined();
+});
+
 function makeSUT(claims: ModelClaim[], model: string | undefined) {
   const sut = new ModelPersonalityScope(new ModelListsStub(claims), new CurrentModelStub(model));
   trackForMemoryLeaks(sut, "ModelPersonalityScope");
