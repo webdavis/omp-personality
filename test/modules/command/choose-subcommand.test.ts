@@ -24,6 +24,14 @@ test("sets the named personality for the session and tells so", async () => {
   expect([session.names, output.messages]).toEqual([["terse"], [{ chosen: "terse" }]]);
 });
 
+test("sets nothing for a name no personality has, and warns with the names to choose from", async () => {
+  const { sut, session, output } = makeSUT();
+
+  await sut.run({ words: ["gone"], scope: undefined, usage: [] });
+
+  expect([session.names, output.messages]).toEqual([[], [{ unknown: "gone", names: ["friendly", "terse"] }]]);
+});
+
 function makeSUT() {
   const session = new SettablePersonalityScopeSpy();
   const output = new ChooseOutputSpy();
