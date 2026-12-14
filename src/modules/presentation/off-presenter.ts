@@ -2,6 +2,11 @@ import type { Scope } from "../personality/scope.ts";
 import type { MessageView } from "./message-view.ts";
 import type { OffOutput } from "./off-output.ts";
 
+const SAVED: Record<Scope, string> = {
+  project: "this project's saved personality",
+  user: "your saved personality",
+};
+
 export class OffPresenter implements OffOutput {
   constructor(private readonly view: MessageView) {}
 
@@ -9,7 +14,7 @@ export class OffPresenter implements OffOutput {
     this.view.info("omp-personality: off. omp's own personality applies from your next message.");
   }
 
-  cleared(_scope: Scope): void {
-    this.view.info("omp-personality: this project's saved personality is cleared.");
+  cleared(scope: Scope): void {
+    this.view.info(`omp-personality: ${SAVED[scope]} is cleared.`);
   }
 }

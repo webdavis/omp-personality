@@ -21,6 +21,14 @@ test("tells that the project's saved personality is cleared", () => {
   expect(view.messages).toEqual([{ info: "omp-personality: this project's saved personality is cleared." }]);
 });
 
+test("tells that the user's saved personality is cleared", () => {
+  const { sut, view } = makeSUT();
+
+  sut.cleared("user");
+
+  expect(view.messages).toEqual([{ info: "omp-personality: your saved personality is cleared." }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new OffPresenter(view);
