@@ -36,6 +36,24 @@ test("leaves omp's instructions as they are when the user selected nothing", asy
   expect(omp.notifications).toEqual([]);
 });
 
+test("warns once, and sends no reminder, when omp's instructions have no personality part", async () => {
+  const { omp } = makeSUT();
+  aFile("terse.md", "---\nreminder: Keep it short.\n---\nShort replies.\n");
+  aFile("selected", "terse\n");
+  const withoutPersonality = ["# Engineering\n- Correctness.\n\n⁂ Runtime\n- tools"];
+
+  const first = await omp.emit("before_agent_start", { systemPrompt: withoutPersonality });
+  const second = await omp.emit("before_agent_start", { systemPrompt: withoutPersonality });
+
+  expect([first, second]).toEqual([undefined, undefined]);
+  expect(omp.notifications).toEqual([
+    {
+      text: "omp-personality: omp's prompt has no personality to swap, so terse cannot apply and omp's prompt stays as it is. omp's personality setting is probably none. Set it to default with: omp config set personality default",
+      type: "warning",
+    },
+  ]);
+});
+
 function aFile(name: string, text: string): void {
   mkdirSync(user, { recursive: true });
   writeFileSync(join(user, name), text);
