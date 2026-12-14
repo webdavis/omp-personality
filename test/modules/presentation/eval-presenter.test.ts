@@ -85,6 +85,14 @@ test("tells how many calls the eval makes to which model before it starts, and h
   ]);
 });
 
+test("warns that the eval cannot run while omp has no model in use", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ problem: "no model" });
+
+  expect(view.messages).toEqual([{ warn: "omp-personality: omp has no model in use, so the eval cannot run." }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const documents = new DocumentViewSpy();

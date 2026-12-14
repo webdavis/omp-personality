@@ -18,7 +18,11 @@ export class EvalPresenter implements EvalOutput {
   }
 
   report(outcome: EvalOutcome): void {
-    if ("problem" in outcome) return;
+    if ("problem" in outcome) {
+      if (outcome.problem === "no model")
+        this.view.warn("omp-personality: omp has no model in use, so the eval cannot run.");
+      return;
+    }
     this.documents.show(documentOf(outcome));
   }
 }
