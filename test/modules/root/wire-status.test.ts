@@ -84,12 +84,27 @@ test("omp gets its own status line painters back when it ends the session", asyn
   expect(painters.painterFor(aStatusLine([]))).toBe(ompsPainter);
 });
 
+test("a reply that ends before any session starts draws the chip without failing", async () => {
+  const omp = new OmpFake();
+  wire(omp);
+
+  await omp.emit("agent_end", { messages: [aReply("Renamed it.")] });
+
+  expect(omp.status).toBe("<accent>2w</accent>");
+});
+
 function aReply(text: string) {
   return { role: "assistant", content: [{ type: "text", text }] };
 }
 
 async function aSession(): Promise<OmpFake> {
   const omp = new OmpFake();
+  wire(omp);
+  await omp.emit("session_start");
+  return omp;
+}
+
+function wire(omp: OmpFake): void {
   wirePersonality(omp as never, {
     folders: new PersonalityFoldersStub(user),
     parser: new FrontmatterParserStub(),
@@ -99,6 +114,4 @@ async function aSession(): Promise<OmpFake> {
     painters,
     pluginSettings,
   });
-  await omp.emit("session_start");
-  return omp;
 }
