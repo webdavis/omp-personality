@@ -1,9 +1,8 @@
 import type { OmpContext } from "../omp-context/omp-context.ts";
 import type { Display } from "./display.ts";
 import type { DisplaySettings } from "./display-settings.ts";
+import { PLUGIN } from "./plugin-name.ts";
 import type { PluginSettingsLoader } from "./plugin-settings-loader.ts";
-
-const PLUGIN = "@webdavis/omp-personality";
 
 export class OmpDisplaySettings implements DisplaySettings {
   constructor(

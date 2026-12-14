@@ -10,6 +10,7 @@
     { "path": "../omp-context" },
     { "path": "../personality" },
     { "path": "../presentation" },
-    { "path": "../command" }
+    { "path": "../command" },
+    { "path": "../eval" }
   ]
 }

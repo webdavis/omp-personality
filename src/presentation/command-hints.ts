@@ -3,6 +3,7 @@ const SUBCOMMAND_HINTS: Record<string, string> = {
   off: "Use omp's own personality in this session",
   on: "Use the personality in use before off again",
   edit: "Open a personality in your editor; a shipped one is copied to your folder first",
+  eval: "Score a personality with the model in use: a review, then its replies to test prompts",
 };
 
 const SAVE_HINTS: Record<string, string> = {
@@ -13,6 +14,10 @@ const SAVE_HINTS: Record<string, string> = {
 const REMOVE_HINTS: Record<string, string> = {
   "--project": "Remove the personality saved for this project",
   "--user": "Remove the personality saved for you",
+};
+
+const OPTION_HINTS: Record<string, string> = {
+  "--limit": "How many test prompts to use; 5 if not given",
 };
 
 const PLACES: Record<string, string> = {
@@ -33,6 +38,6 @@ export class CommandHints {
   }
 
   flagHint(word: string | undefined, flag: string): string {
-    return (word === "off" ? REMOVE_HINTS : SAVE_HINTS)[flag] ?? "";
+    return OPTION_HINTS[flag] ?? (word === "off" ? REMOVE_HINTS : SAVE_HINTS)[flag] ?? "";
   }
 }

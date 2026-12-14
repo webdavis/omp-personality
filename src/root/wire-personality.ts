@@ -2,6 +2,7 @@ import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { ChooseSubcommand } from "../command/choose-subcommand.ts";
 import { CommandLine } from "../command/command-line.ts";
 import { CreateSubcommand } from "../command/create-subcommand.ts";
+import { EvalSubcommand } from "../command/eval-subcommand.ts";
 import { EditSubcommand } from "../command/edit-subcommand.ts";
 import { OffSubcommand } from "../command/off-subcommand.ts";
 import { OnSubcommand } from "../command/on-subcommand.ts";
@@ -9,6 +10,8 @@ import { PersonalityCommand } from "../command/personality-command.ts";
 import { ShowSubcommand } from "../command/show-subcommand.ts";
 import { PickSubcommand } from "../command/pick-subcommand.ts";
 import { SummarySubcommand } from "../command/summary-subcommand.ts";
+import { PersonalityEval } from "../eval/personality-eval.ts";
+import { FileTestPrompts } from "../files/file-test-prompts.ts";
 import { FilePersonalityListing } from "../files/file-personality-listing.ts";
 import { FilePersonalityStore } from "../files/file-personality-store.ts";
 import { FileEditablePersonalities } from "../files/file-editable-personalities.ts";
@@ -21,6 +24,7 @@ import { OmpSessionHistory } from "../omp-session/omp-session-history.ts";
 import { OmpConfirm } from "../omp-ui/omp-confirm.ts";
 import { OmpDocumentView } from "../omp-ui/omp-document-view.ts";
 import { OmpEditor } from "../omp-ui/omp-editor.ts";
+import { OmpModelCall } from "../omp-ui/omp-model-call.ts";
 import { OmpListPicker } from "../omp-ui/omp-list-picker.ts";
 import { OmpMessageView } from "../omp-ui/omp-message-view.ts";
 import { OmpPersonalityCommand } from "../omp-ui/omp-personality-command.ts";
@@ -38,6 +42,7 @@ import { ChoosePresenter } from "../presentation/choose-presenter.ts";
 import { CommandHints } from "../presentation/command-hints.ts";
 import { CommandProblemPresenter } from "../presentation/command-problem-presenter.ts";
 import { CreatePresenter } from "../presentation/create-presenter.ts";
+import { EvalPresenter } from "../presentation/eval-presenter.ts";
 import { EditPresenter } from "../presentation/edit-presenter.ts";
 import { OffPresenter } from "../presentation/off-presenter.ts";
 import { OnPresenter } from "../presentation/on-presenter.ts";
@@ -57,7 +62,19 @@ import type { PersonalityPorts } from "./personality-ports.ts";
 
 export function wirePersonality(
   omp: Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry" | "sendMessage">,
-  { folders, parser, shippedFolder, reads, writes, painters, pluginSettings, externalEditor }: PersonalityPorts,
+  {
+    folders,
+    parser,
+    shippedFolder,
+    reads,
+    writes,
+    painters,
+    pluginSettings,
+    userPluginSettings,
+    externalEditor,
+    ai,
+    evalPrompts,
+  }: PersonalityPorts,
 ): void {
   const context = new OmpContext();
   const currentFolder = () => context.current().cwd;
@@ -110,6 +127,16 @@ export function wirePersonality(
     off,
     new OnSubcommand(setter, new OnPresenter(messages), commandProblems),
     new EditSubcommand(listing, editable, editor, new EditPresenter(messages), hints),
+    new EvalSubcommand(
+      listing,
+      new PersonalityEval(
+        store,
+        new OmpModelCall(context, ai, userPluginSettings),
+        new FileTestPrompts(evalPrompts, reads, problems),
+      ),
+      new EvalPresenter(messages, new OmpDocumentView(omp)),
+      hints,
+    ),
   ];
   const command = new PersonalityCommand(subcommands, fallback, new CommandLine(), hints, commandProblems);
   new OmpPersonalityCommand(context, command, hints, status).register(omp);

@@ -17,7 +17,10 @@ export class CreateSubcommand {
   async create(name: string, scope: Scope | undefined): Promise<boolean> {
     const answer = await this.confirm.ask(this.output.question(name));
     if (answer === "no screen") return false;
-    if (!answer) return true;
+    if (!answer) {
+      this.output.declined(name);
+      return true;
+    }
     const template = this.output.template();
     const path = await this.files.create(name, scope, template);
     if (path === undefined) return true;

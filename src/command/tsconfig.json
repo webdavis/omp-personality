@@ -7,5 +7,5 @@
     "paths": { "@oh-my-pi/*": ["../../stubs/no-omp.ts"] }
   },
   "include": ["."],
-  "references": [{ "path": "../personality" }, { "path": "../presentation" }]
+  "references": [{ "path": "../personality" }, { "path": "../presentation" }, { "path": "../eval" }]
 }

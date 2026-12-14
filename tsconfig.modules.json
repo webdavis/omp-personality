@@ -8,6 +8,7 @@
     { "path": "src/session-scope" },
     { "path": "src/model-scope" },
     { "path": "src/reply-length" },
+    { "path": "src/eval" },
     { "path": "src/presentation" },
     { "path": "src/command" },
     { "path": "src/files" },
@@ -16,6 +17,6 @@
     { "path": "src/omp-session" },
     { "path": "src/omp-ui" },
     { "path": "src/root" },
-    { "path": "test/modules" }
+    { "path": "test" }
   ]
 }
