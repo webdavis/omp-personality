@@ -53,6 +53,19 @@ test("prefers the user's personality file to the shipped one", async () => {
   expect(personality?.instructions).toBe("The user's terse.");
 });
 
+test("skips a malformed personality file, reporting it, and looks in the next folder", async () => {
+  const { sut, problems } = makeSUT();
+  aFile(user, "terse.md", "---\na misplaced line\n---\nThe user's terse.");
+  aFile(shipped, "terse.md", "The shipped terse.");
+
+  const personality = await sut.retrieve("terse");
+
+  expect(personality?.instructions).toBe("The shipped terse.");
+  expect(problems.problems).toEqual([
+    { kind: "malformed file", path: join(user, "terse.md"), reason: "unexpected line: a misplaced line" },
+  ]);
+});
+
 test("retrieves nothing when no folder holds a personality file of that name", async () => {
   const { sut } = makeSUT();
 

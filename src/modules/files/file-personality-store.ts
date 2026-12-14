@@ -17,10 +17,15 @@ export class FilePersonalityStore implements PersonalityStore {
 
   async retrieve(name: string): Promise<Personality | undefined> {
     for (const folder of [this.folders.project(this.currentFolder()), this.folders.user(), this.shippedFolder]) {
-      const text = await textOf(join(folder, `${name}.md`));
+      const path = join(folder, `${name}.md`);
+      const text = await textOf(path);
       if (text === undefined) continue;
-      const { fields, body } = this.parser.parse(text);
-      return { name, instructions: body.trim(), reminder: fields.reminder as string };
+      try {
+        const { fields, body } = this.parser.parse(text);
+        return { name, instructions: body.trim(), reminder: fields.reminder as string };
+      } catch (error) {
+        this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
+      }
     }
     return undefined;
   }
