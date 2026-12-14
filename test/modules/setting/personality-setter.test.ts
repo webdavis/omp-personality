@@ -3,7 +3,7 @@ import type { Personality } from "../../../src/modules/personality/personality.t
 import { PersonalitySetter } from "../../../src/modules/setting/personality-setter.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { PersonalityStoreStub } from "../helpers/personality-store-stub.ts";
-import { SettablePersonalityScopeSpy } from "../helpers/settable-personality-scope-spy.ts";
+import { ScopeWritesSpy } from "../helpers/scope-writes-spy.ts";
 
 const TERSE: Personality = { name: "terse", instructions: "Short replies." };
 
@@ -23,9 +23,19 @@ test("sets nothing for a name the store does not have", async () => {
   expect([chosen, session.names]).toEqual([false, []]);
 });
 
+test("saves a personality the store has for the project", async () => {
+  const { sut, session, project } = makeSUT();
+
+  const chosen = await sut.choose("terse", "project");
+
+  expect([chosen, project.names, session.names]).toEqual([true, ["terse"], []]);
+});
+
 function makeSUT() {
-  const session = new SettablePersonalityScopeSpy();
-  const sut = new PersonalitySetter(new PersonalityStoreStub([TERSE]), session);
+  const session = new ScopeWritesSpy();
+  const project = new ScopeWritesSpy();
+  const user = new ScopeWritesSpy();
+  const sut = new PersonalitySetter(new PersonalityStoreStub([TERSE]), session, project, user);
   trackForMemoryLeaks(sut, "PersonalitySetter");
-  return { sut, session };
+  return { sut, session, project, user };
 }
