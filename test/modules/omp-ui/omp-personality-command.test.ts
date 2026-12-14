@@ -34,12 +34,22 @@ test("completes /personality with each completion's hint as omp's description", 
   expect(completions).toEqual([{ value: "show ", label: "show", description: "Show the personality in use" }]);
 });
 
+test("keeps the text before the completed word in what omp puts on the line", () => {
+  const { omp } = makeSUT();
+
+  const completions = omp.completionsFor("personality", "save --p");
+
+  expect(completions).toEqual([
+    { value: "save --project ", label: "--project", description: "This project's personality" },
+  ]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
   const show = new SubcommandSpy("show");
   const command = new PersonalityCommand(
-    [show],
+    [show, new SubcommandSpy("save", true)],
     new SubcommandSpy(""),
     new CommandLine(),
     new CommandHints(),

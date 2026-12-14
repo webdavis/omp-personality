@@ -13,8 +13,12 @@ export class OmpPersonalityCommand {
   register(omp: Pick<ExtensionAPI, "registerCommand">): void {
     omp.registerCommand("personality", {
       description: this.hints.description,
-      getArgumentCompletions: (prefix) =>
-        this.command.completions(prefix).map(({ label, hint }) => ({ value: `${label} `, label, description: hint })),
+      getArgumentCompletions: (prefix) => {
+        const before = prefix.slice(0, prefix.lastIndexOf(" ") + 1);
+        return this.command
+          .completions(prefix)
+          .map(({ label, hint }) => ({ value: `${before}${label} `, label, description: hint }));
+      },
       handler: (args, ctx) => {
         this.context.update(ctx);
         return this.command.run(args);
