@@ -1,0 +1,11 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [],
+    "rootDir": ".",
+    "outDir": "../../../.tsbuild/command",
+    "paths": { "@oh-my-pi/*": ["../../../stubs/no-omp.ts"] }
+  },
+  "include": ["."],
+  "references": [{ "path": "../personality" }, { "path": "../presentation" }]
+}

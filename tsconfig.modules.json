@@ -5,6 +5,7 @@
     { "path": "src/modules/selection" },
     { "path": "src/modules/saved-scope" },
     { "path": "src/modules/presentation" },
+    { "path": "src/modules/command" },
     { "path": "src/modules/files" },
     { "path": "src/modules/omp-files" },
     { "path": "src/modules/omp-context" },
