@@ -10,6 +10,14 @@ test("splits the line into its words", () => {
   expect(line).toEqual({ words: ["show", "terse"], flag: undefined });
 });
 
+test("reads a scope flag apart from the words", () => {
+  const { sut } = makeSUT();
+
+  const line = sut.read("terse --project");
+
+  expect(line).toMatchObject({ words: ["terse"], flag: { flag: "--project", scope: "project" } });
+});
+
 function makeSUT() {
   const sut = new CommandLine();
   trackForMemoryLeaks(sut, "CommandLine");
