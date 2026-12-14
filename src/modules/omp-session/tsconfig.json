@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "rootDir": ".",
+    "outDir": "../../../.tsbuild/omp-session"
+  },
+  "include": ["."],
+  "references": [{ "path": "../omp-context" }, { "path": "../session-scope" }]
+}

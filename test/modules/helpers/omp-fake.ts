@@ -9,11 +9,16 @@ export class OmpFake {
   readonly notifications: { text: string; type: string | undefined }[] = [];
   agentKind: "main" | "sub" = "main";
   cwd = "/repo";
+  readonly entries: { type: string; customType?: string; data?: unknown }[] = [];
   private readonly handlers = new Map<string, Handler>();
   private readonly commands = new Map<string, CommandOptions>();
 
   on = (event: string, handler: Handler): void => {
     this.handlers.set(event, handler);
+  };
+
+  appendEntry = (customType: string, data?: unknown): void => {
+    this.entries.push({ type: "custom", customType, data });
   };
 
   registerCommand = (name: string, options: CommandOptions): void => {
@@ -36,6 +41,7 @@ export class OmpFake {
     return {
       cwd: this.cwd,
       agent: { kind: this.agentKind, id: "Main", name: "main" },
+      sessionManager: { getBranch: () => this.entries },
       ui: {
         notify: (text: string, type?: string) => {
           this.notifications.push({ text, type });
