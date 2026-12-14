@@ -125,6 +125,15 @@ test.each(["\x1b", "\x1b[27u"])("cancels the calls when the user presses Esc: %p
   ]);
 });
 
+test("stops listening for Esc once closed", async () => {
+  const { sut, omp } = connectable();
+  const connection = (await sut.connect()) as ModelConnection;
+
+  connection.close();
+
+  expect(omp.terminalInputs).toEqual([]);
+});
+
 function connectable() {
   const made = makeSUT();
   made.omp.model = { provider: "anthropic", id: "claude-opus-4-5" };

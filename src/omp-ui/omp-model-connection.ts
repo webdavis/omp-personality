@@ -11,6 +11,7 @@ const ESCAPE = /^\x1b(\[27u)?$/;
 export class OmpModelConnection implements ModelConnection {
   readonly model: string;
   private readonly cancel = new AbortController();
+  private readonly stopListening: () => void;
 
   constructor(
     private readonly completer: ModelCompleter,
@@ -20,7 +21,7 @@ export class OmpModelConnection implements ModelConnection {
     input: Pick<ExtensionUIContext, "onTerminalInput">,
   ) {
     this.model = `${target.provider}/${target.id}`;
-    input.onTerminalInput((data) => {
+    this.stopListening = input.onTerminalInput((data) => {
       if (!ESCAPE.test(data)) return undefined;
       this.cancel.abort();
       return { consume: true };
@@ -53,5 +54,7 @@ export class OmpModelConnection implements ModelConnection {
     return this.cancel.signal.aborted;
   }
 
-  close(): void {}
+  close(): void {
+    this.stopListening();
+  }
 }
