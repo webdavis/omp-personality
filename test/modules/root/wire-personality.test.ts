@@ -54,6 +54,17 @@ test("warns once, and sends no reminder, when omp's instructions have no persona
   ]);
 });
 
+test("leaves a subagent's instructions to omp", async () => {
+  const { omp } = makeSUT();
+  aFile("terse.md", "---\nreminder: Keep it short.\n---\nShort replies.\n");
+  aFile("selected", "terse\n");
+  omp.agentKind = "sub";
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(result).toBeUndefined();
+});
+
 function aFile(name: string, text: string): void {
   mkdirSync(user, { recursive: true });
   writeFileSync(join(user, name), text);
