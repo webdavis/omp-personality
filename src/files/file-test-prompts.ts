@@ -10,7 +10,14 @@ export class FileTestPrompts implements TestPrompts {
   ) {}
 
   list(): string[] {
-    const text = this.reads.read(this.path);
+    let text: string;
+    try {
+      text = this.reads.read(this.path);
+    } catch (error) {
+      const { code, message } = error as NodeJS.ErrnoException;
+      this.reporter.report({ kind: "unreadable file", path: this.path, reason: code ?? message });
+      return [];
+    }
     try {
       const prompts: unknown = JSON.parse(text);
       if (Array.isArray(prompts) && prompts.every((prompt) => typeof prompt === "string")) return prompts;

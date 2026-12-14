@@ -31,6 +31,13 @@ test.each(['["What is a closure?", 5]', "not json"])(
   },
 );
 
+test("reports a test prompts file it cannot read", () => {
+  const { sut, problems } = makeSUT();
+  files.unreadable.set(FILE, "EACCES");
+
+  expect([sut.list(), problems.problems]).toEqual([[], [{ kind: "unreadable file", path: FILE, reason: "EACCES" }]]);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileTestPrompts(FILE, files, problems);
