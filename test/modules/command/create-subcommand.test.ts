@@ -40,6 +40,15 @@ test("writes nothing and says nothing when the answer is no", async () => {
   expect([asked, files.messages, output.messages]).toEqual([true, [], []]);
 });
 
+test("opens no editor when the new personality cannot be written", async () => {
+  const { sut, files, editor, chooser } = makeSUT();
+  files.created = undefined;
+
+  await sut.create("pirate", undefined);
+
+  expect([editor.opened, chooser.names]).toEqual([[], []]);
+});
+
 function makeSUT(confirm = new ConfirmStub(), editor = new EditorStub()) {
   const files = new EditablePersonalitiesSpy();
   const chooser = new PersonalityChooserSpy();

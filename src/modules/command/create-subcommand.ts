@@ -19,7 +19,8 @@ export class CreateSubcommand {
     if (answer === "no screen") return false;
     if (!answer) return true;
     const template = this.output.template();
-    const path = (await this.files.create(name, scope, template))!;
+    const path = await this.files.create(name, scope, template);
+    if (path === undefined) return true;
     await this.editor.open(path);
     this.files.untouched(path, template);
     this.files.check(path);
