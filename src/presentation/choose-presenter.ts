@@ -11,10 +11,6 @@ export class ChoosePresenter implements ChooseOutput {
     this.view.info(`omp-personality: ${name} is now set for this session.`);
   }
 
-  reserved(name: string): void {
-    this.view.warn(`omp-personality: ${name} is a /personality subcommand, so it cannot name a personality.`);
-  }
-
   unknown(name: string, names: readonly string[]): void {
     this.view.warn(`omp-personality: there is no personality named "${name}". Choose one of: ${names.join(", ")}.`);
   }

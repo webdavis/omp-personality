@@ -81,15 +81,6 @@ test("offers to create a personality of a new name, warning nothing when it is a
   expect([creator.created, output.messages]).toEqual([[["pirate", "project"]], []]);
 });
 
-test("refuses a subcommand word as a new name, offering nothing", async () => {
-  const { sut, creator, output } = makeSUT();
-  creator.asks = true;
-
-  await sut.run({ words: ["eval"], scope: undefined, usage: [] });
-
-  expect([creator.created, output.messages]).toEqual([[], [{ reserved: "eval" }]]);
-});
-
 function makeSUT() {
   const chooser = new PersonalityChooserSpy();
   const output = new ChooseOutputSpy();
