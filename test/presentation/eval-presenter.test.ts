@@ -4,7 +4,7 @@ import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 import { DocumentViewSpy } from "../helpers/document-view-spy.ts";
 import { MessageViewSpy } from "../helpers/message-view-spy.ts";
 
-test("reports the eval as a document: the model, a different judge, the review, a table of the replies and the averages", () => {
+test("reports the eval as a document: the model, a different judge, the review, a table of the replies, the averages, then each reply in a fold", () => {
   const { sut, documents } = makeSUT();
 
   sut.report({
@@ -46,6 +46,14 @@ test("reports the eval as a document: the model, a different judge, the review, 
         "| How do I rename a branch? | 11 | 5 | Exactly right. |",
       ].join("\n"),
       "Average: 21 words, score 4.5 of 5.",
+      "<details><summary>What is a closure?</summary>",
+      "A function that keeps its scope.",
+      "Judge: 4 of 5. Short | plain.",
+      "</details>",
+      "<details><summary>How do I rename a branch?</summary>",
+      "```sh\ngit branch -m new-name\n```",
+      "Judge: 5 of 5. Exactly right.",
+      "</details>",
     ].join("\n\n"),
   ]);
 });
@@ -93,7 +101,9 @@ test("averages only the words when no reply has a score", () => {
     stopped: "cancelled",
   });
 
-  expect(documents.documents[0]).toEndWith("| What is a closure? | 30 | - |  |\n\nAverage: 30 words, no score.");
+  expect(documents.documents[0]).toEndWith(
+    "Average: 30 words, no score.\n\n<details><summary>What is a closure?</summary>\n\nA function that keeps its scope.\n\nJudge: no score.\n\n</details>",
+  );
 });
 
 test("tells how many calls the eval makes to which model before it starts, and how to stop it", () => {

@@ -59,7 +59,7 @@ function documentOf({ name, model, judge, review, replies, stopped }: EvalResult
           review.findings,
         ]
       : ["The review did not finish."]),
-    ...(replies.length > 0 ? ["## Replies", tableOf(replies), averagesOf(replies)] : []),
+    ...(replies.length > 0 ? ["## Replies", tableOf(replies), averagesOf(replies), ...replies.map(foldOf)] : []),
   ].join("\n\n");
 }
 
@@ -84,4 +84,14 @@ function cell(text: string): string {
 
 function callsTo(count: number, model: string): string {
   return `${count} ${count === 1 ? "call" : "calls"} to ${model}`;
+}
+
+function foldOf({ prompt, reply, score, reason }: ScoredReply): string {
+  const verdict = score === undefined ? "no score" : `${score} of 5`;
+  return [
+    `<details><summary>${prompt.replaceAll("\n", " ")}</summary>`,
+    reply,
+    `Judge: ${verdict}.${reason ? ` ${reason}` : ""}`,
+    "</details>",
+  ].join("\n\n");
 }
