@@ -63,6 +63,16 @@ test("redraws the chip with the label that fits as soon as the room has laid out
   expect(omp.status).toBe("<success>p: terse</success>");
 });
 
+test("offers the room nothing, and stays hidden when it lays out the status line, once hidden", () => {
+  const { sut, omp, room } = makeSUT();
+  sut.show({ labels: LABELS, color: "accent" });
+
+  sut.hide();
+  room.layOut([false, true, true]);
+
+  expect([omp.status, room.offeredChips()]).toEqual([undefined, undefined]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();

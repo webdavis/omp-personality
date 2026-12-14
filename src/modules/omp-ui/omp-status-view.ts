@@ -52,6 +52,8 @@ export class OmpStatusView implements StatusView {
   }
 
   hide(): void {
+    this.chip = undefined;
+    this.offered = undefined;
     this.context.current().ui.setStatus(KEY, undefined);
   }
 }
