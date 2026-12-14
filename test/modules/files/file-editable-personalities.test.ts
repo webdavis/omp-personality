@@ -57,6 +57,16 @@ test("reports a shipped personality it cannot copy to the user's folder, giving 
   ]);
 });
 
+test("leaves no half copy in the user's folder when the copy fails", async () => {
+  files = new HalfWritingMemoryFiles();
+  const { sut } = makeSUT();
+  files.texts.set("/package/terse.md", "Short replies.\n");
+
+  await sut.editablePath({ name: "terse", description: undefined, place: "shipped", path: "/package/terse.md" });
+
+  expect(files.texts.has("/home/personalities/terse.md")).toBe(false);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileEditablePersonalities(

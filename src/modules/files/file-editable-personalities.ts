@@ -28,6 +28,7 @@ export class FileEditablePersonalities implements EditablePersonalities {
     } catch (error) {
       const { code, message } = error as NodeJS.ErrnoException;
       this.reporter.report({ kind: "uncopied personality", path: listed.path, reason: code ?? message });
+      await this.writes.remove(copy).catch(() => {});
       return undefined;
     }
   }
