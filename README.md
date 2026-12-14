@@ -1,256 +1,242 @@
 # omp-personality
 
-omp-personality is an [omp](https://github.com/can1357/oh-my-pi) extension. With this extension, you can keep many
-personalities for the agent, and you can change from one personality to a different personality during a session.
+omp-personality is an extension for [omp](https://github.com/can1357/oh-my-pi). With this extension, you can keep many
+personalities for the agent. You can change the personality during a session.
 
-omp gives instructions to the agent. One part of these instructions tells the agent how to speak to you, and this part
-is the personality. omp has three personalities, and you can select one in the omp settings. With this extension, you
-can write your personalities as Markdown files. You can also use a command to replace the personality that the agent
-uses.
-
-## Features
-
-| Feature                        | Description                                                                                                                            |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Change the personality         | `/personality terse` changes how the agent speaks to you. The change starts with your next message                                     |
-| Select from a list             | `/personality` without a name shows a list of the personalities and their descriptions. You select one from this list                  |
-| Show and edit                  | `/personality show` shows the personality that the agent uses. `/personality edit terse` opens that personality in your editor         |
-| Tab completion                 | Tab completes the names, commands and options that you type after `/personality`                                                       |
-| Off and on                     | `/personality off` makes the agent use the omp personality again. `/personality on` cancels the `off`                                  |
-| A personality for each session | When you continue a session, the agent uses the personality that you selected in that session                                          |
-| Defaults that you save         | `--save` keeps a personality for all your sessions. `--project` keeps a personality for all persons who work on a project              |
-| Your personalities             | Write a Markdown file for each personality that you want                                                                               |
-| Personalities for a project    | Put personalities in the `.omp/personalities` folder of a project, and commit them with the code                                       |
-| Four included personalities    | `default`, `friendly` and `pragmatic` are the omp personalities. `terse` gives short replies                                           |
-| Status line                    | The status line at the bottom of the screen shows the personality that the agent uses. If the space is small, the name becomes shorter |
-| Reminders                      | A personality can send one short line to the agent with each message. This line helps the agent to obey the personality                |
-| Personality for a model        | A personality can give the names of the models that it is for. The agent uses that personality when omp uses one of these models       |
-| Reply length                   | The status line shows the average number of words in the last replies of the agent                                                     |
+omp gives instructions to the agent. One part of these instructions tells the agent how to write replies to you. This
+part is the personality. This extension replaces that part with a personality that you select.
 
 ## Install
 
-```bash
-omp plugin install npm:@webdavis/omp-personality
-```
+1. Do this command:
 
-> [!NOTE]
-> After you install the extension, start omp again.
+   ```bash
+   omp plugin install npm:@webdavis/omp-personality
+   ```
 
-## Operation
+2. Start omp again.
 
-| Command                         | Result                                                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `/personality`                  | You select a personality from a list. The list shows the personalities, their descriptions and the omp personality |
-| `/personality <name>`           | The agent uses that personality until the end of this session                                                      |
-| `/personality off`              | The agent uses the omp personality until the end of this session                                                   |
-| `/personality on`               | The agent uses the personality that it used before `off`                                                           |
-| `/personality <name> --save`    | The agent uses that personality immediately. That personality also becomes your default in all projects            |
-| `/personality <name> --project` | The agent uses that personality immediately. That personality also becomes the default of this project             |
-| `/personality off --save`       | The agent uses the omp personality. The command also removes your default                                          |
-| `/personality off --project`    | The agent uses the omp personality. The command also removes the default of this project                           |
-| `/personality show`             | The command shows the name, the file and the text of the personality that the agent uses                           |
-| `/personality edit <name>`      | The command opens the file of that personality in your editor                                                      |
+## Personalities
 
-A change starts with your next message. If you type a name that the extension does not know, the extension shows the
-names that it knows. Then it does not change the personality. To complete a name, a command such as `show`, or the
-`--save` and `--project` options, press Tab after `/personality `.
+A personality is a Markdown file. The name of the file is the name of the personality. For example, `terse.md` is the
+personality `terse`. A name contains only lowercase letters, digits, and hyphens. The first character of a name is a
+letter or a digit. A name cannot be `off`, `on`, `show`, `edit`, or `eval`, because these are the names of commands. The
+extension does not use a file with one of these names, and tells you why.
 
-A personality can have the same name as one of the commands `off`, `on`, `show` or `edit`. To use this personality, put
-its name in quotation marks. For example, `/personality "show"` uses the personality with the name `show`.
-`/personality "show" --save` uses this personality and also saves it as your default. Tab completion adds the quotation
-marks for you. In the list that `/personality` opens, quotation marks are not necessary.
+The agent reads the text of the file as its personality. Before the agent reads the text, the extension removes the
+HTML comments (`<!-- ... -->`). Thus, you can write notes in a personality, and these notes do not use tokens.
 
-`/personality edit` opens the editor that `$VISUAL` or `$EDITOR` gives. If the personality is in a project folder or in
-your folder, the editor opens that file. If the personality is one of the included personalities, the extension first
-copies it to your folder. Then you change your copy, and the agent uses your copy from that time. If your folder has a
-copy before you edit, the editor opens that copy.
+The top of the file can contain these fields:
 
-Your changes start with your next message. If the file has errors after your changes, the extension tells you about the
-errors when the editor closes.
+| Field         | Function                                                                           |
+| ------------- | ---------------------------------------------------------------------------------- |
+| `reminder`    | One line that the agent gets with each message that you send. It must be one line. |
+| `description` | A short text that the list of `/personality` shows.                                |
+| `models`      | A list of the models that the personality is for. Refer to [Models](#models).      |
 
-Only the main agent gets the personality. Subagents continue to use the omp personality.
-
-The session records your selection. You can continue the session, make a branch of it, or move to a different point in
-its tree. Then the agent uses the personality that you selected at that point.
-
-### Write a personality
-
-A personality is a Markdown file. The name of the personality is the name of the file. For example, `terse.md` is the
-personality `terse`. The agent reads all the text in the file as its personality:
-
-```markdown
-Pragmatic, direct senior engineer.
-
-# Tone
-
-- Lead with the answer.
-- Keep replies short.
-```
-
-To use a name that is not the file name, add a `name` to the top of the file. To show a short description in the list
-that `/personality` opens, add a `description`:
+This is an example:
 
 ```markdown
 ---
-name: terse
+reminder: Keep replies short, 1-3 sentences or at most 3 bullets, unless the user asks for detail.
 description: Pragmatic, with replies kept short
 ---
 
 Pragmatic, direct senior engineer.
+
+## Length
+
+<!-- How long replies are, and when to go longer. -->
+
+Keep replies short.
 ```
 
-### Reminders
+The extension puts the personality in the instructions of each request to the model. In a long session, the agent does
+not always obey the personality. The reminder helps the agent obey it, but it cannot make sure that the agent obeys. The
+extension sends the reminder only to the agent. The chat does not show the reminder.
 
-The agent reads its personality one time, at the top of its instructions. In a long session, the personality is far from
-the newest messages. Thus, the agent does not always obey the personality. For example, the replies slowly become longer
-when the personality tells the agent to keep them short.
+Only the primary agent gets the personality and the reminder. The subagents use the omp personality.
 
-A reminder prevents this problem. A reminder is one line that the agent gets with each message that you send. Thus, the
-most important instruction of the personality is always near your words. Add the reminder to the top of the file of the
-personality:
+### Folders
+
+| Folder                                                                             | For                                                                    |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `<project>/.omp/personalities/`                                                    | All persons who work on the project. Commit this folder with the code. |
+| `personalities/` in the agent folder of omp, usually `~/.omp/agent/personalities/` | You, in all projects.                                                  |
+| In the extension                                                                   | `terse`, which gives short replies.                                    |
+
+Two folders can contain a personality with the same name. Then the extension uses the personality in the project
+folder before the personality in your folder. It uses the personality in your folder before the personality in the
+extension.
+
+### Models
+
+A personality can give the models that it is for. When omp uses one of these models, the agent uses that personality.
+You do not select it. Write the models below `models`:
 
 ```markdown
 ---
-reminder: Keep replies short, 1-3 sentences or at most 3 bullets, unless the owner asks for detail.
----
-
-Pragmatic, direct senior engineer.
-```
-
-The extension sends the reminder only to the agent. You do not see the reminder in the chat. As with the personality,
-only the main agent gets the reminder.
-
-A reminder must be on one line. If it is not on one line, the extension ignores the file. The included `terse`
-personality has a reminder. To stop the reminders, set `reminders` to `false`.
-
-### Personalities for specified models
-
-A personality can give the names of the models that it is for. When omp uses one of these models, the agent uses that
-personality. It is not necessary to select it. Write the models below `models` at the top of the file:
-
-```markdown
----
-description: Short replies for Claude and GPT-5
 models:
   - anthropic/claude-*
   - "*gpt-5*"
 ---
-
-Pragmatic, direct senior engineer.
 ```
 
-The name of a model is its provider, a slash and its ID, as omp gives it. Examples are `anthropic/claude-opus-4-5` and
-`openai/gpt-5`. A `*` agrees with all sequences of characters, and these characters can include the slash. Thus,
-`*gpt-5*` agrees with `openai/gpt-5` and with `openai/gpt-5-mini`. Put quotation marks around a name that starts with
-`*`. If `models` is not a list of names, the extension ignores the file.
+The name of a model is its provider, a slash, and its ID. Examples are `anthropic/claude-opus-4-5` and `openai/gpt-5`. A
+`*` agrees with all characters, also with the slash. Put quotation marks around a name that starts with `*`.
 
-When you use `/model` to change the model, the personality for the new model starts with your next message. Two
-personalities in the same folder can agree with the model. Then the extension sorts the names of the two personalities
-and uses the first one. The included personalities do not give the names of models. Thus, this function occurs only with
-the personalities that you write.
+Only the personalities in the project folder and in your folder can give models. Two personalities in one folder can
+agree with the model. Then the extension uses the personality with the name that is first in the alphabet.
 
-### Personality folders
+## Commands
 
-| Folder                          | Who it is for                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------- |
-| `<project>/.omp/personalities/` | All persons who work on the project. Commit this folder with the code           |
-| `~/.omp/agent/personalities/`   | You, in all projects                                                            |
-| In the extension                | The four included personalities: `default`, `friendly`, `pragmatic` and `terse` |
+| Command                         | Result                                                                                       |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| `/personality`                  | Opens a list of the personalities. You select one for this session, or the omp personality.  |
+| `/personality <name>`           | The agent uses that personality in this session.                                             |
+| `/personality <name> --project` | Saves that personality for this project.                                                     |
+| `/personality <name> --user`    | Saves that personality for you, in all projects.                                             |
+| `/personality off`              | The agent uses the omp personality in this session.                                          |
+| `/personality off --project`    | Removes the personality that you saved for this project.                                     |
+| `/personality off --user`       | Removes the personality that you saved for you.                                              |
+| `/personality on`               | The agent uses the personality that it used before `off`.                                    |
+| `/personality show`             | Shows the name, the file, and the text of the personality that the agent uses.               |
+| `/personality edit <name>`      | Opens the file of that personality in your editor.                                           |
+| `/personality eval <name>`      | Gives a score to that personality. Refer to [Examine a personality](#examine-a-personality). |
 
-Two folders can have a personality with the same name. Then the agent uses the personality from the project folder
-before the personality from your folder. It uses the personality from your folder before the included personality. If
-you use an omp profile, your folder is the agent folder of that profile, not `~/.omp/agent`.
+A change starts with your next message. To complete a name, a command, or an option, push Tab after `/personality `.
 
-### Which personality is used
+If omp has no screen, `/personality` does not open the list. It shows the personality in use, the names, and the
+commands.
+
+`off --project` and `off --user` only remove the personality that you saved. Then a different personality can apply,
+for example the personality that you saved for you. To use the omp personality in this session, use `/personality off`.
+
+### Edit a personality
+
+`/personality edit <name>` opens the editor that `$VISUAL` or `$EDITOR` gives. If the personality is in the extension,
+the extension first copies the personality to your folder. Then the editor opens your copy. If your folder contains a
+copy, the editor opens that copy.
+
+When the editor closes, the extension examines the file. If the file has an error, the extension tells you the error.
+
+### Examine a personality
+
+`/personality eval <name>` sends the personality to the model that omp uses. Then the extension shows a report. The
+report does not go to the agent. The extension does these steps, one model call at a time:
+
+1. The model reads the instructions and the reminder. It finds rules that do not agree, rules that are not clear, and
+   rules that are not in the reminder.
+2. The model replies to 5 test prompts with the personality, as the agent does. The test prompts are in
+   `evals/prompts.json`.
+3. For each reply, the model gives a score from 1 to 5 and the cause of that score.
+
+The report shows the problems that the model found, the number of words and the score of each reply, and the averages.
+Below these items, the report has a section for each test prompt. Each section shows the prompt, the full reply, and
+the cause of the score.
+
+`--limit <n>` sets the number of test prompts, from 1 to 8. Before the first call, the extension tells you the number of
+calls. To stop the calls, push Esc. The report then shows the steps that are completed.
+
+### Make a new personality
+
+1. Enter `/personality <name>`, with a name that is not the name of a personality. The extension shows a question.
+2. To make the personality, select yes. The extension writes a template to your folder. The editor opens the template.
+3. Write the personality in the template.
+4. Close the editor.
+
+With `--project`, the extension writes the template to the project folder. If a file with that name is already there,
+the extension does not write over it. It tells you, and there are no other changes. When the editor closes, these
+results are possible:
+
+| File                                                | Result                                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Empty, or the same as the template                  | The extension removes the file. There are no other changes.                                 |
+| Correct, and the editor closed without an error     | The agent uses the new personality, for the session, the project, or for you.               |
+| Changed, but the editor closed with an error        | The extension keeps the file. The agent does not use it. The extension tells you the error. |
+| Has an error, or the extension cannot read the file | The extension keeps the file and tells you the error. There are no other changes.           |
+
+If omp has no screen, the extension does not show the question. It tells you the names of the personalities.
+
+### The `selected` file
+
+`--project` and `--user` write the name of the personality to a file with the name `selected`. This file is in the
+personalities folder of the project, or in your personalities folder. The file has one line: the name. You can also
+write this file. `off --project` and `off --user` remove the file.
+
+### Which personality the agent uses
 
 The agent uses the first item in this list that gives a personality:
 
-1. The personality that you selected in this session with `/personality <name>`, or `off`
-2. A personality in the project folder with `models` that agree with the model that omp uses
-3. The default of this project, which you save with `--project`
-4. A personality in your folder with `models` that agree with the model that omp uses
-5. Your default, which you save with `--save`
+1. The personality that you selected in this session, or `off`.
+2. A personality in the project folder that has `models` that agree with the model in use.
+3. The personality that you saved for this project.
+4. A personality in your folder that has `models` that agree with the model in use.
+5. The personality that you saved for you.
 6. The omp personality.
 
-The status line and `/personality show` always show the personality that this list gives.
+The session records your selection. When you continue a session, the agent uses the personality that you selected in
+that session.
 
-### Status line
+## Status chip
 
-When the agent uses a personality, the omp status line at the bottom of the screen shows its name. After the name, it
-shows the average length of the last replies of the agent, in words. If the status line does not have sufficient space,
-it first removes the reply length. Then the name becomes shorter:
+The status line of omp shows a chip with the personality in use. After the name, the chip shows the average length, in
+words, of the last `replyLengthOver` replies of the agent. If there are fewer replies, the average is of the replies
+that there are. If the status line does not have sufficient space, the chip becomes shorter:
 
-| Text on the status line    | Condition                                |
-| -------------------------- | ---------------------------------------- |
-| `personality: terse · 42w` | There is space for all the text          |
-| `personality: terse`       | There is space for the full label only   |
-| `p: terse`                 | There is space for the name only         |
-| `p: t`                     | There is space for the first letter only |
+| Chip                       | Condition                            |
+| -------------------------- | ------------------------------------ |
+| `personality: terse · 42w` | There is space for all the text.     |
+| `personality: terse`       | There is space for the label.        |
+| `p: terse`                 | There is space for the name.         |
+| `p: t`                     | There is space for the first letter. |
 
-When the agent does not use a personality, the status line shows only the reply length, for example `42w`. Thus, you can
-compare the length of replies with a personality and without a personality. If the agent did not give a reply, or if
-`showReplyLength` is `false`, the status line does not show text. If there is not sufficient space for `p: t`, omp does
-not show the text.
+When the agent uses the omp personality, the chip shows only the reply length, for example `42w`. The reply length
+counts the words of the replies of the primary agent. It does not count fenced code blocks, thinking, subagents, or
+replies that stopped because of an error or because you stopped them.
 
-The reply length counts the words in the text of the reply that the main agent gives at the end of its work. It does not
-count the code in fenced code blocks, the thinking of the agent, or the replies of subagents. The reply length is the
-average of the last 5 replies, as a whole number of words. `replyLengthOver` changes the number of replies.
+### Settings
 
-## Settings
+| Setting           | Function                                                                                                | Default  |
+| ----------------- | ------------------------------------------------------------------------------------------------------- | -------- |
+| `showStatus`      | `true` shows the chip. `false` removes the chip.                                                        | `true`   |
+| `statusColor`     | The color of the chip, from the omp theme, for example `accent` or `success`.                           | `accent` |
+| `showReplyLength` | `true` shows the reply length on the chip. `false` removes the reply length from the chip.              | `true`   |
+| `replyLengthOver` | The number of replies for the average reply length. An integer that is more than 0.                     | `5`      |
+| `evalJudgeModel`  | The model, as `provider/id`, that examines the personality and gives the scores in `/personality eval`. | None     |
 
-| Setting           | Function                                                                                                      | Default  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- | -------- |
-| `default`         | The personality that the agent uses when you did not select a personality in the session                      | none     |
-| `showStatus`      | `true` shows the personality on the status line. `false` does not show it                                     | `true`   |
-| `statusColor`     | The color of the status line, from the omp theme. Examples are `accent`, `success` and `warning`              | `accent` |
-| `reminders`       | `true` sends the reminder of the personality to the agent with each message. `false` stops it                 | `true`   |
-| `showReplyLength` | `true` shows the average length of the last replies of the agent on the status line. `false` does not show it | `true`   |
-| `replyLengthOver` | The number of the last replies of the agent that the reply length uses. It must be a whole number more than 0 | `5`      |
+If you do not set `evalJudgeModel`, the model in use examines the personality and gives the scores. The replies to the
+test prompts always come from the model in use. If omp does not know the `evalJudgeModel` model, the eval does not
+start, and the extension tells you. The extension reads `evalJudgeModel` only from your settings. It ignores the
+`evalJudgeModel` setting of a project.
 
-You can save a setting in two locations:
+To change a setting, use the omp plugin settings. For example:
 
-| Location                              | Who it is for                                         | How to set it                                                   |
-| ------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
-| The omp plugin settings               | You, in all projects                                  | `omp plugin config set @webdavis/omp-personality default terse` |
-| `<project>/.omp/omp-personality.json` | All persons who work on the project. Commit this file | Edit the file, or use `--project`                               |
-
-This is an example of the project file:
-
-```json
-{
-  "default": "terse",
-  "showStatus": false
-}
+```bash
+omp plugin config set @webdavis/omp-personality statusColor success
 ```
 
-A value in the project file is more important than the same setting in the omp plugin settings. If a setting is not in
-one of these two locations, the extension uses its default. If a value is not correct, the extension does not use it.
-When the session starts, the extension tells you which file has the value. If `statusColor` gives a color that the omp
-theme does not have, the status line uses `accent`. The extension also tells you about this color.
+If a value is not correct, the extension uses the default. If the theme does not have the color, the chip uses
+`accent`, and the extension tells you.
 
-## Limits
+## Warnings
 
-- The extension operates only with omp 19.4 or a newer version.
-- The extension finds the personality in the omp instructions from its `# Personality` heading. If the omp `personality`
-  setting is `none`, the instructions do not have this part. Then the extension cannot replace the personality. Each
-  week, a CI test uses the newest omp version to find a change in omp that moves this heading.
+If the extension cannot use a file or a folder, it tells you one time in each session. Then it continues without that
+item. When a session starts, or when omp changes to a different session, you see the warnings again.
 
-If the extension cannot use an item, it gives you a warning one time in each session. Then the extension continues
-without that item:
+The extension finds the personality in the omp instructions from its `# Personality` heading. If the omp `personality`
+setting is `none`, this heading is not there. Then the extension cannot replace the personality. It tells you how to
+correct the setting.
 
-| Problem                                                                                                                             | Result                                                                                                                                                              |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The extension cannot read a folder of personalities                                                                                 | The extension ignores the personalities in that folder, but it reads the other folders. The warning gives the name of the folder                                    |
-| The extension cannot read the file of a personality                                                                                 | The extension ignores the file. If a different folder has a personality with the same name, the extension uses that personality                                     |
-| The file of a personality has a top part that is not correct, or a `description`, `reminder` or `models` that is not correct        | The extension ignores the file, and it can use a personality with the same name from a different folder. The warning gives the name of the file and the error in it |
-| Your default or the default of the project gives a personality that the extension cannot find                                       | The extension ignores that default. It uses the next item in [Which personality is used](#which-personality-is-used)                                                |
-| A setting has a value that is not correct                                                                                           | The default of that setting                                                                                                                                         |
-| `statusColor` gives a color that the omp theme does not have                                                                        | `accent`                                                                                                                                                            |
-| The omp instructions do not have a personality that the extension can replace. For example, the omp `personality` setting is `none` | The omp instructions, with no change. The warning tells you how to correct the omp `personality` setting                                                            |
+The tests of the extension use omp 19.6.1 and the newest omp version.
 
-The extension starts a new session when you continue a session, make a branch of a session, or change to a different
-session. Thus, you see its warnings again. When you move to a different point in the tree of the same session, you do
-not see the warnings again.
+## Changes from 0.1
+
+- The extension does not read the `default` setting or `.omp/omp-personality.json`. To save your personality again, do
+  `/personality <name> --user` or `/personality <name> --project` one time.
+- There is no `--save` option. Use `--user`.
+- The extension contains only `terse`. It does not contain `default`, `friendly`, or `pragmatic`.
+- The extension always sends the reminder. There is no `reminders` setting.
 
 ## Work on the extension
 
@@ -262,41 +248,41 @@ After you clone the repository, do this command one time:
 bun run setup
 ```
 
-This command installs the dependencies. It also uses Homebrew to install the linters for the GitHub Actions workflows
-and for the shell scripts. If it is necessary, it also does the authentication with GitHub. Thus, zizmor can use the
-GitHub API, as CI does.
+This command installs the dependencies. It uses Homebrew to install the linters for the workflows and the shell
+scripts. If GitHub does not know you, the command also does `gh auth login`.
 
 ### Commands
 
 ```bash
-bun run test               # runs the unit and integration tests, which load nothing from omp
-bun run test:omp           # runs the contract tests, which load omp, with the settings saved in test/fixtures
-bun run load:check         # loads the extension, packed as npm publishes it, in the compiled omp program on your PATH
-bun run typechecker        # runs the TypeScript type-checker on src/ and test/
+bun run test               # runs the tests in test, except test/omp, in memory
+bun run test:omp           # runs the contract tests in test/omp, which load omp
+bun run load:check         # loads the packed extension in the compiled omp on your PATH
+bun run typechecker        # runs the TypeScript type-checker on each module project
 bun run format             # formats the files with Prettier
 bun run format:check       # checks the format and changes no file
-bun run verify             # runs the CI checks: the tests, the type-checker and the format check
+bun run verify             # runs the tests, the type-checker and the format check
 bun run workflows:check    # runs actionlint and zizmor on the GitHub Actions workflows
 bun run scripts:check      # runs shellcheck and shfmt on the shell scripts
 ```
+
+CI does `verify`, `test:omp`, `load:check`, and `scripts:check` on each pull request. Each week, CI also does
+`typechecker`, `test:omp`, and `load:check` with the newest omp version.
 
 ## Versions
 
 Each merge to `main` publishes a new version to npm. To see the changes in each version, refer to
 [Releases](https://github.com/webdavis/omp-personality/releases).
 
-For automatic version numbers, each `git` commit must obey the
-[Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) style. Thus, write the subject line of each `git`
-commit in one of these formats:
+Each `git` commit must obey the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) style. Write the
+subject line in one of these formats:
 
 - `type: summary`
 - `type(scope): summary`
 
-The type of the commit sets the next version number. This table shows each commit type and the version number that it
-increases:
+The type of the commit sets the next version number:
 
-| Commit            | Type                                                                                                  | Increases        | Example            |
-| ----------------- | ----------------------------------------------------------------------------------------------------- | ---------------- | ------------------ |
-| A breaking change | A type with `!` after it, for example `feat!`, or a `BREAKING CHANGE:` line in the body of the commit | The major number | `1.4.2` to `2.0.0` |
-| A new feature     | `feat`                                                                                                | The minor number | `1.4.2` to `1.5.0` |
-| All other changes | `fix`, `perf`, `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`                            | The patch number | `1.4.2` to `1.4.3` |
+| Commit            | Type                                                                                    | Increases         | Example            |
+| ----------------- | --------------------------------------------------------------------------------------- | ----------------- | ------------------ |
+| A breaking change | A type with `!` after it, for example `feat!`, or a `BREAKING CHANGE:` line in the body | The first number  | `1.4.2` to `2.0.0` |
+| A new feature     | `feat`                                                                                  | The second number | `1.4.2` to `1.5.0` |
+| All other changes | `fix`, `perf`, `refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`              | The third number  | `1.4.2` to `1.4.3` |
