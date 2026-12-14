@@ -41,6 +41,19 @@ test("counts only the reply's text, leaving out the agent's thinking and tool ca
   expect(meter.replies).toEqual(["Renaming it.\nDone."]);
 });
 
+test("counts no subagent's reply", async () => {
+  const { omp, meter } = makeSUT();
+  omp.agentKind = "sub";
+
+  await omp.emit("agent_end", { messages: [aReply("Renamed notes.md.")] });
+
+  expect(meter.replies).toEqual([]);
+});
+
+function aReply(text: string) {
+  return { role: "assistant", content: [{ type: "text", text }] };
+}
+
 function makeSUT() {
   const omp = new OmpFake();
   const meter = new ReplyCountSpy();

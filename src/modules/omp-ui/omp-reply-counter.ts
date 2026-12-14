@@ -11,7 +11,8 @@ export class OmpReplyCounter {
   ) {}
 
   register(omp: Pick<ExtensionAPI, "on">): void {
-    omp.on("agent_end", ({ messages }) => {
+    omp.on("agent_end", ({ messages }, ctx) => {
+      if (ctx.agent.kind !== "main") return;
       const reply = messages.findLast((message) => message.role === "assistant");
       this.meter.count(reply!.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n"));
     });
