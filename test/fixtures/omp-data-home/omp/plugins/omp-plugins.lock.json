@@ -1,1 +1,1 @@
-{ "plugins": {}, "settings": { "@webdavis/omp-personality": { "default": "friendly" } } }
+{ "plugins": {}, "settings": { "@webdavis/omp-personality": { "showStatus": false, "statusColor": "success" } } }

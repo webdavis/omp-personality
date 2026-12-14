@@ -23,50 +23,46 @@
   "type": "module",
   "files": [
     "src",
-    "personalities"
+    "personalities",
+    "evals"
   ],
   "omp": {
     "extensions": [
-      "./src/personality.ts"
+      "./src/root/personality.ts"
     ],
     "settings": {
-      "default": {
-        "type": "string",
-        "description": "The personality to use when a session has not chosen one. /personality <name> --save sets it."
-      },
       "showStatus": {
         "type": "boolean",
         "default": true,
-        "description": "Show the active personality on the status line."
+        "description": "Show the personality in use, and the replies' average length, as a chip on omp's status line."
       },
       "statusColor": {
         "type": "string",
         "default": "accent",
-        "description": "The colour of omp's theme the status chip is drawn in, such as accent, success or warning."
-      },
-      "reminders": {
-        "type": "boolean",
-        "default": true,
-        "description": "Send the active personality's reminder to the agent with each message."
+        "description": "The colour of omp's theme to draw the status chip in, such as accent, success or warning. An unknown colour draws in accent, with a warning."
       },
       "showReplyLength": {
         "type": "boolean",
         "default": true,
-        "description": "Show the average length of the agent's recent replies on the status line."
+        "description": "Show the average length in words of the agent's recent replies on the status chip."
       },
       "replyLengthOver": {
         "type": "number",
         "default": 5,
         "min": 1,
         "step": 1,
-        "description": "How many of the agent's recent replies the reply length on the status line averages."
+        "description": "How many of the agent's recent replies the average length on the status chip covers."
+      },
+      "evalJudgeModel": {
+        "type": "string",
+        "description": "The model, as provider/id, that reviews a personality and scores its replies in /personality eval. When unset, the model in use judges. The replies always come from the model in use."
       }
     }
   },
   "scripts": {
     "setup": "bun install && brew install actionlint zizmor shellcheck shfmt && (gh auth status >/dev/null 2>&1 || gh auth login)",
-    "test": "bun test test/unit test/integration test/modules --timeout=50",
-    "typechecker": "tsc --noEmit && tsc -b tsconfig.modules.json",
+    "test": "bun test test --path-ignore-patterns='test/omp/**' --timeout=50",
+    "typechecker": "tsc -b tsconfig.modules.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:omp": "HOME=\"$(mktemp -d)\" bun test test/omp --pass-with-no-tests",
@@ -76,8 +72,9 @@
     "scripts:check": "shellcheck scripts/*.sh && shfmt -d -i 2 scripts/*.sh"
   },
   "devDependencies": {
-    "@oh-my-pi/pi-coding-agent": "19.4.11",
-    "@oh-my-pi/pi-tui": "19.4.11",
+    "@oh-my-pi/pi-ai": "19.6.1",
+    "@oh-my-pi/pi-coding-agent": "19.6.1",
+    "@oh-my-pi/pi-tui": "19.6.1",
     "@types/bun": "^1.4.5",
     "prettier": "^3.10.1",
     "typescript": "^7.0.2"
