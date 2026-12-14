@@ -20,6 +20,18 @@ test("sums up the personality in use, every personality's name and the usage", (
   ]);
 });
 
+test("sums up omp's own personality as the one in use when none is selected", () => {
+  const { sut, view } = makeSUT();
+
+  sut.summarize({ inUse: undefined, names: ["terse"], usage: USAGE });
+
+  expect(view.messages).toEqual([
+    {
+      info: "omp-personality: omp's own personality is in use. Personalities: terse. Usage: /personality, /personality show.",
+    },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new SummaryPresenter(view);
