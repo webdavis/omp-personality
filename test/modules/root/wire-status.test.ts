@@ -31,6 +31,20 @@ test("the status chip shows the personality in use, and goes once omp's own appl
   expect([chosen, omp.status]).toEqual(["<accent>personality: terse</accent>", undefined]);
 });
 
+test("the status chip adds the average words of the main agent's last replies", async () => {
+  const omp = await aSession();
+  await omp.runCommand("personality", "terse");
+
+  await omp.emit("agent_end", { messages: [aReply("Renamed it.")] });
+  await omp.emit("agent_end", { messages: [aReply("Renamed notes.md to todo.md here.")] });
+
+  expect(omp.status).toBe("<accent>personality: terse · 4w</accent>");
+});
+
+function aReply(text: string) {
+  return { role: "assistant", content: [{ type: "text", text }] };
+}
+
 async function aSession(): Promise<OmpFake> {
   const omp = new OmpFake();
   wirePersonality(omp as never, {
