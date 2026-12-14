@@ -1,6 +1,6 @@
 import type { UiNode } from "@oh-my-pi/pi-tui/node";
 import type { Block, PaintContext, Painter } from "@oh-my-pi/pi-tui/term/paint";
-import type { PainterRegistry } from "../../src/status/omp-status-line-room.ts";
+import type { PainterRegistry } from "../../src/omp-ui/painter-registry.ts";
 
 interface FakeProps {
   role: string;
