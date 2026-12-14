@@ -40,14 +40,9 @@ export function wirePersonality(
     new SummarySubcommand(selector, listing, new SummaryPresenter(messages)),
     new ShowSubcommand(selector, new ShowPresenter(messages)),
   ];
-  const fallback = new UsageFallback(listing, new CommandProblemPresenter(messages));
+  const commandProblems = new CommandProblemPresenter(messages);
+  const fallback = new UsageFallback(listing, commandProblems);
   const hints = new CommandHints();
-  const command = new PersonalityCommand(
-    subcommands,
-    fallback,
-    new CommandLine(),
-    hints,
-    new CommandProblemPresenter(messages),
-  );
+  const command = new PersonalityCommand(subcommands, fallback, new CommandLine(), hints, commandProblems);
   new OmpPersonalityCommand(context, command, hints).register(omp);
 }
