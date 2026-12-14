@@ -35,7 +35,7 @@ test("/personality alone sums up the personality in use, every personality's nam
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show, /personality <name>.",
+      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show, /personality <name> [--project | --user].",
       type: "info",
     },
   ]);
@@ -48,7 +48,7 @@ test("/personality --project warns that it takes no scope flag, with the usage",
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show, /personality <name>.",
+      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show, /personality <name> [--project | --user].",
       type: "warning",
     },
   ]);
@@ -103,19 +103,6 @@ test("/personality -- completes the scope flags", async () => {
   expect(completions).toEqual([
     { value: "--project ", label: "--project", description: "This project's personality" },
     { value: "--user ", label: "--user", description: "Your personality in every project" },
-  ]);
-});
-
-test("/personality terse --project warns that choosing takes no scope flag, with the usage", async () => {
-  const { omp } = makeSUT();
-
-  await omp.runCommand("personality", "terse --project");
-
-  expect(omp.notifications).toEqual([
-    {
-      text: "omp-personality: /personality terse takes no --project. Usage: /personality, /personality show, /personality <name>.",
-      type: "warning",
-    },
   ]);
 });
 

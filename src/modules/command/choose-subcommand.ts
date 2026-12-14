@@ -6,7 +6,7 @@ import type { PersonalityListing } from "./personality-listing.ts";
 import type { SubcommandInput } from "./subcommand-input.ts";
 
 export class ChooseSubcommand implements Fallback {
-  readonly takesScope = false;
+  readonly takesScope = true;
 
   constructor(
     private readonly chooser: PersonalityChooser,
@@ -14,10 +14,10 @@ export class ChooseSubcommand implements Fallback {
     private readonly output: ChooseOutput,
   ) {}
 
-  async run({ words }: SubcommandInput): Promise<void> {
+  async run({ words, scope }: SubcommandInput): Promise<void> {
     const name = words.join(" ");
     const names = this.listing.list().map((listed) => listed.name);
-    if (names.includes(name) && (await this.chooser.choose(name))) return this.output.chosen(name);
+    if (names.includes(name) && (await this.chooser.choose(name, scope))) return this.output.chosen(name, scope);
     this.output.unknown(name, names);
   }
 

@@ -47,6 +47,14 @@ test("warns once for a name no listed personality has, without choosing it", asy
   expect([chooser.names, output.messages]).toEqual([[], [{ unknown: "Bad", names: ["friendly", "terse"] }]]);
 });
 
+test("saves the named personality for the scope it is given, and tells so", async () => {
+  const { sut, chooser, output } = makeSUT();
+
+  await sut.run({ words: ["terse"], scope: "project", usage: [] });
+
+  expect([chooser.scopes, output.messages]).toEqual([["project"], [{ chosen: "terse", scope: "project" }]]);
+});
+
 function makeSUT() {
   const chooser = new PersonalityChooserSpy();
   const output = new ChooseOutputSpy();
