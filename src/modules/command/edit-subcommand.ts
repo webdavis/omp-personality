@@ -27,7 +27,7 @@ export class EditSubcommand implements Subcommand {
       );
     const path = await this.files.editablePath(listed);
     if (path === undefined) return;
-    await this.editor.open(path);
+    if (!(await this.editor.open(path))) return;
     this.files.check(path);
     this.output.closed(name, path);
   }

@@ -36,6 +36,14 @@ test("opens no editor when the personality cannot be made editable", async () =>
   expect([editor.opened, output.messages]).toEqual([[], []]);
 });
 
+test("checks nothing and tells nothing more when the editor fails", async () => {
+  const { sut, files, output } = makeSUT(new EditablePersonalitiesSpy(), new EditorStub(false));
+
+  await sut.run({ words: ["terse"], scope: undefined, usage: [] });
+
+  expect([files.messages, output.messages]).toEqual([[{ editablePath: "terse" }], []]);
+});
+
 function makeSUT(files = new EditablePersonalitiesSpy(), editor = new EditorStub()) {
   const output = new EditOutputSpy();
   const sut = new EditSubcommand(new PersonalityListingStub([TERSE]), files, editor, output);
