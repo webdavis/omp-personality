@@ -1,0 +1,32 @@
+import { expect, test } from "bun:test";
+import type { OfferedChips } from "../../../src/modules/omp-ui/offered-chips.ts";
+import { OmpStatusLineRoom } from "../../../src/modules/omp-ui/omp-status-line-room.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { AfterPaintQueue } from "../helpers/after-paint-queue.ts";
+import { aPaintContext, aSegment, aStatusLine, StatusLinePaintersFake } from "../helpers/status-line-painters-fake.ts";
+
+const A_BRANCH = aSegment("omp.status.git", "feat/a-branch-name");
+
+test("reports which offered chips fit beside the other segments once omp has drawn its status line", () => {
+  const { painters, reports, afterPaint } = makeSUT({ shown: "p: terse", chips: ["x".repeat(20), "x".repeat(10)] });
+
+  painters.draw(aStatusLine([A_BRANCH, aSegment("omp.status.status", "p: terse")]), aPaintContext(30));
+  afterPaint.runAll();
+
+  expect(reports).toEqual([[false, true]]);
+});
+
+function makeSUT(offered: OfferedChips | undefined) {
+  const painters = new StatusLinePaintersFake();
+  const ompsPainter = painters.painterFor(aStatusLine([]));
+  const afterPaint = new AfterPaintQueue();
+  const sut = new OmpStatusLineRoom(painters, afterPaint);
+  const reports: (readonly boolean[])[] = [];
+  sut.watch(
+    () => offered,
+    (fits) => reports.push(fits),
+  );
+  trackForMemoryLeaks(sut, "OmpStatusLineRoom");
+  trackForMemoryLeaks(painters, "StatusLinePaintersFake");
+  return { sut, painters, ompsPainter, reports, afterPaint };
+}
