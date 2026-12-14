@@ -252,6 +252,23 @@ test("completes what the subcommand offers after its word, once", () => {
   expect(completions).toEqual([[{ label: "terse", hint: "Pragmatic" }], []]);
 });
 
+test("completes a subcommand's own options once its name is typed, and not again after them", () => {
+  const evaluate = new SubcommandSpy("eval");
+  evaluate.takesName = true;
+  evaluate.options = ["--limit <n>"];
+  const sut = new PersonalityCommand(
+    [evaluate],
+    new SubcommandSpy(""),
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
+
+  const completions = [sut.completions("eval terse --l"), sut.completions("eval terse --limit 3 ")];
+
+  expect(completions.map((each) => each.map(({ label }) => label))).toEqual([["--limit"], []]);
+});
+
 test("hints that a scope flag saves after a name and removes after off", () => {
   const sut = new PersonalityCommand(
     [new SubcommandSpy("off", true)],

@@ -46,9 +46,22 @@ export class PersonalityCommand {
         ...(scoped ? [] : this.flagCompletions(undefined)),
       ];
     const subcommand = this.subcommands.find((each) => each.word === word);
-    const offered = subcommand && rest.length === 0 ? (subcommand.completions?.() ?? []) : [];
+    const offered = !subcommand
+      ? []
+      : rest.length === 0
+        ? (subcommand.completions?.() ?? [])
+        : rest.length === 1 && subcommand.takesName
+          ? this.optionCompletions(subcommand)
+          : [];
     const takesScope = !scoped && (subcommand ?? this.fallback).takesScope;
     return [...offered, ...(takesScope ? this.flagCompletions(subcommand?.word) : [])];
+  }
+
+  private optionCompletions({ word, options = [] }: Subcommand): Completion[] {
+    return options.map((option) => {
+      const [flag = option] = option.split(" ");
+      return { label: flag, hint: this.hints.flagHint(word, flag) };
+    });
   }
 
   private flagCompletions(word: string | undefined): Completion[] {
