@@ -23,7 +23,7 @@ export class PersonalityCommand {
     if (flags.length > 1)
       return this.problems.report({ kind: "both scopes", flags: flags.map(({ flag }) => flag), usage });
     const [flag] = flags;
-    if (flag && subcommand && !subcommand.takesScope)
+    if (flag && !(subcommand ?? this.fallback).takesScope)
       return this.problems.report({ kind: "scope not taken", word, flag: flag.flag, usage });
     const scope = flag?.scope;
     if (!subcommand) return this.fallback.run({ words, scope, usage });

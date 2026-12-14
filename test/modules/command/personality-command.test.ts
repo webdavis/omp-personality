@@ -45,13 +45,13 @@ test("reports a scope flag on a subcommand that takes no scope, with the usage, 
   expect(problems.problems).toEqual([{ kind: "scope not taken", word: "", flag: "--project", usage: USAGE }]);
 });
 
-test("hands a scope flag after any other first word to the fallback", async () => {
+test("reports a scope flag after a first word the fallback takes, when the fallback takes no scope", async () => {
   const { sut, fallback, problems } = makeSUT();
 
-  await sut.run("nonsense --project");
+  await sut.run("terse --project");
 
-  expect(fallback.inputs).toEqual([{ words: ["nonsense"], scope: "project", usage: USAGE }]);
-  expect(problems.problems).toEqual([]);
+  expect(fallback.inputs).toEqual([]);
+  expect(problems.problems).toEqual([{ kind: "scope not taken", word: "terse", flag: "--project", usage: USAGE }]);
 });
 
 test("reports both scope flags on one line, with the usage, and runs nothing", async () => {

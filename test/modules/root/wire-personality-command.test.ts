@@ -105,14 +105,14 @@ test("/personality -- completes the scope flags", async () => {
   ]);
 });
 
-test("/personality nonsense --project warns that there is no such subcommand, with the usage", async () => {
+test("/personality terse --project warns that choosing takes no scope flag, with the usage", async () => {
   const { omp } = makeSUT();
 
-  await omp.runCommand("personality", "nonsense --project");
+  await omp.runCommand("personality", "terse --project");
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: there is no /personality nonsense. Usage: /personality, /personality show, /personality <name>.",
+      text: "omp-personality: /personality terse takes no --project. Usage: /personality, /personality show, /personality <name>.",
       type: "warning",
     },
   ]);
