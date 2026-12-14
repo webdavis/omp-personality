@@ -7,4 +7,5 @@ export type Problem =
   | { kind: "missing name"; name: string }
   | { kind: "unwritable file"; path: string; reason: string }
   | { kind: "unknown colour"; colour: string }
+  | { kind: "no editor" }
   | { kind: "uncopied personality"; path: string; reason: string };

@@ -93,6 +93,16 @@ test("warns that a shipped personality cannot be copied to the user's folder", (
   ]);
 });
 
+test("warns that no editor is set", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "no editor" });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: set $VISUAL or $EDITOR to the editor to open personalities in." },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);

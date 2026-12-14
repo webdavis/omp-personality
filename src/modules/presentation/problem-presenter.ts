@@ -28,6 +28,8 @@ function wordsOf(problem: Problem): string {
       return `statusColor ${problem.colour} is no colour in omp's theme, so the chip is drawn in accent.`;
     case "uncopied personality":
       return `${problem.path} cannot be copied to your folder, so the editor does not open: ${problem.reason}`;
+    case "no editor":
+      return "set $VISUAL or $EDITOR to the editor to open personalities in.";
     case "malformed file":
       return `${problem.path} is malformed, so it is skipped: ${problem.reason}`;
   }
