@@ -21,6 +21,23 @@ test("gives a personality in the user's or the project's folder as it is", async
   expect([path, [...files.texts.keys()]]).toEqual(["/home/terse.md", []]);
 });
 
+test("copies a shipped personality to the user's folder and gives the copy", async () => {
+  const { sut } = makeSUT();
+  files.texts.set("/package/terse.md", "Short replies.\n");
+
+  const path = await sut.editablePath({
+    name: "terse",
+    description: undefined,
+    place: "shipped",
+    path: "/package/terse.md",
+  });
+
+  expect([path, files.texts.get("/home/personalities/terse.md")]).toEqual([
+    "/home/personalities/terse.md",
+    "Short replies.\n",
+  ]);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileEditablePersonalities(

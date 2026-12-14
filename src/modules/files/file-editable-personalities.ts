@@ -1,3 +1,4 @@
+import { basename, join } from "node:path";
 import type { EditablePersonalities } from "../command/editable-personalities.ts";
 import type { ListedPersonality } from "../command/listed-personality.ts";
 import type { ProblemReporter } from "../personality/problem-reporter.ts";
@@ -17,7 +18,12 @@ export class FileEditablePersonalities implements EditablePersonalities {
   ) {}
 
   async editablePath(listed: ListedPersonality): Promise<string | undefined> {
-    return listed.path;
+    if (listed.place !== "shipped") return listed.path;
+    const folder = this.folders.user();
+    const copy = join(folder, basename(listed.path));
+    await this.writes.makeFolder(folder);
+    await this.writes.write(copy, this.reads.read(listed.path));
+    return copy;
   }
 
   check(_path: string): boolean {
