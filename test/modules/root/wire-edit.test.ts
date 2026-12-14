@@ -52,6 +52,21 @@ test("/personality edit warns, and opens no editor, when a shipped personality c
   ]);
 });
 
+test("/personality edit warns, and does not fail, when the editor cannot start", async () => {
+  editor.exit = Object.assign(new Error("spawn vim ENOENT"), { code: "ENOENT" });
+  const omp = await aSession();
+
+  const running = omp.runCommand("personality", "edit terse");
+
+  await expect(running).resolves.toBeUndefined();
+  expect(omp.notifications).toEqual([
+    {
+      text: `omp-personality: the editor cannot start, so ${join(user, "terse.md")} does not open: ENOENT`,
+      type: "warning",
+    },
+  ]);
+});
+
 async function aSession(): Promise<OmpFake> {
   const omp = new OmpFake();
   wirePersonality(omp as never, {
