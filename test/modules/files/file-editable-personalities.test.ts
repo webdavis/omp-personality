@@ -127,6 +127,17 @@ test("writes a new personality to the user's folder", async () => {
   expect([path, files.texts.get("/home/personalities/pirate.md")]).toEqual(["/home/personalities/pirate.md", "Arr.\n"]);
 });
 
+test("writes a new personality for the project to the project's folder", async () => {
+  const { sut } = makeSUT();
+
+  const path = await sut.create("pirate", "project", "Arr.\n");
+
+  expect([path, files.texts.get("/repo/.omp/personalities/pirate.md")]).toEqual([
+    "/repo/.omp/personalities/pirate.md",
+    "Arr.\n",
+  ]);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileEditablePersonalities(
