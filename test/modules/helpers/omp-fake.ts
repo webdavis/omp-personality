@@ -10,6 +10,9 @@ export class OmpFake {
   agentKind: "main" | "sub" = "main";
   cwd = "/repo";
   status: string | undefined;
+  hasUI = true;
+  picked: string | undefined;
+  readonly selects: { title: string; options: unknown[] }[] = [];
   themeColors = ["accent", "success"];
   model: { provider: string; id: string } | undefined = undefined;
   readonly entries: { type: string; customType?: string; data?: unknown }[] = [];
@@ -46,12 +49,17 @@ export class OmpFake {
   context() {
     return {
       cwd: this.cwd,
+      hasUI: this.hasUI,
       model: this.model,
       agent: { kind: this.agentKind, id: "Main", name: "main" },
       sessionManager: { getBranch: () => this.entries },
       ui: {
         notify: (text: string, type?: string) => {
           this.notifications.push({ text, type });
+        },
+        select: async (title: string, options: unknown[]) => {
+          this.selects.push({ title, options });
+          return this.picked;
         },
         setStatus: (key: string, text: string | undefined) => {
           if (key === "omp-personality") this.status = text;

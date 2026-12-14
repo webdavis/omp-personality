@@ -1,0 +1,40 @@
+import { expect, test } from "bun:test";
+import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
+import { OmpListPicker } from "../../../src/modules/omp-ui/omp-list-picker.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { OmpFake } from "../helpers/omp-fake.ts";
+
+const MENU = {
+  title: "choose one",
+  rows: [
+    { label: "terse", description: "Pragmatic", pick: { choose: "terse" } },
+    { label: "omp's own personality", description: "turn the personality off", pick: { off: true as const } },
+  ],
+};
+
+test("lists the rows in omp's selector and gives back the pick of the row chosen", async () => {
+  const { sut, omp } = makeSUT();
+  omp.picked = "omp's own personality";
+
+  const picked = await sut.pick(MENU);
+
+  expect(picked).toEqual({ off: true });
+  expect(omp.selects).toEqual([
+    {
+      title: "choose one",
+      options: [
+        { label: "terse", description: "Pragmatic" },
+        { label: "omp's own personality", description: "turn the personality off" },
+      ],
+    },
+  ]);
+});
+
+function makeSUT() {
+  const omp = new OmpFake();
+  const context = new OmpContext();
+  context.update(omp.context() as never);
+  const sut = new OmpListPicker(context);
+  trackForMemoryLeaks(sut, "OmpListPicker");
+  return { sut, omp, context };
+}
