@@ -41,6 +41,18 @@ test("the status chip adds the average words of the main agent's last replies", 
   expect(omp.status).toBe("<accent>personality: terse · 4w</accent>");
 });
 
+test("the status chip counts no subagent's reply", async () => {
+  const omp = await aSession();
+  await omp.runCommand("personality", "terse");
+
+  omp.agentKind = "sub";
+  await omp.emit("agent_end", { messages: [aReply("Renamed it.")] });
+  omp.agentKind = "main";
+  await omp.runCommand("personality", "terse");
+
+  expect(omp.status).toBe("<accent>personality: terse</accent>");
+});
+
 function aReply(text: string) {
   return { role: "assistant", content: [{ type: "text", text }] };
 }
