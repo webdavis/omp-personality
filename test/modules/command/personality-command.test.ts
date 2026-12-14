@@ -1,0 +1,29 @@
+import { expect, test } from "bun:test";
+import { CommandLine } from "../../../src/modules/command/command-line.ts";
+import { PersonalityCommand } from "../../../src/modules/command/personality-command.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { CommandProblemOutputSpy } from "../helpers/command-problem-output-spy.ts";
+import { SubcommandSpy } from "../helpers/subcommand-spy.ts";
+
+const USAGE = [
+  { word: "", flags: [] },
+  { word: "show", flags: [] },
+];
+
+test("runs the subcommand its first word names, with the words after it and the usage", async () => {
+  const { sut, show } = makeSUT();
+
+  await sut.run("show terse");
+
+  expect(show.inputs).toEqual([{ words: ["terse"], scope: undefined, usage: USAGE }]);
+});
+
+function makeSUT() {
+  const summary = new SubcommandSpy("");
+  const show = new SubcommandSpy("show", "Show the personality in use");
+  const fallback = new SubcommandSpy("<name>");
+  const problems = new CommandProblemOutputSpy();
+  const sut = new PersonalityCommand([summary, show], fallback, new CommandLine(), problems);
+  trackForMemoryLeaks(sut, "PersonalityCommand");
+  return { sut, summary, show, fallback, problems };
+}
