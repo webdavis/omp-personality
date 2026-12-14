@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { NO_TOOLS_INSTRUCTIONS } from "../../src/eval/eval-instructions.ts";
 import type { ModelConnection } from "../../src/eval/model-connection.ts";
 import { OmpContext } from "../../src/omp-context/omp-context.ts";
 import { OmpModelCall } from "../../src/omp-ui/omp-model-call.ts";
@@ -55,7 +56,7 @@ test("asks the model in use with a clean context, giving the text of its reply",
   ]);
 });
 
-test("asks as a personality: omp's system prompt with the personality swapped in, and its reminder after the prompt", async () => {
+test("asks as a personality: omp's system prompt with the personality swapped in and no tools offered, and its reminder after the prompt", async () => {
   const { sut, completer } = connectable();
 
   const connection = (await sut.connect()) as ModelConnection;
@@ -67,7 +68,7 @@ test("asks as a personality: omp's system prompt with the personality swapped in
   expect(reply).toBe("Renamed it.");
   expect(completer.calls.map(({ context }) => context)).toEqual([
     {
-      systemPrompt: ["You are omp.\n\n# Personality\nShort replies.", "the next part"],
+      systemPrompt: ["You are omp.\n\n# Personality\nShort replies.", "the next part", NO_TOOLS_INSTRUCTIONS],
       messages: [
         { role: "user", content: "What is a closure?", timestamp: expect.any(Number) },
         { role: "developer", content: "Keep it short.", timestamp: expect.any(Number) },

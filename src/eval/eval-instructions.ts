@@ -9,3 +9,6 @@ export const SCORE_INSTRUCTIONS = [
   "Answer on one line: a score from 1 (ignores them) to 5 (follows them fully), a space, a dash, a space, and a one-line reason.",
   "Example: 4 - Short and direct, but opens with a pleasantry.",
 ].join("\n");
+
+export const NO_TOOLS_INSTRUCTIONS =
+  "No tools are available in this conversation. Reply with text only: write no tool calls, and describe what you would do instead.";

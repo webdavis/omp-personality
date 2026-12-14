@@ -1,5 +1,6 @@
 import type { Message } from "@oh-my-pi/pi-ai";
 import type { ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
+import { NO_TOOLS_INSTRUCTIONS } from "../eval/eval-instructions.ts";
 import type { ModelConnection } from "../eval/model-connection.ts";
 import type { Personality } from "../personality/personality.ts";
 import { withPersonality } from "./personality-part.ts";
@@ -36,10 +37,14 @@ export class OmpModelConnection implements ModelConnection {
 
   async askAs({ instructions, reminder }: Personality, message: string): Promise<string> {
     const timestamp = Date.now();
-    return this.complete(this.replier, withPersonality(this.systemPrompt, instructions)!, [
-      { role: "user", content: message, timestamp },
-      ...(reminder ? [{ role: "developer" as const, content: reminder, timestamp }] : []),
-    ]);
+    return this.complete(
+      this.replier,
+      [...withPersonality(this.systemPrompt, instructions)!, NO_TOOLS_INSTRUCTIONS],
+      [
+        { role: "user", content: message, timestamp },
+        ...(reminder ? [{ role: "developer" as const, content: reminder, timestamp }] : []),
+      ],
+    );
   }
 
   private async complete({ model, auth }: AuthedModel, systemPrompt: string[], messages: Message[]): Promise<string> {
