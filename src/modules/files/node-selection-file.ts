@@ -14,6 +14,6 @@ export class NodeSelectionFile implements SelectionFile {
       if (error.code !== "ENOENT") throw error;
       return undefined;
     });
-    return text?.trim();
+    return text?.trim() || undefined;
   }
 }

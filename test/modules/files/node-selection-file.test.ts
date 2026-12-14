@@ -28,6 +28,15 @@ test("reads nothing when the folder has no selected file", async () => {
   expect(name).toBeUndefined();
 });
 
+test("reads nothing when the selected file is empty", async () => {
+  const { sut } = makeSUT();
+  aSelectedFile("\n");
+
+  const name = await sut.read();
+
+  expect(name).toBeUndefined();
+});
+
 function aSelectedFile(text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "selected"), text);
