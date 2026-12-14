@@ -37,6 +37,16 @@ test("reads nothing when the selected file is empty", async () => {
   expect(name).toBeUndefined();
 });
 
+test("reads nothing from a selected file it cannot read, reporting it", async () => {
+  const { sut, problems } = makeSUT();
+  mkdirSync(join(folder, "selected"), { recursive: true });
+
+  const name = await sut.read();
+
+  expect(name).toBeUndefined();
+  expect(problems.problems).toEqual([{ kind: "unreadable file", path: join(folder, "selected"), reason: "EISDIR" }]);
+});
+
 function aSelectedFile(text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "selected"), text);
