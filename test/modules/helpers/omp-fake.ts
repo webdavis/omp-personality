@@ -14,7 +14,7 @@ export class OmpFake {
   picked: string | undefined;
   confirms: boolean | undefined;
   readonly questions: { title: string; message: string }[] = [];
-  readonly selects: { title: string; options: unknown[] }[] = [];
+  readonly selects: { title: string; options: unknown[]; dialog?: unknown }[] = [];
   themeColors = ["accent", "success"];
   model: { provider: string; id: string } | undefined = undefined;
   readonly entries: { type: string; customType?: string; data?: unknown }[] = [];
@@ -69,8 +69,8 @@ export class OmpFake {
           this.questions.push({ title, message });
           return this.confirms ?? false;
         },
-        select: async (title: string, options: unknown[]) => {
-          this.selects.push({ title, options });
+        select: async (title: string, options: unknown[], dialog?: unknown) => {
+          this.selects.push({ title, options, ...(dialog !== undefined && { dialog }) });
           return this.picked;
         },
         setStatus: (key: string, text: string | undefined) => {

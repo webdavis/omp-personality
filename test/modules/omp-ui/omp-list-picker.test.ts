@@ -27,6 +27,7 @@ test("lists the rows in omp's selector and gives back the pick of the row chosen
         { label: "terse", description: "Pragmatic" },
         { label: "omp's own personality", description: "turn the personality off" },
       ],
+      dialog: { initialIndex: 1 },
     },
   ]);
 });
@@ -48,6 +49,14 @@ test("gives back no screen, opening nothing, when omp has no screen", async () =
   const picked = await new OmpListPicker(context).pick(MENU);
 
   expect([picked, omp.selects]).toEqual(["no screen", []]);
+});
+
+test("puts the selector's cursor on the row the menu starts on", async () => {
+  const { sut, omp } = makeSUT();
+
+  await sut.pick(MENU);
+
+  expect(omp.selects.map(({ dialog }) => dialog)).toEqual([{ initialIndex: 1 }]);
 });
 
 function makeSUT() {
