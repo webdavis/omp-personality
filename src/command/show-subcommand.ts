@@ -14,7 +14,7 @@ export class ShowSubcommand implements Subcommand {
   async run(): Promise<void> {
     const personality = await this.selector.select();
     if (!personality) return this.output.ompsOwn();
-    const { name, path, instructions } = personality;
-    this.output.inUse({ name, path, instructions });
+    const { name, path, instructions, reminder } = personality;
+    this.output.inUse({ name, path, ...(reminder && { reminder }), instructions });
   }
 }

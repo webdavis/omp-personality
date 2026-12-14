@@ -6,15 +6,22 @@ import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { PersonalitySelectorStub } from "../helpers/personality-selector-stub.ts";
 import { ShowOutputSpy } from "../helpers/show-output-spy.ts";
 
-const TERSE: Personality = { name: "terse", path: "/shipped/terse.md", instructions: "Short replies." };
+const TERSE: Personality = {
+  name: "terse",
+  path: "/shipped/terse.md",
+  instructions: "Short replies.",
+  reminder: "Keep it short.",
+};
 const INPUT = { words: [], scope: undefined, usage: [] };
 
-test("shows the name, the file it came from and the instructions of the personality in use", async () => {
+test("shows the name, the file it came from, the reminder and the instructions of the personality in use", async () => {
   const { sut, output } = makeSUT(TERSE);
 
   await sut.run(INPUT);
 
-  expect(output.shown).toEqual([{ name: "terse", path: "/shipped/terse.md", instructions: "Short replies." }]);
+  expect(output.shown).toEqual([
+    { name: "terse", path: "/shipped/terse.md", reminder: "Keep it short.", instructions: "Short replies." },
+  ]);
 });
 
 test("shows that omp's own personality is in use when none is selected", async () => {
