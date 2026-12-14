@@ -28,6 +28,20 @@ test("warns that a subcommand takes no scope flag, with the usage", () => {
   ]);
 });
 
+test("lists the scope flags a subcommand takes in the usage", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({
+    kind: "unknown subcommand",
+    word: "nonsense",
+    usage: [{ word: "save", flags: ["--project", "--user"] }],
+  });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: there is no /personality nonsense. Usage: /personality save [--project | --user]." },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new CommandProblemPresenter(view);
