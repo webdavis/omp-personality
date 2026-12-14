@@ -90,6 +90,17 @@ test("reports a personality file whose reminder runs over more than one line as 
   ]);
 });
 
+test("skips a personality file it cannot read, reporting it, and looks in the next folder", async () => {
+  const { sut, problems } = makeSUT();
+  mkdirSync(join(user, "terse.md"), { recursive: true });
+  aFile(shipped, "terse.md", "The shipped terse.");
+
+  const personality = await sut.retrieve("terse");
+
+  expect(personality?.instructions).toBe("The shipped terse.");
+  expect(problems.problems).toEqual([{ kind: "unreadable file", path: join(user, "terse.md"), reason: "EISDIR" }]);
+});
+
 test("retrieves nothing when no folder holds a personality file of that name", async () => {
   const { sut } = makeSUT();
 

@@ -18,7 +18,7 @@ export class FilePersonalityStore implements PersonalityStore {
   async retrieve(name: string): Promise<Personality | undefined> {
     for (const folder of [this.folders.project(this.currentFolder()), this.folders.user(), this.shippedFolder]) {
       const path = join(folder, `${name}.md`);
-      const text = await textOf(path);
+      const text = await this.textOf(path);
       if (text === undefined) continue;
       try {
         const { fields, body } = this.parser.parse(text);
@@ -29,13 +29,14 @@ export class FilePersonalityStore implements PersonalityStore {
     }
     return undefined;
   }
-}
 
-function textOf(path: string): Promise<string | undefined> {
-  return readFile(path, "utf8").catch((error: NodeJS.ErrnoException) => {
-    if (error.code !== "ENOENT") throw error;
-    return undefined;
-  });
+  private textOf(path: string): Promise<string | undefined> {
+    return readFile(path, "utf8").catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "ENOENT")
+        this.reporter.report({ kind: "unreadable file", path, reason: error.code ?? error.message });
+      return undefined;
+    });
+  }
 }
 
 function reminderOf({ reminder }: Record<string, unknown>): string | undefined {
