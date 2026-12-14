@@ -29,6 +29,14 @@ test("tells that the personality is now the project's", () => {
   expect(view.messages).toEqual([{ info: "omp-personality: terse is now this project's personality." }]);
 });
 
+test("tells that the personality is now the user's in every project", () => {
+  const { sut, view } = makeSUT();
+
+  sut.chosen("terse", "user");
+
+  expect(view.messages).toEqual([{ info: "omp-personality: terse is now your personality in every project." }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ChoosePresenter(view);

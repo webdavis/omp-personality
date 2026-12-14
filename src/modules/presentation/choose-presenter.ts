@@ -7,6 +7,7 @@ export class ChoosePresenter implements ChooseOutput {
 
   chosen(name: string, scope?: Scope): void {
     if (scope === "project") return this.view.info(`omp-personality: ${name} is now this project's personality.`);
+    if (scope === "user") return this.view.info(`omp-personality: ${name} is now your personality in every project.`);
     this.view.info(`omp-personality: ${name} is now set for this session.`);
   }
 
