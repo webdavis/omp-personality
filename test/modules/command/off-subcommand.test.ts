@@ -14,6 +14,14 @@ test("turns the session off and tells so", async () => {
   expect([personality.scopes, output.messages]).toEqual([[undefined], ["off"]]);
 });
 
+test("clears the scope's saved personality and tells so", async () => {
+  const { sut, personality, output } = makeSUT();
+
+  await sut.run({ words: [], scope: "project", usage: [] });
+
+  expect([personality.scopes, output.messages]).toEqual([["project"], ["cleared project"]]);
+});
+
 function makeSUT(change: Change = "changed") {
   const personality = new PersonalityOffSpy(change);
   const output = new OffOutputSpy();

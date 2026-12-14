@@ -14,6 +14,7 @@ export class OffSubcommand implements Subcommand {
 
   async run({ scope }: SubcommandInput): Promise<void> {
     await this.personality.off(scope);
+    if (scope) return this.output.cleared(scope);
     this.output.off();
   }
 }
