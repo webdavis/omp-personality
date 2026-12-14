@@ -1,0 +1,43 @@
+import { beforeEach, expect, test } from "bun:test";
+import { join } from "node:path";
+import { FileModelLists } from "../../../src/modules/files/file-model-lists.ts";
+import type { Scope } from "../../../src/modules/personality/scope.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
+import { MemoryFiles } from "../helpers/memory-files.ts";
+import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
+import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
+
+const user = "/home/personalities";
+let files = new MemoryFiles();
+
+beforeEach(() => {
+  files = new MemoryFiles();
+});
+
+test("lists the model globs each of the folder's personalities claims", () => {
+  const { sut } = makeSUT();
+  files.texts.set(join(user, "claude.md"), '---\nmodels: ["anthropic/claude-*"]\n---\nClaude replies.\n');
+  files.texts.set(join(user, "gpt.md"), '---\nmodels: ["openai/*", "*gpt-5*"]\n---\nGPT replies.\n');
+
+  const claims = sut.claims();
+
+  expect(claims).toEqual([
+    { name: "claude", models: ["anthropic/claude-*"] },
+    { name: "gpt", models: ["openai/*", "*gpt-5*"] },
+  ]);
+});
+
+function makeSUT(scope: Scope = "user") {
+  const problems = new ProblemReporterSpy();
+  const sut = new FileModelLists(
+    () => "/repo",
+    new PersonalityFoldersStub(user),
+    scope,
+    files,
+    new FrontmatterParserStub(),
+    problems,
+  );
+  trackForMemoryLeaks(sut, "FileModelLists");
+  return { sut, problems };
+}

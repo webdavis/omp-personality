@@ -11,6 +11,7 @@
     { "path": "../personality" },
     { "path": "../selection" },
     { "path": "../saved-scope" },
-    { "path": "../command" }
+    { "path": "../command" },
+    { "path": "../model-scope" }
   ]
 }
