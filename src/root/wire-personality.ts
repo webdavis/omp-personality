@@ -109,7 +109,7 @@ export function wirePersonality(
     new ShowSubcommand(selector, new ShowPresenter(messages, new OmpDocumentView(omp))),
     off,
     new OnSubcommand(setter, new OnPresenter(messages), commandProblems),
-    new EditSubcommand(listing, editable, editor, new EditPresenter(messages)),
+    new EditSubcommand(listing, editable, editor, new EditPresenter(messages), hints),
   ];
   const command = new PersonalityCommand(subcommands, fallback, new CommandLine(), hints, commandProblems);
   new OmpPersonalityCommand(context, command, hints, status).register(omp);

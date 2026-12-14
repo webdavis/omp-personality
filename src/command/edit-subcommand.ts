@@ -1,3 +1,4 @@
+import type { CommandHints } from "../presentation/command-hints.ts";
 import type { EditOutput } from "../presentation/edit-output.ts";
 import type { Completion } from "./completion.ts";
 import type { EditablePersonalities } from "./editable-personalities.ts";
@@ -16,6 +17,7 @@ export class EditSubcommand implements Subcommand {
     private readonly files: EditablePersonalities,
     private readonly editor: Editor,
     private readonly output: EditOutput,
+    private readonly hints: CommandHints,
   ) {}
 
   async run({ words }: SubcommandInput): Promise<void> {
@@ -34,6 +36,8 @@ export class EditSubcommand implements Subcommand {
   }
 
   completions(): Completion[] {
-    return this.listing.list().map(({ name, description }) => ({ label: name, hint: description ?? "" }));
+    return this.listing
+      .list()
+      .map(({ name, description, place }) => ({ label: name, hint: this.hints.nameHint(description, place) }));
   }
 }

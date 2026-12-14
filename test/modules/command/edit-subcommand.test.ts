@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { EditSubcommand } from "../../../src/command/edit-subcommand.ts";
+import { CommandHints } from "../../../src/presentation/command-hints.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { EditOutputSpy } from "../helpers/edit-output-spy.ts";
 import { EditablePersonalitiesSpy } from "../helpers/editable-personalities-spy.ts";
@@ -53,15 +54,15 @@ test("tells nothing more when the closed file is malformed", async () => {
   expect(output.messages).toEqual([]);
 });
 
-test("completes the names of the personalities there are", () => {
+test("completes the names of the personalities there are, hinted with where they live", () => {
   const { sut } = makeSUT();
 
-  expect(sut.completions()).toEqual([{ label: "terse", hint: "" }]);
+  expect(sut.completions()).toEqual([{ label: "terse", hint: "(shipped)" }]);
 });
 
 function makeSUT(files = new EditablePersonalitiesSpy(), editor = new EditorStub()) {
   const output = new EditOutputSpy();
-  const sut = new EditSubcommand(new PersonalityListingStub([TERSE]), files, editor, output);
+  const sut = new EditSubcommand(new PersonalityListingStub([TERSE]), files, editor, output, new CommandHints());
   trackForMemoryLeaks(sut, "EditSubcommand");
   return { sut, files, editor, output };
 }
