@@ -16,6 +16,16 @@ test("gives back the latest choice it recorded on the session's branch", () => {
   ]);
 });
 
+test("passes over the entries of other extensions", () => {
+  const { sut, omp } = makeSUT();
+  omp.appendEntry("omp-personality", { name: "terse" });
+  omp.appendEntry("another-extension", { name: "other" });
+
+  const latest = sut.latest();
+
+  expect(latest).toEqual({ name: "terse" });
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
