@@ -53,6 +53,15 @@ test("hands a scope flag after any other first word to the fallback", async () =
   expect(problems.problems).toEqual([]);
 });
 
+test("reports both scope flags on one line, with the usage, and runs nothing", async () => {
+  const { sut, fallback, problems } = makeSUT();
+
+  await sut.run("terse --project --user");
+
+  expect(fallback.inputs).toEqual([]);
+  expect(problems.problems).toEqual([{ kind: "both scopes", flags: ["--project", "--user"], usage: USAGE }]);
+});
+
 test("hands the scope to a subcommand that takes one, and lists the scope flags in its usage", async () => {
   const save = new SubcommandSpy("save", true);
   const sut = new PersonalityCommand(

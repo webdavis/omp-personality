@@ -16,13 +16,13 @@ export class PersonalityCommand {
   ) {}
 
   async run(args: string): Promise<void> {
-    const {
-      words,
-      flags: [flag],
-    } = this.line.read(args);
+    const { words, flags } = this.line.read(args);
     const [word = "", ...rest] = words;
     const subcommand = this.subcommands.find((each) => each.word === word);
     const usage = this.usage();
+    if (flags.length > 1)
+      return this.problems.report({ kind: "both scopes", flags: flags.map(({ flag }) => flag), usage });
+    const [flag] = flags;
     if (flag && subcommand && !subcommand.takesScope)
       return this.problems.report({ kind: "scope not taken", word, flag: flag.flag, usage });
     const scope = flag?.scope;
