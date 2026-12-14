@@ -84,6 +84,38 @@ test("passes over a personality whose frontmatter is malformed, reporting it", (
   ]);
 });
 
+test("passes over a personality it cannot read, reporting it", () => {
+  const { sut, problems } = makeSUT();
+  files.unreadable.set(join(user, "claude.md"), "EACCES");
+
+  const claims = sut.claims();
+
+  expect([claims, problems.problems]).toEqual([
+    [],
+    [{ kind: "unreadable file", path: join(user, "claude.md"), reason: "EACCES" }],
+  ]);
+});
+
+test("passes over a user personality's claim when a project personality of that name takes its place", () => {
+  const { sut } = makeSUT();
+  files.texts.set(join(user, "claude.md"), '---\nmodels: ["anthropic/*"]\n---\nClaude replies.\n');
+  files.texts.set("/repo/.omp/personalities/claude.md", "The project's Claude.\n");
+
+  const claims = sut.claims();
+
+  expect(claims).toEqual([]);
+});
+
+test("keeps a user personality's claim when the project's personality of that name is malformed", () => {
+  const { sut, problems } = makeSUT();
+  files.texts.set(join(user, "claude.md"), '---\nmodels: ["anthropic/*"]\n---\nClaude replies.\n');
+  files.texts.set("/repo/.omp/personalities/claude.md", "---\na misplaced line\n---\nThe project's Claude.\n");
+
+  const claims = sut.claims();
+
+  expect([claims, problems.problems]).toEqual([[{ name: "claude", models: ["anthropic/*"] }], []]);
+});
+
 function makeSUT(scope: Scope = "user") {
   const problems = new ProblemReporterSpy();
   const sut = new FileModelLists(

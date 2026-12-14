@@ -23,15 +23,37 @@ export class FileModelLists implements ModelLists {
       .filter((file) => file.endsWith(".md"))
       .flatMap((file) => {
         const path = join(folder, file);
-        const text = this.reads.read(path);
+        const text = this.textOf(path);
+        if (text === undefined) return [];
         try {
           const models = modelsOf(this.parser.parse(text).fields);
-          return models === undefined ? [] : [{ name: file.slice(0, -".md".length), models }];
+          const name = file.slice(0, -".md".length);
+          return models === undefined || this.shadowed(name) ? [] : [{ name, models }];
         } catch (error) {
           this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
           return [];
         }
       });
+  }
+
+  private shadowed(name: string): boolean {
+    if (this.scope !== "user") return false;
+    try {
+      this.parser.parse(this.reads.read(join(this.folders.project(this.currentFolder()), `${name}.md`)));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private textOf(path: string): string | undefined {
+    try {
+      return this.reads.read(path);
+    } catch (error) {
+      const { code, message } = error as NodeJS.ErrnoException;
+      this.reporter.report({ kind: "unreadable file", path, reason: code ?? message });
+      return undefined;
+    }
   }
 
   private namesIn(folder: string): string[] {
