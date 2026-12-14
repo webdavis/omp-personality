@@ -66,6 +66,20 @@ test("answers nothing while omp has no model in use", async () => {
   expect(answer).toBeUndefined();
 });
 
+test("answers the first by name of the personalities that claim the model in use", async () => {
+  const sut = makeSUT(
+    [
+      { name: "sonnet", models: ["anthropic/*"] },
+      { name: "claude", models: ["anthropic/claude-*"] },
+    ],
+    "anthropic/claude-sonnet-4-5",
+  );
+
+  const answer = await sut.answer();
+
+  expect(answer).toEqual({ name: "claude" });
+});
+
 function makeSUT(claims: ModelClaim[], model: string | undefined) {
   const sut = new ModelPersonalityScope(new ModelListsStub(claims), new CurrentModelStub(model));
   trackForMemoryLeaks(sut, "ModelPersonalityScope");

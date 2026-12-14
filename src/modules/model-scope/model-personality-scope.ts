@@ -13,7 +13,10 @@ export class ModelPersonalityScope implements PersonalityScope {
   async answer(): Promise<ScopeAnswer> {
     const model = this.model.current();
     if (model === undefined) return undefined;
-    const claim = this.lists.claims().find(({ models }) => models.some((glob) => matchesModel(glob, model)));
+    const claim = this.lists
+      .claims()
+      .sort((one, other) => one.name.localeCompare(other.name))
+      .find(({ models }) => models.some((glob) => matchesModel(glob, model)));
     return claim && { name: claim.name };
   }
 }
