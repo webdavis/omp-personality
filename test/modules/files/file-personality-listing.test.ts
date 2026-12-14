@@ -94,6 +94,18 @@ test("skips a personality file it cannot read, reporting it", () => {
   expect(problems.problems).toEqual([{ kind: "unreadable file", path: join(user, "terse.md"), reason: "EISDIR" }]);
 });
 
+test("reports a personality file whose description is not text as malformed", () => {
+  const { sut, problems } = makeSUT();
+  aFile(user, "terse.md", '---\ndescription: ["Pragmatic"]\n---\nThe user\'s terse.');
+
+  const listed = sut.list();
+
+  expect(listed).toEqual([]);
+  expect(problems.problems).toEqual([
+    { kind: "malformed file", path: join(user, "terse.md"), reason: "description must be text" },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);

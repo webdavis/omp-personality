@@ -42,7 +42,7 @@ export class FilePersonalityListing implements PersonalityListing {
       if (text === undefined) return [];
       try {
         const { fields } = this.parser.parse(text);
-        return [{ name, description: fields.description as string, place, path }];
+        return [{ name, description: descriptionOf(fields), place, path }];
       } catch (error) {
         this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
         return [];
@@ -67,4 +67,9 @@ function namesIn(folder: string): string[] {
   } catch {
     return [];
   }
+}
+
+function descriptionOf({ description }: Record<string, unknown>): string | undefined {
+  if (description === undefined || typeof description === "string") return description;
+  throw new Error("description must be text");
 }
