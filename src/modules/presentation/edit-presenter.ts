@@ -8,5 +8,9 @@ export class EditPresenter implements EditOutput {
     this.view.info(`omp-personality: closed ${path}. Changes to ${name} apply from your next message.`);
   }
 
-  unknown(_name: string, _names: readonly string[]): void {}
+  unknown(name: string, names: readonly string[]): void {
+    this.view.warn(
+      `omp-personality: there is no personality named "${name}" to edit. Choose one of: ${names.join(", ")}.`,
+    );
+  }
 }

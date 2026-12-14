@@ -13,6 +13,16 @@ test("tells that the editor closed and the changes apply from the next message",
   ]);
 });
 
+test("warns that there is no personality of that name to edit, naming the ones there are", () => {
+  const { sut, view } = makeSUT();
+
+  sut.unknown("tersse", ["friendly", "terse"]);
+
+  expect(view.messages).toEqual([
+    { warn: 'omp-personality: there is no personality named "tersse" to edit. Choose one of: friendly, terse.' },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new EditPresenter(view);
