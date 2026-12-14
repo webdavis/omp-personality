@@ -45,6 +45,7 @@ function tableOf(replies: ScoredReply[]): string {
 function averagesOf(replies: ScoredReply[]): string {
   const scores = replies.flatMap(({ score }) => (score === undefined ? [] : [score]));
   const words = Math.round(replies.reduce((sum, reply) => sum + reply.words, 0) / replies.length);
+  if (scores.length === 0) return `Average: ${words} words, no score.`;
   const score = scores.reduce((sum, each) => sum + each, 0) / scores.length;
   return `Average: ${words} words, score ${Math.round(score * 10) / 10} of 5.`;
 }

@@ -59,6 +59,20 @@ test("reports an eval that stopped early with the parts that finished, and why i
   ]);
 });
 
+test("averages only the words when no reply has a score", () => {
+  const { sut, documents } = makeSUT();
+
+  sut.report({
+    name: "terse",
+    model: "anthropic/claude-opus-4-5",
+    review: { reminder: false, instructionWords: 120, findings: "No findings." },
+    replies: [{ prompt: "What is a closure?", words: 30, score: undefined, reason: "" }],
+    stopped: "cancelled",
+  });
+
+  expect(documents.documents[0]).toEndWith("| What is a closure? | 30 | - |  |\n\nAverage: 30 words, no score.");
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const documents = new DocumentViewSpy();
