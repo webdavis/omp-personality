@@ -11,7 +11,7 @@ const FLAG_HINTS: Record<string, string> = {
 };
 
 export class CommandHints {
-  readonly description = "Show the personality in use, or sum up every personality";
+  readonly description = "Pick a personality for this session, or choose one by name";
 
   hint(word: string): string {
     return SUBCOMMAND_HINTS[word] ?? "";
