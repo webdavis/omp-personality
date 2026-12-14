@@ -11,6 +11,7 @@ export class OmpStatusView implements StatusView {
   private offered: OfferedChips | undefined;
   private watching = false;
   private fits: readonly boolean[] = [];
+  private chip: StatusChip | undefined;
 
   constructor(
     private readonly context: OmpContext,
@@ -18,8 +19,10 @@ export class OmpStatusView implements StatusView {
     private readonly reporter: ProblemReporter,
   ) {}
 
-  show({ labels, color }: StatusChip): void {
+  show(chip: StatusChip): void {
+    this.chip = chip;
     this.watchTheRoom();
+    const { labels, color } = chip;
     const { ui } = this.context.current();
     const shown = labels[this.fits.indexOf(true)] ?? labels[0]!;
     this.offered = { shown, chips: labels };
@@ -33,6 +36,7 @@ export class OmpStatusView implements StatusView {
       () => this.offered,
       (fits) => {
         this.fits = fits;
+        if (this.chip) this.show(this.chip);
       },
     );
   }
