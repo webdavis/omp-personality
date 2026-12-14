@@ -9,6 +9,7 @@ import { SubcommandSpy } from "../helpers/subcommand-spy.ts";
 const USAGE = [
   { word: "", flags: [] },
   { word: "show", flags: [] },
+  { word: undefined, flags: [] },
 ];
 
 test("runs the subcommand its first word names, with the words after it and the usage", async () => {
@@ -75,7 +76,14 @@ test("hands the scope to a subcommand that takes one, and lists the scope flags 
   await sut.run("save terse --user");
 
   expect(save.inputs).toEqual([
-    { words: ["terse"], scope: "user", usage: [{ word: "save", flags: ["--project", "--user"] }] },
+    {
+      words: ["terse"],
+      scope: "user",
+      usage: [
+        { word: "save", flags: ["--project", "--user"] },
+        { word: undefined, flags: [] },
+      ],
+    },
   ]);
 });
 
@@ -170,6 +178,26 @@ test("completes no second scope flag", () => {
   const completions = sut.completions("save --project --");
 
   expect(completions).toEqual([]);
+});
+
+test("lists the fallback's choice by name last in the usage, with the scope flags when it takes a scope", async () => {
+  const fallback = new SubcommandSpy("", true);
+  const sut = new PersonalityCommand(
+    [new SubcommandSpy("show")],
+    fallback,
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
+
+  await sut.run("terse");
+
+  expect(fallback.inputs.map(({ usage }) => usage)).toEqual([
+    [
+      { word: "show", flags: [] },
+      { word: undefined, flags: ["--project", "--user"] },
+    ],
+  ]);
 });
 
 function makeSUT() {

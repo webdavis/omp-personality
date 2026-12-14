@@ -35,7 +35,7 @@ test("/personality alone sums up the personality in use, every personality's nam
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show.",
+      text: "omp-personality: terse is in use. Personalities: friendly, terse. Usage: /personality, /personality show, /personality <name>.",
       type: "info",
     },
   ]);
@@ -48,7 +48,7 @@ test("/personality --project warns that it takes no scope flag, with the usage",
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show.",
+      text: "omp-personality: /personality takes no --project. Usage: /personality, /personality show, /personality <name>.",
       type: "warning",
     },
   ]);
@@ -61,7 +61,7 @@ test("/personality nonsense warns that there is no such subcommand, with the usa
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: there is no /personality nonsense. Usage: /personality, /personality show.",
+      text: "omp-personality: there is no /personality nonsense. Usage: /personality, /personality show, /personality <name>.",
       type: "warning",
     },
   ]);
@@ -112,7 +112,7 @@ test("/personality nonsense --project warns that there is no such subcommand, wi
 
   expect(omp.notifications).toEqual([
     {
-      text: "omp-personality: there is no /personality nonsense. Usage: /personality, /personality show.",
+      text: "omp-personality: there is no /personality nonsense. Usage: /personality, /personality show, /personality <name>.",
       type: "warning",
     },
   ]);
