@@ -8,16 +8,6 @@ const USAGE = [
   { word: "show", flags: [] },
 ];
 
-test("warns that there is no such subcommand, with the usage", () => {
-  const { sut, view } = makeSUT();
-
-  sut.report({ kind: "unknown subcommand", word: "nonsense", usage: USAGE });
-
-  expect(view.messages).toEqual([
-    { warn: "omp-personality: there is no /personality nonsense. Usage: /personality, /personality show." },
-  ]);
-});
-
 test("warns that a subcommand takes no scope flag, with the usage", () => {
   const { sut, view } = makeSUT();
 
@@ -32,13 +22,16 @@ test("lists the scope flags a subcommand takes in the usage", () => {
   const { sut, view } = makeSUT();
 
   sut.report({
-    kind: "unknown subcommand",
-    word: "nonsense",
+    kind: "scope not taken",
+    word: "show",
+    flag: "--project",
     usage: [{ word: "save", flags: ["--project", "--user"] }],
   });
 
   expect(view.messages).toEqual([
-    { warn: "omp-personality: there is no /personality nonsense. Usage: /personality save [--project | --user]." },
+    {
+      warn: "omp-personality: /personality show takes no --project. Usage: /personality save [--project | --user].",
+    },
   ]);
 });
 
@@ -57,10 +50,10 @@ test("warns that only one scope flag can be used, with the usage", () => {
 test("names the choice of a personality by its name in the usage", () => {
   const { sut, view } = makeSUT();
 
-  sut.report({ kind: "unknown subcommand", word: "nonsense", usage: [{ word: undefined, flags: [] }] });
+  sut.report({ kind: "scope not taken", word: "show", flag: "--project", usage: [{ word: undefined, flags: [] }] });
 
   expect(view.messages).toEqual([
-    { warn: "omp-personality: there is no /personality nonsense. Usage: /personality <name>." },
+    { warn: "omp-personality: /personality show takes no --project. Usage: /personality <name>." },
   ]);
 });
 

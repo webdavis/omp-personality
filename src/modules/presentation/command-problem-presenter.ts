@@ -14,8 +14,6 @@ export class CommandProblemPresenter implements CommandProblemOutput {
 
 function wordsOf(problem: CommandProblem): string {
   switch (problem.kind) {
-    case "unknown subcommand":
-      return `there is no /personality ${problem.word}.`;
     case "scope not taken":
       return `${commandOf(problem.word)} takes no ${problem.flag}.`;
     case "both scopes":
