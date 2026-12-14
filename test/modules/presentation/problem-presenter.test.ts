@@ -53,6 +53,16 @@ test("warns that a selected name is skipped when no personality has it", () => {
   expect(view.messages).toEqual([{ warn: 'omp-personality: there is no personality named "gone", so it is skipped.' }]);
 });
 
+test("warns that a file cannot be written, so nothing changes", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "unwritable file", path: "/user/selected", reason: "ENOSPC" });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: /user/selected cannot be written, so nothing changes: ENOSPC" },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);

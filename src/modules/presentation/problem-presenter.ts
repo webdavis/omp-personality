@@ -20,6 +20,8 @@ function wordsOf(problem: Problem): string {
       return `"${problem.name}" is no valid personality name, so it is skipped. A name is lowercase letters, digits and dashes, and starts with a letter or digit.`;
     case "missing name":
       return `there is no personality named "${problem.name}", so it is skipped.`;
+    case "unwritable file":
+      return `${problem.path} cannot be written, so nothing changes: ${problem.reason}`;
     case "malformed file":
       return `${problem.path} is malformed, so it is skipped: ${problem.reason}`;
   }
