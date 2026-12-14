@@ -22,7 +22,8 @@ export class FilePersonalityListing implements PersonalityListing {
       ["user", this.folders.user()],
       ["shipped", this.shippedFolder],
     ];
-    return places.flatMap(([place, folder]) => this.listIn(place, folder));
+    const listed = places.flatMap(([place, folder]) => this.listIn(place, folder));
+    return listed.filter((each, index) => listed.findIndex(({ name }) => name === each.name) === index);
   }
 
   private listIn(place: Place, folder: string): ListedPersonality[] {

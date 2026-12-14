@@ -25,6 +25,18 @@ test("lists the user's personality with its name, description, place and file", 
   expect(listed).toEqual([{ name: "terse", description: "Pragmatic", place: "user", path: join(user, "terse.md") }]);
 });
 
+test("lists the project's personality in place of the user's of the same name", () => {
+  const { sut } = makeSUT();
+  aFile(projectFolder, "terse.md", "The project's terse.");
+  aFile(user, "terse.md", "The user's terse.");
+
+  const listed = sut.list();
+
+  expect(listed).toEqual([
+    { name: "terse", description: undefined, place: "project", path: join(projectFolder, "terse.md") },
+  ]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
