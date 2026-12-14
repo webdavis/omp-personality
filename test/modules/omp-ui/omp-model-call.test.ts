@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import type { ModelConnection } from "../../../src/eval/model-connection.ts";
 import { OmpContext } from "../../../src/omp-context/omp-context.ts";
 import { OmpModelCall } from "../../../src/omp-ui/omp-model-call.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
@@ -25,6 +26,40 @@ test("reaches no model omp cannot authenticate with, telling why", async () => {
   });
   expect(completer.calls).toEqual([]);
 });
+
+test("asks the model in use with a clean context, giving the text of its reply", async () => {
+  const { sut, omp, completer } = connectable();
+  completer.reply = {
+    content: [
+      { type: "thinking", thinking: "Hmm." },
+      { type: "text", text: "Renamed " },
+      { type: "text", text: "it." },
+    ],
+    stopReason: "stop",
+  };
+
+  const connection = (await sut.connect()) as ModelConnection;
+  const reply = await connection.ask("You score replies.", "Score this.");
+
+  expect([connection.model, reply]).toEqual(["anthropic/claude-opus-4-5", "Renamed it."]);
+  expect(completer.calls).toEqual([
+    {
+      model: omp.model as never,
+      context: {
+        systemPrompt: ["You score replies."],
+        messages: [{ role: "user", content: "Score this.", timestamp: expect.any(Number) }],
+      },
+      options: { apiKey: "key", headers: { "x-team": "core" }, signal: expect.any(AbortSignal) },
+    },
+  ]);
+});
+
+function connectable() {
+  const made = makeSUT();
+  made.omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
+  made.context.update(made.omp.context() as never);
+  return made;
+}
 
 function makeSUT() {
   const omp = new OmpFake();
