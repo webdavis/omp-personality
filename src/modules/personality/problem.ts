@@ -5,4 +5,5 @@ export type Problem =
   | { kind: "malformed file"; path: string; reason: string }
   | { kind: "invalid name"; name: string }
   | { kind: "missing name"; name: string }
-  | { kind: "unwritable file"; path: string; reason: string };
+  | { kind: "unwritable file"; path: string; reason: string }
+  | { kind: "unknown colour"; colour: string };

@@ -73,6 +73,16 @@ test("warns that a personalities folder cannot be read, so its personalities are
   ]);
 });
 
+test("warns that the status colour is no colour in omp's theme, so the chip is drawn in accent", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "unknown colour", colour: "mauve" });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: statusColor mauve is no colour in omp's theme, so the chip is drawn in accent." },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);

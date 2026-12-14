@@ -24,6 +24,8 @@ function wordsOf(problem: Problem): string {
       return `there is no personality named "${problem.name}", so it is skipped.`;
     case "unwritable file":
       return `${problem.path} cannot be written, so nothing changes: ${problem.reason}`;
+    case "unknown colour":
+      return `statusColor ${problem.colour} is no colour in omp's theme, so the chip is drawn in accent.`;
     case "malformed file":
       return `${problem.path} is malformed, so it is skipped: ${problem.reason}`;
   }
