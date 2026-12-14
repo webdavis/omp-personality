@@ -17,6 +17,12 @@ export class EvalPresenter implements EvalOutput {
     );
   }
 
+  unknown(name: string, names: readonly string[]): void {
+    this.view.warn(
+      `omp-personality: there is no personality named "${name}" to evaluate. Choose one of: ${names.join(", ")}.`,
+    );
+  }
+
   report(outcome: EvalOutcome): void {
     if ("problem" in outcome) {
       if (outcome.problem === "no model")

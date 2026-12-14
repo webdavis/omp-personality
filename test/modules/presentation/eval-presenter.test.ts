@@ -103,6 +103,16 @@ test("warns that the eval cannot run when omp cannot reach the model", () => {
   ]);
 });
 
+test("warns that there is no personality of that name to evaluate, naming the ones there are", () => {
+  const { sut, view } = makeSUT();
+
+  sut.unknown("tersse", ["friendly", "terse"]);
+
+  expect(view.messages).toEqual([
+    { warn: 'omp-personality: there is no personality named "tersse" to evaluate. Choose one of: friendly, terse.' },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const documents = new DocumentViewSpy();
