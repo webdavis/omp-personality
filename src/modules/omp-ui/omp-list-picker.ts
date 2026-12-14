@@ -6,6 +6,7 @@ export class OmpListPicker implements Picker {
   constructor(private readonly context: OmpContext) {}
 
   async pick({ title, rows }: PickerMenu): Promise<Picked> {
+    if (!this.context.current().hasUI) return "no screen";
     const label = await this.context.current().ui.select(
       title,
       rows.map(({ label, description }) => ({ label, description })),

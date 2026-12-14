@@ -38,6 +38,17 @@ test("gives back cancelled when the selector is closed without a choice", async 
   expect(picked).toBe("cancelled");
 });
 
+test("gives back no screen, opening nothing, when omp has no screen", async () => {
+  const omp = new OmpFake();
+  omp.hasUI = false;
+  const context = new OmpContext();
+  context.update(omp.context() as never);
+
+  const picked = await new OmpListPicker(context).pick(MENU);
+
+  expect([picked, omp.selects]).toEqual(["no screen", []]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
