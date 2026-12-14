@@ -22,7 +22,7 @@ export class FilePersonalityStore implements PersonalityStore {
       if (text === undefined) continue;
       try {
         const { fields, body } = this.parser.parse(text);
-        return { name, instructions: body.trim(), reminder: fields.reminder as string };
+        return { name, instructions: body.trim(), reminder: reminderOf(fields) };
       } catch (error) {
         this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
       }
@@ -36,4 +36,9 @@ function textOf(path: string): Promise<string | undefined> {
     if (error.code !== "ENOENT") throw error;
     return undefined;
   });
+}
+
+function reminderOf({ reminder }: Record<string, unknown>): string | undefined {
+  if (reminder === undefined || typeof reminder === "string") return reminder;
+  throw new Error("reminder must be one line of text");
 }
