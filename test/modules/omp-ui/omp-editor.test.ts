@@ -14,6 +14,18 @@ test("opens the file in the user's editor, omp's screen suspended, and tells it 
   expect([closed, editor.opened]).toEqual([true, [["vim", "/home/terse.md"]]]);
 });
 
+test("reports an editor that exits with a failure", async () => {
+  const { sut, editor, problems } = makeSUT();
+  editor.exit = 2;
+
+  const closed = await sut.open("/home/terse.md");
+
+  expect([closed, problems.problems]).toEqual([
+    false,
+    [{ kind: "editor failed", path: "/home/terse.md", exitCode: 2 }],
+  ]);
+});
+
 function makeSUT(omp = new OmpFake()) {
   const context = new OmpContext();
   context.update(omp.context() as never);

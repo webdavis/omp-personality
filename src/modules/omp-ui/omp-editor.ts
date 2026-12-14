@@ -12,10 +12,12 @@ export class OmpEditor implements Editor {
 
   async open(path: string): Promise<boolean> {
     const command = this.editor.getEditorCommand()!;
-    await this.context.current().ui.custom<number>((host, _theme, _keybindings, done) => {
+    const exitCode = await this.context.current().ui.custom<number>((host, _theme, _keybindings, done) => {
       void host.suspend(() => this.editor.openEditorOnPath(command, path)).then(done);
       return { render: () => [] };
     });
-    return true;
+    if (exitCode === 0) return true;
+    this.reporter.report({ kind: "editor failed", path, exitCode });
+    return false;
   }
 }
