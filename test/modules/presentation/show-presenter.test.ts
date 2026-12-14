@@ -1,37 +1,41 @@
 import { expect, test } from "bun:test";
 import { ShowPresenter } from "../../../src/presentation/show-presenter.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { DocumentViewSpy } from "../helpers/document-view-spy.ts";
 import { MessageViewSpy } from "../helpers/message-view-spy.ts";
 
-test("shows the name, the file and the full text of the personality in use", () => {
-  const { sut, view } = makeSUT();
+test("shows the personality in use as a document: its name, its file, then its instructions as written", () => {
+  const { sut, documents, view } = makeSUT();
 
   sut.inUse({ name: "terse", path: "/user/terse.md", instructions: "Short replies.\n\n# Tone\n- Plain." });
 
-  expect(view.messages).toEqual([
-    { info: "omp-personality: terse is in use, from /user/terse.md:\n\nShort replies.\n\n# Tone\n- Plain." },
+  expect(documents.documents).toEqual([
+    "# terse\n\nIn use, from `/user/terse.md`.\n\nShort replies.\n\n# Tone\n- Plain.",
   ]);
+  expect(view.messages).toEqual([]);
 });
 
-test("shows the name and the full text of the personality in use when its file is not known", () => {
-  const { sut, view } = makeSUT();
+test("shows the personality in use without a file line when its file is not known", () => {
+  const { sut, documents } = makeSUT();
 
   sut.inUse({ name: "terse", path: undefined, instructions: "Short replies." });
 
-  expect(view.messages).toEqual([{ info: "omp-personality: terse is in use:\n\nShort replies." }]);
+  expect(documents.documents).toEqual(["# terse\n\nIn use.\n\nShort replies."]);
 });
 
 test("shows that omp's own personality is in use when none is selected", () => {
-  const { sut, view } = makeSUT();
+  const { sut, view, documents } = makeSUT();
 
   sut.ompsOwn();
 
   expect(view.messages).toEqual([{ info: "omp-personality: omp's own personality is in use." }]);
+  expect(documents.documents).toEqual([]);
 });
 
 function makeSUT() {
   const view = new MessageViewSpy();
-  const sut = new ShowPresenter(view);
+  const documents = new DocumentViewSpy();
+  const sut = new ShowPresenter(view, documents);
   trackForMemoryLeaks(sut, "ShowPresenter");
-  return { sut, view };
+  return { sut, view, documents };
 }

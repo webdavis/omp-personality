@@ -26,8 +26,14 @@ test("/personality show shows the name, the file and the full text of the person
 
   await omp.runCommand("personality", "show");
 
-  expect(omp.notifications).toEqual([
-    { text: `omp-personality: terse is in use, from ${join(user, "terse.md")}:\n\nShort replies.`, type: "info" },
+  expect(omp.notifications).toEqual([]);
+  expect(omp.sent).toEqual([
+    {
+      customType: "omp-personality",
+      content: `# terse\n\nIn use, from \`${join(user, "terse.md")}\`.\n\nShort replies.`,
+      display: true,
+      excludeFromContext: true,
+    },
   ]);
 });
 

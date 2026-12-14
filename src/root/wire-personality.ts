@@ -19,6 +19,7 @@ import { OmpContext } from "../omp-context/omp-context.ts";
 import { OmpCurrentModel } from "../omp-session/omp-current-model.ts";
 import { OmpSessionHistory } from "../omp-session/omp-session-history.ts";
 import { OmpConfirm } from "../omp-ui/omp-confirm.ts";
+import { OmpDocumentView } from "../omp-ui/omp-document-view.ts";
 import { OmpEditor } from "../omp-ui/omp-editor.ts";
 import { OmpListPicker } from "../omp-ui/omp-list-picker.ts";
 import { OmpMessageView } from "../omp-ui/omp-message-view.ts";
@@ -55,7 +56,7 @@ import { ScopedPersonalitySelector } from "../selection/scoped-personality-selec
 import type { PersonalityPorts } from "./personality-ports.ts";
 
 export function wirePersonality(
-  omp: Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry">,
+  omp: Pick<ExtensionAPI, "on" | "registerCommand" | "appendEntry" | "sendMessage">,
   { folders, parser, shippedFolder, reads, writes, painters, pluginSettings, externalEditor }: PersonalityPorts,
 ): void {
   const context = new OmpContext();
@@ -104,7 +105,7 @@ export function wirePersonality(
   const picker = new OmpListPicker(context);
   const subcommands = [
     new PickSubcommand(selector, listing, new PickerRowsPresenter(), picker, fallback, off, summary),
-    new ShowSubcommand(selector, new ShowPresenter(messages)),
+    new ShowSubcommand(selector, new ShowPresenter(messages, new OmpDocumentView(omp))),
     off,
     new OnSubcommand(setter, new OnPresenter(messages), commandProblems),
     new EditSubcommand(listing, editable, editor, new EditPresenter(messages)),
