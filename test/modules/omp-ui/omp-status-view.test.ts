@@ -44,6 +44,16 @@ test("offers the room its labels and the one shown, watching the room only once"
   expect(room.offeredChips()).toEqual({ shown: "personality: terse", chips: LABELS });
 });
 
+test("shows the longest label that fits once the room has laid out the status line", () => {
+  const { sut, omp, room } = makeSUT();
+  sut.show({ labels: LABELS, color: "accent" });
+
+  room.layOut([false, true, true]);
+  sut.show({ labels: LABELS, color: "accent" });
+
+  expect(omp.status).toBe("<accent>p: terse</accent>");
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();

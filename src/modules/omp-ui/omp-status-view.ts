@@ -10,6 +10,7 @@ const KEY = "omp-personality";
 export class OmpStatusView implements StatusView {
   private offered: OfferedChips | undefined;
   private watching = false;
+  private fits: readonly boolean[] = [];
 
   constructor(
     private readonly context: OmpContext,
@@ -20,7 +21,7 @@ export class OmpStatusView implements StatusView {
   show({ labels, color }: StatusChip): void {
     this.watchTheRoom();
     const { ui } = this.context.current();
-    const shown = labels[0]!;
+    const shown = labels[this.fits.indexOf(true)] ?? labels[0]!;
     this.offered = { shown, chips: labels };
     ui.setStatus(KEY, ui.theme.fg(this.known(color), shown));
   }
@@ -30,7 +31,9 @@ export class OmpStatusView implements StatusView {
     this.watching = true;
     this.room.watch(
       () => this.offered,
-      () => {},
+      (fits) => {
+        this.fits = fits;
+      },
     );
   }
 
