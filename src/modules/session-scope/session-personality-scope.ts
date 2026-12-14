@@ -6,6 +6,8 @@ export class SessionPersonalityScope implements PersonalityScope {
   constructor(private readonly history: SessionHistory) {}
 
   async answer(): Promise<ScopeAnswer> {
-    return this.history.latest() as { name: string };
+    const choice = this.history.latest();
+    if (choice && "off" in choice) return "off";
+    return choice && { name: choice.name };
   }
 }
