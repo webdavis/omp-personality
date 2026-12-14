@@ -25,6 +25,12 @@ export class OmpFake {
     this.handlers.set(event, [...(this.handlers.get(event) ?? []), handler]);
   };
 
+  readonly sent: unknown[] = [];
+
+  sendMessage = (message: unknown, options?: unknown): void => {
+    this.sent.push(options === undefined ? message : { message, options });
+  };
+
   appendEntry = (customType: string, data?: unknown): void => {
     this.entries.push({ type: "custom", customType, data });
   };
