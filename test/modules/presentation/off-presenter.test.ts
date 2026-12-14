@@ -1,0 +1,21 @@
+import { expect, test } from "bun:test";
+import { OffPresenter } from "../../../src/modules/presentation/off-presenter.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { MessageViewSpy } from "../helpers/message-view-spy.ts";
+
+test("tells that omp's own personality applies from the next message", () => {
+  const { sut, view } = makeSUT();
+
+  sut.off();
+
+  expect(view.messages).toEqual([
+    { info: "omp-personality: off. omp's own personality applies from your next message." },
+  ]);
+});
+
+function makeSUT() {
+  const view = new MessageViewSpy();
+  const sut = new OffPresenter(view);
+  trackForMemoryLeaks(sut, "OffPresenter");
+  return { sut, view };
+}
