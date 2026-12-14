@@ -18,6 +18,16 @@ test("warns that there is no such subcommand, with the usage", () => {
   ]);
 });
 
+test("warns that a subcommand takes no scope flag, with the usage", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "scope not taken", word: "show", flag: "--project", usage: USAGE });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: /personality show takes no --project. Usage: /personality, /personality show." },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new CommandProblemPresenter(view);
