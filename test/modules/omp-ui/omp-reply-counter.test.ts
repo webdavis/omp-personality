@@ -21,6 +21,26 @@ test("counts the last reply the main agent wrote when its run ends", async () =>
   expect(meter.replies).toEqual(["Renamed notes.md."]);
 });
 
+test("counts only the reply's text, leaving out the agent's thinking and tool calls", async () => {
+  const { omp, meter } = makeSUT();
+
+  await omp.emit("agent_end", {
+    messages: [
+      {
+        role: "assistant",
+        content: [
+          { type: "thinking", thinking: "The user wants the file renamed." },
+          { type: "text", text: "Renaming it." },
+          { type: "toolCall", id: "1", name: "bash", arguments: { command: "mv notes.md todo.md" } },
+          { type: "text", text: "Done." },
+        ],
+      },
+    ],
+  });
+
+  expect(meter.replies).toEqual(["Renaming it.\nDone."]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const meter = new ReplyCountSpy();
