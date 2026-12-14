@@ -4,6 +4,7 @@ import { NodeFileReads } from "../files/node-file-reads.ts";
 import { NodeFileWrites } from "../files/node-file-writes.ts";
 import { OmpFrontmatterParser } from "../omp-files/omp-frontmatter-parser.ts";
 import { OmpPersonalityFolders } from "../omp-files/omp-personality-folders.ts";
+import { OmpUserPluginSettings } from "../omp-ui/omp-user-plugin-settings.ts";
 import { wirePersonality } from "./wire-personality.ts";
 
 export default async function personality(omp: ExtensionAPI): Promise<void> {
@@ -20,6 +21,7 @@ export default async function personality(omp: ExtensionAPI): Promise<void> {
     writes: new NodeFileWrites(),
     painters,
     pluginSettings,
+    userPluginSettings: new OmpUserPluginSettings(ompUtils.getPluginsLockfile()),
     externalEditor,
     ai,
     evalPrompts: join(import.meta.dir, "..", "..", "evals", "prompts.json"),

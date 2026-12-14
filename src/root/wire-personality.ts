@@ -70,6 +70,7 @@ export function wirePersonality(
     writes,
     painters,
     pluginSettings,
+    userPluginSettings,
     externalEditor,
     ai,
     evalPrompts,
@@ -128,7 +129,11 @@ export function wirePersonality(
     new EditSubcommand(listing, editable, editor, new EditPresenter(messages), hints),
     new EvalSubcommand(
       listing,
-      new PersonalityEval(store, new OmpModelCall(context, ai), new FileTestPrompts(evalPrompts, reads, problems)),
+      new PersonalityEval(
+        store,
+        new OmpModelCall(context, ai, userPluginSettings),
+        new FileTestPrompts(evalPrompts, reads, problems),
+      ),
       new EvalPresenter(messages, new OmpDocumentView(omp)),
       hints,
     ),

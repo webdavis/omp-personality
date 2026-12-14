@@ -1,10 +1,10 @@
-import type { Api, Message, Model } from "@oh-my-pi/pi-ai";
+import type { Message } from "@oh-my-pi/pi-ai";
 import type { ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
 import type { ModelConnection } from "../eval/model-connection.ts";
 import type { Personality } from "../personality/personality.ts";
 import { withPersonality } from "./personality-part.ts";
 import type { ModelCompleter } from "./model-completer.ts";
-import type { RequestAuth } from "./request-auth.ts";
+import type { AuthedModel } from "./authed-model.ts";
 
 const ESCAPE = /^\x1b(\[27u)?$/;
 
@@ -16,13 +16,13 @@ export class OmpModelConnection implements ModelConnection {
 
   constructor(
     private readonly completer: ModelCompleter,
-    private readonly target: Model<Api>,
-    private readonly auth: RequestAuth,
+    private readonly replier: AuthedModel,
+    private readonly judger: AuthedModel,
     private readonly systemPrompt: readonly string[],
     input: Pick<ExtensionUIContext, "onTerminalInput">,
   ) {
-    this.model = `${target.provider}/${target.id}`;
-    this.judge = this.model;
+    this.model = nameOf(replier);
+    this.judge = nameOf(judger);
     this.stopListening = input.onTerminalInput((data) => {
       if (!ESCAPE.test(data)) return undefined;
       this.cancel.abort();
@@ -31,22 +31,22 @@ export class OmpModelConnection implements ModelConnection {
   }
 
   async ask(systemPrompt: string, message: string): Promise<string> {
-    return this.complete([systemPrompt], [{ role: "user", content: message, timestamp: Date.now() }]);
+    return this.complete(this.judger, [systemPrompt], [{ role: "user", content: message, timestamp: Date.now() }]);
   }
 
   async askAs({ instructions, reminder }: Personality, message: string): Promise<string> {
     const timestamp = Date.now();
-    return this.complete(withPersonality(this.systemPrompt, instructions)!, [
+    return this.complete(this.replier, withPersonality(this.systemPrompt, instructions)!, [
       { role: "user", content: message, timestamp },
       ...(reminder ? [{ role: "developer" as const, content: reminder, timestamp }] : []),
     ]);
   }
 
-  private async complete(systemPrompt: string[], messages: Message[]): Promise<string> {
+  private async complete({ model, auth }: AuthedModel, systemPrompt: string[], messages: Message[]): Promise<string> {
     const reply = await this.completer.completeSimple(
-      this.target,
+      model,
       { systemPrompt, messages },
-      { apiKey: this.auth.apiKey, headers: this.auth.headers, signal: this.cancel.signal },
+      { apiKey: auth.apiKey, headers: auth.headers, signal: this.cancel.signal },
     );
     if (reply.stopReason !== "stop") throw new Error(reply.errorMessage ?? reply.stopReason);
     return reply.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("");
@@ -59,4 +59,8 @@ export class OmpModelConnection implements ModelConnection {
   close(): void {
     this.stopListening();
   }
+}
+
+function nameOf({ model }: AuthedModel): string {
+  return `${model.provider}/${model.id}`;
 }

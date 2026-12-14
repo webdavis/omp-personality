@@ -22,6 +22,8 @@ export class OmpFake {
     apiKey: "key",
     headers: { "x-team": "core" },
   };
+  readonly auths: Record<string, OmpFake["auth"]> = {};
+  readonly knownModels: { provider: string; id: string }[] = [];
   systemPrompt = ["You are omp.\n\n# Personality\nomp's own.", "the next part"];
   readonly terminalInputs: ((data: string) => unknown)[] = [];
   readonly entries: { type: string; customType?: string; data?: unknown }[] = [];
@@ -68,7 +70,11 @@ export class OmpFake {
       model: this.model,
       agent: { kind: this.agentKind, id: "Main", name: "main" },
       sessionManager: { getBranch: () => this.entries },
-      modelRegistry: { getApiKeyAndHeaders: async () => this.auth },
+      modelRegistry: {
+        getApiKeyAndHeaders: async ({ provider }: { provider: string }) => this.auths[provider] ?? this.auth,
+        find: (provider: string, id: string) =>
+          this.knownModels.find((model) => model.provider === provider && model.id === id),
+      },
       getSystemPrompt: () => this.systemPrompt,
       ui: {
         onTerminalInput: (handler: (data: string) => unknown) => {

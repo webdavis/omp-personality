@@ -4,6 +4,7 @@ import { OmpContext } from "../../src/omp-context/omp-context.ts";
 import { OmpModelCall } from "../../src/omp-ui/omp-model-call.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 import { ModelCompleterSpy } from "../helpers/model-completer-spy.ts";
+import { UserPluginSettingsStub } from "../helpers/user-plugin-settings-stub.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
 
 test("reaches no model while omp has none in use", async () => {
@@ -134,6 +135,25 @@ test("stops listening for Esc once closed", async () => {
   expect(omp.terminalInputs).toEqual([]);
 });
 
+test("judges with the model the evalJudgeModel setting names, authenticated for it, and replies with the model in use", async () => {
+  const { sut, omp, context, completer, settings } = connectable();
+  const judge = { provider: "openai", id: "gpt-5" };
+  omp.knownModels.push(judge);
+  omp.auths.openai = { ok: true, apiKey: "openai-key" };
+  settings.settings.set("@webdavis/omp-personality", { evalJudgeModel: "openai/gpt-5" });
+  context.update(omp.context() as never);
+
+  const connection = (await sut.connect()) as ModelConnection;
+  await connection.ask("You score replies.", "Score this.");
+  await connection.askAs({ name: "terse", instructions: "Short replies." }, "What is a closure?");
+
+  expect([connection.model, connection.judge]).toEqual(["anthropic/claude-opus-4-5", "openai/gpt-5"]);
+  expect(completer.calls.map(({ model, options }) => [`${model.provider}/${model.id}`, options?.apiKey])).toEqual([
+    ["openai/gpt-5", "openai-key"],
+    ["anthropic/claude-opus-4-5", "key"],
+  ]);
+});
+
 function connectable() {
   const made = makeSUT();
   made.omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
@@ -146,7 +166,8 @@ function makeSUT() {
   const context = new OmpContext();
   context.update(omp.context() as never);
   const completer = new ModelCompleterSpy();
-  const sut = new OmpModelCall(context, completer);
+  const settings = new UserPluginSettingsStub();
+  const sut = new OmpModelCall(context, completer, settings);
   trackForMemoryLeaks(sut, "OmpModelCall");
-  return { sut, omp, context, completer };
+  return { sut, omp, context, completer, settings };
 }
