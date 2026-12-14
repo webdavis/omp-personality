@@ -15,6 +15,14 @@ test("warns that the personality cannot apply when omp's instructions have no pe
   ]);
 });
 
+test("warns that a personality file is skipped when it cannot be read", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "unreadable file", path: "/user/terse.md", reason: "EACCES" });
+
+  expect(view.messages).toEqual([{ warn: "omp-personality: /user/terse.md cannot be read, so it is skipped: EACCES" }]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);
