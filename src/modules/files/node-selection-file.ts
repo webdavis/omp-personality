@@ -44,8 +44,13 @@ export class NodeSelectionFile implements SelectionFile {
   }
 
   async remove(): Promise<Change> {
-    await this.writes.remove(join(this.folder(), "selected"));
-    return "changed";
+    return this.writes.remove(join(this.folder(), "selected")).then(
+      (): Change => "changed",
+      (error: NodeJS.ErrnoException): Change => {
+        if (error.code === "ENOENT") return "unchanged";
+        throw error;
+      },
+    );
   }
 
   private folder(): string {

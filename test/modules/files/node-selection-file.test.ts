@@ -103,6 +103,14 @@ test("removes the folder's selected file", async () => {
   expect([removed, existsSync(join(folder, "selected"))]).toEqual(["changed", false]);
 });
 
+test("removes nothing, and says nothing changed, when the folder has no selected file", async () => {
+  const { sut, problems } = makeSUT();
+
+  const removed = await sut.remove();
+
+  expect([removed, problems.problems]).toEqual(["unchanged", []]);
+});
+
 function writeIn(personalities: string, text: string): void {
   mkdirSync(personalities, { recursive: true });
   writeFileSync(join(personalities, "selected"), text);
