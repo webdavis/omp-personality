@@ -13,6 +13,18 @@ test("hands over omp's context when a session starts", async () => {
   expect(context.current().cwd).toBe("/elsewhere");
 });
 
+test.each(["session_switch", "session_branch", "session_tree", "session_shutdown"])(
+  "hands over omp's context on %s",
+  async (event) => {
+    const { omp, context } = makeSUT();
+    omp.cwd = "/elsewhere";
+
+    await omp.emit(event);
+
+    expect(context.current().cwd).toBe("/elsewhere");
+  },
+);
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
