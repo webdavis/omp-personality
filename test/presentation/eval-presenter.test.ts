@@ -100,6 +100,18 @@ test("tells the calls to the model in use and to a different judge apart before 
   ]);
 });
 
+test("says one call, not one calls", () => {
+  const { sut, view } = makeSUT();
+
+  sut.starting("terse", "anthropic/claude-opus-4-5", "openai/gpt-5", 1);
+
+  expect(view.messages).toEqual([
+    {
+      info: "omp-personality: evaluating terse with 1 call to anthropic/claude-opus-4-5, 2 calls to openai/gpt-5, one at a time. Press Esc to stop.",
+    },
+  ]);
+});
+
 test("warns that the eval cannot run while omp has no model in use", () => {
   const { sut, view } = makeSUT();
 

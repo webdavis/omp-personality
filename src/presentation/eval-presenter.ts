@@ -13,9 +13,7 @@ export class EvalPresenter implements EvalOutput {
 
   starting(name: string, model: string, judge: string, prompts: number): void {
     const calls =
-      model === judge
-        ? `${1 + 2 * prompts} calls to ${model}`
-        : `${prompts} calls to ${model}, ${prompts + 1} calls to ${judge}`;
+      model === judge ? callsTo(1 + 2 * prompts, model) : `${callsTo(prompts, model)}, ${callsTo(prompts + 1, judge)}`;
     this.view.info(`omp-personality: evaluating ${name} with ${calls}, one at a time. Press Esc to stop.`);
   }
 
@@ -82,4 +80,8 @@ function averagesOf(replies: ScoredReply[]): string {
 
 function cell(text: string): string {
   return text.replaceAll("|", "\\|").replaceAll("\n", " ");
+}
+
+function callsTo(count: number, model: string): string {
+  return `${count} ${count === 1 ? "call" : "calls"} to ${model}`;
 }
