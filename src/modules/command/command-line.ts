@@ -11,7 +11,7 @@ export class CommandLine {
     const tokens = args.split(/\s+/).filter((token) => token !== "");
     return {
       words: tokens.filter((token) => !this.flagOf(token)),
-      flag: tokens.map((token) => this.flagOf(token)).find((flag) => flag !== undefined),
+      flags: tokens.flatMap((token) => this.flagOf(token) ?? []),
     };
   }
 

@@ -16,7 +16,10 @@ export class PersonalityCommand {
   ) {}
 
   async run(args: string): Promise<void> {
-    const { words, flag } = this.line.read(args);
+    const {
+      words,
+      flags: [flag],
+    } = this.line.read(args);
     const [word = "", ...rest] = words;
     const subcommand = this.subcommands.find((each) => each.word === word);
     const usage = this.usage();
