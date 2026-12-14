@@ -39,6 +39,20 @@ test("saves a personality the store has for the user", async () => {
   expect([chosen, user.names, session.names]).toEqual([true, ["terse"], []]);
 });
 
+test("tells that nothing was chosen when saving the choice fails", async () => {
+  const project = new ScopeWritesSpy("changed", undefined, false);
+  const sut = new PersonalitySetter(
+    new PersonalityStoreStub([TERSE]),
+    new ScopeWritesSpy(),
+    project,
+    new ScopeWritesSpy(),
+  );
+
+  const chosen = await sut.choose("terse", "project");
+
+  expect(chosen).toBe(false);
+});
+
 function makeSUT() {
   const session = new ScopeWritesSpy();
   const project = new ScopeWritesSpy();
