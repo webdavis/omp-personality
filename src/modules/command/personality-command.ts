@@ -33,10 +33,10 @@ export class PersonalityCommand {
   completions(prefix: string): Completion[] {
     const typed = prefix.slice(prefix.lastIndexOf(" ") + 1);
     const { words, flags } = this.line.read(prefix.slice(0, prefix.length - typed.length));
-    return this.candidatesAfter(words[0], flags.length > 0).filter(({ label }) => label.startsWith(typed));
+    return this.candidatesAfter(words, flags.length > 0).filter(({ label }) => label.startsWith(typed));
   }
 
-  private candidatesAfter(word: string | undefined, scoped: boolean): Completion[] {
+  private candidatesAfter([word, ...rest]: string[], scoped: boolean): Completion[] {
     if (word === undefined)
       return [
         ...(this.fallback.completions?.() ?? []),
@@ -45,8 +45,10 @@ export class PersonalityCommand {
           .map(({ word }) => ({ label: word, hint: this.hints.hint(word) })),
         ...(scoped ? [] : this.flagCompletions()),
       ];
-    const target = this.subcommands.find((each) => each.word === word) ?? this.fallback;
-    return !scoped && target.takesScope ? this.flagCompletions() : [];
+    const subcommand = this.subcommands.find((each) => each.word === word);
+    const offered = subcommand && rest.length === 0 ? (subcommand.completions?.() ?? []) : [];
+    const takesScope = !scoped && (subcommand ?? this.fallback).takesScope;
+    return [...offered, ...(takesScope ? this.flagCompletions() : [])];
   }
 
   private flagCompletions(): Completion[] {

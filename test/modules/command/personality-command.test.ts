@@ -200,6 +200,24 @@ test("lists the fallback's choice by name last in the usage, with the scope flag
   ]);
 });
 
+test("completes what the subcommand offers after its word, once", () => {
+  const edit = new SubcommandSpy("edit", false, [
+    { label: "friendly", hint: "Warm" },
+    { label: "terse", hint: "Pragmatic" },
+  ]);
+  const sut = new PersonalityCommand(
+    [edit],
+    new SubcommandSpy(""),
+    new CommandLine(),
+    new CommandHints(),
+    new CommandProblemOutputSpy(),
+  );
+
+  const completions = [sut.completions("edit te"), sut.completions("edit terse ")];
+
+  expect(completions).toEqual([[{ label: "terse", hint: "Pragmatic" }], []]);
+});
+
 function makeSUT() {
   const summary = new SubcommandSpy("");
   const show = new SubcommandSpy("show");
