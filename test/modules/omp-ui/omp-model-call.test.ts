@@ -86,6 +86,15 @@ test("asks as a personality with no reminder with the prompt alone", async () =>
   ]);
 });
 
+test("reaches no model when omp's system prompt has no personality part to swap", async () => {
+  const { sut, omp, context, completer } = connectable();
+  omp.systemPrompt = ["You are omp."];
+  context.update(omp.context() as never);
+
+  expect(await sut.connect()).toEqual({ problem: "no personality part" });
+  expect(completer.calls).toEqual([]);
+});
+
 function connectable() {
   const made = makeSUT();
   made.omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
