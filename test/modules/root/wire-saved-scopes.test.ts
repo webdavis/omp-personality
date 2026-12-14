@@ -94,12 +94,30 @@ test("/personality off --project removes the project's saved personality, so the
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
 });
 
+test("/personality on turns back on a personality 0.1.0 turned off in the session", async () => {
+  const omp = new OmpFake();
+  omp.appendEntry("omp-personality", { name: "terse" });
+  omp.appendEntry("omp-personality", { off: true, previous: "terse" });
+  await aSessionOn(omp);
+
+  const off = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+  await omp.runCommand("personality", "on");
+  const on = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(off).toBeUndefined();
+  expect(on).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
+  expect(omp.entries.at(-1)).toEqual({ type: "custom", customType: "omp-personality", data: { name: "terse" } });
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
 
 async function aSession(): Promise<OmpFake> {
-  const omp = new OmpFake();
+  return aSessionOn(new OmpFake());
+}
+
+async function aSessionOn(omp: OmpFake): Promise<OmpFake> {
   omp.cwd = "/repo";
   wirePersonality(omp as never, {
     folders: new PersonalityFoldersStub(user),
