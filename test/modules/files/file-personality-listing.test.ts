@@ -1,21 +1,22 @@
-import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
-import { NodeFileReads } from "../../../src/modules/files/node-file-reads.ts";
 import { FilePersonalityListing } from "../../../src/modules/files/file-personality-listing.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { MemoryFiles } from "../helpers/memory-files.ts";
 import { FrontmatterParserStub } from "../helpers/frontmatter-parser-stub.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
 import { ProblemReporterSpy } from "../helpers/problem-reporter-spy.ts";
 
-const scratch = mkdtempSync(join(tmpdir(), "omp-personality-"));
+const scratch = "/scratch";
+let files = new MemoryFiles();
 const user = join(scratch, "user");
 const project = join(scratch, "repo");
 const projectFolder = join(project, ".omp", "personalities");
 const shipped = join(scratch, "shipped");
 
-afterEach(() => rmSync(scratch, { recursive: true, force: true }));
+beforeEach(() => {
+  files = new MemoryFiles();
+});
 
 test("lists the user's personality with its name, description, place and file", () => {
   const { sut } = makeSUT();
@@ -87,7 +88,7 @@ test("skips a malformed personality file, reporting it", () => {
 
 test("skips a personality file it cannot read, reporting it", () => {
   const { sut, problems } = makeSUT();
-  mkdirSync(join(user, "terse.md"), { recursive: true });
+  files.unreadable.set(join(user, "terse.md"), "EISDIR");
 
   const listed = sut.list();
 
@@ -108,8 +109,7 @@ test("reports a personality file whose description is not text as malformed", ()
 });
 
 function aFile(folder: string, name: string, text: string): void {
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(join(folder, name), text);
+  files.texts.set(join(folder, name), text);
 }
 
 function makeSUT() {
@@ -119,7 +119,7 @@ function makeSUT() {
     new PersonalityFoldersStub(user),
     shipped,
     new FrontmatterParserStub(),
-    new NodeFileReads(),
+    files,
     problems,
   );
   trackForMemoryLeaks(sut, "FilePersonalityListing");
