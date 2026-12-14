@@ -5,6 +5,10 @@ export class OncePerSessionMessageView implements MessageView {
 
   constructor(private readonly view: MessageView) {}
 
+  info(text: string): void {
+    this.view.info(text);
+  }
+
   warn(text: string): void {
     if (this.shown.has(text)) return;
     this.shown.add(text);

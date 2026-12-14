@@ -12,6 +12,14 @@ test("shows a warning on omp's screen as a warning", () => {
   expect(omp.notifications).toEqual([{ text: "omp-personality: something is off.", type: "warning" }]);
 });
 
+test("shows a piece of information on omp's screen as information", () => {
+  const { sut, omp } = makeSUT();
+
+  sut.info("omp-personality: terse is in use.");
+
+  expect(omp.notifications).toEqual([{ text: "omp-personality: terse is in use.", type: "info" }]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
