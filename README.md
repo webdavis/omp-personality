@@ -98,6 +98,7 @@ agree with the model. Then the extension uses the first name in alphabetical ord
 | `/personality on`               | The agent uses the personality that it used before `off`.                                   |
 | `/personality show`             | Shows the name, the file and the text of the personality that the agent uses.               |
 | `/personality edit <name>`      | Opens the file of that personality in your editor.                                          |
+| `/personality eval <name>`      | Scores that personality with the model that omp uses.                                       |
 
 A change starts with your next message. Press Tab after `/personality ` to complete a name, a command or an option.
 
@@ -114,6 +115,21 @@ the extension first copies it to your folder. Then the editor opens your copy. I
 opens that copy.
 
 When the editor closes, the extension examines the file. If the file has an error, the extension tells you the error.
+
+### Evaluate a personality
+
+`/personality eval <name>` sends the personality to the model that omp uses, and shows a report. The report does not
+go to the agent. The extension does these steps, one call at a time:
+
+1. The model reads the instructions and the reminder. It finds rules that contradict, rules that are not clear and
+   rules that the reminder does not include.
+2. The model replies to 5 test prompts with the personality, as the agent does. The test prompts are in
+   `evals/prompts.json`.
+3. For each reply, the model gives a score from 1 to 5 and a reason.
+
+The report shows the review, the number of words and the score of each reply, and the averages. `--limit <n>` sets the
+number of test prompts, from 1 to 8. Before the first call, the extension tells you the number of calls. Press Esc to
+stop the calls. The report then shows the steps that are complete.
 
 ### Make a new personality
 
