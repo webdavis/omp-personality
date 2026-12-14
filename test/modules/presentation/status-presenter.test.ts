@@ -49,6 +49,15 @@ test("hides the status chip when showStatus is off", () => {
   expect(view.shown).toEqual(["hidden"]);
 });
 
+test("leaves the average words off the status chip when showReplyLength is off", () => {
+  const { sut, view } = makeSUT();
+
+  sut.present(TERSE, 120, { ...DISPLAY, showReplyLength: false });
+  sut.present(undefined, 120, { ...DISPLAY, showReplyLength: false });
+
+  expect(view.shown).toEqual([{ labels: ["personality: terse", "p: terse", "p: t"], color: "accent" }, "hidden"]);
+});
+
 function makeSUT() {
   const view = new StatusViewSpy();
   const sut = new StatusPresenter(view);

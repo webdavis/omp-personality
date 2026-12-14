@@ -7,11 +7,14 @@ export class StatusPresenter implements StatusOutput {
   constructor(private readonly view: StatusView) {}
 
   present(personality: Personality | undefined, averageWords: number | undefined, display: StatusDisplay): void {
-    if (!display.showStatus || (!personality && averageWords === undefined)) return this.view.hide();
-    if (!personality) return this.view.show({ labels: [`${averageWords}w`], color: display.statusColor });
-    const { name } = personality;
-    const labels = [`personality: ${name}`, `p: ${name}`, `p: ${[...name][0]}`];
-    if (averageWords !== undefined) labels.unshift(`personality: ${name} · ${averageWords}w`);
-    this.view.show({ labels, color: display.statusColor });
+    const average = display.showReplyLength ? averageWords : undefined;
+    if (!display.showStatus || (!personality && average === undefined)) return this.view.hide();
+    this.view.show({ labels: labelsOf(personality?.name, average), color: display.statusColor });
   }
+}
+
+function labelsOf(name: string | undefined, average: number | undefined): string[] {
+  if (name === undefined) return [`${average}w`];
+  const labels = [`personality: ${name}`, `p: ${name}`, `p: ${[...name][0]}`];
+  return average === undefined ? labels : [`personality: ${name} · ${average}w`, ...labels];
 }
