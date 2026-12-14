@@ -7,6 +7,6 @@ export class PickerRowsSpy implements PickerRows {
 
   menuOf(entries: PickerEntry[], inUse: string | undefined): PickerMenu {
     this.asked.push([entries, inUse]);
-    return { title: "pick one", rows: [] };
+    return { title: "pick one", rows: [], start: 0 };
   }
 }

@@ -10,6 +10,7 @@ const MENU = {
     { label: "terse", description: "Pragmatic", pick: { choose: "terse" } },
     { label: "omp's own personality", description: "turn the personality off", pick: { off: true as const } },
   ],
+  start: 1,
 };
 
 test("lists the rows in omp's selector and gives back the pick of the row chosen", async () => {

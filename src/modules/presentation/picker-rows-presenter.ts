@@ -6,7 +6,9 @@ const PLACE = { project: "in this project", user: "in your personalities", shipp
 
 export class PickerRowsPresenter implements PickerRows {
   menuOf(entries: PickerEntry[], inUse: string | undefined): PickerMenu {
+    const inUseRow = entries.findIndex(({ name }) => name === inUse);
     return {
+      start: inUseRow === -1 ? entries.length : inUseRow,
       title: "omp-personality: choose a personality for this session",
       rows: [
         ...entries.map(({ name, description, place }) => ({

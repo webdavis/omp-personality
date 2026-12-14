@@ -17,7 +17,7 @@ test("opens the picker on the personalities, the one in use marked, and chooses 
   await sut.run(INPUT);
 
   expect(rows.asked).toEqual([[[TERSE], "terse"]]);
-  expect(picker.menus).toEqual([{ title: "pick one", rows: [] }]);
+  expect(picker.menus).toEqual([{ title: "pick one", rows: [], start: 0 }]);
   expect(choose.inputs).toEqual([{ words: ["terse"], scope: undefined, usage: [] }]);
 });
 
