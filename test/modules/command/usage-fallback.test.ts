@@ -23,6 +23,17 @@ test("reports that there is no subcommand of the first word, with the usage", as
   expect(problems.problems).toEqual([{ kind: "unknown subcommand", word: "nonsense", usage: USAGE }]);
 });
 
+test("offers every personality's name, with its description as the hint", () => {
+  const { sut } = makeSUT();
+
+  const completions = sut.completions?.();
+
+  expect(completions).toEqual([
+    { label: "friendly", hint: "" },
+    { label: "terse", hint: "Pragmatic" },
+  ]);
+});
+
 function makeSUT() {
   const problems = new CommandProblemOutputSpy();
   const sut: Fallback = new UsageFallback(new PersonalityListingStub(LISTED), problems);
