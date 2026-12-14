@@ -26,6 +26,16 @@ test("puts the personality the user selected in omp's instructions and hands the
   });
 });
 
+test("leaves omp's instructions as they are when the user selected nothing", async () => {
+  const { omp } = makeSUT();
+  aFile("terse.md", "---\nreminder: Keep it short.\n---\nShort replies.\n");
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(result).toBeUndefined();
+  expect(omp.notifications).toEqual([]);
+});
+
 function aFile(name: string, text: string): void {
   mkdirSync(user, { recursive: true });
   writeFileSync(join(user, name), text);
