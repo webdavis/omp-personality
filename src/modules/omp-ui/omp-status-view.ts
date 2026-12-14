@@ -2,11 +2,15 @@ import type { OmpContext } from "../omp-context/omp-context.ts";
 import type { ProblemReporter } from "../personality/problem-reporter.ts";
 import type { StatusChip } from "../presentation/status-chip.ts";
 import type { StatusView } from "../presentation/status-view.ts";
+import type { OfferedChips } from "./offered-chips.ts";
 import type { Room } from "./room.ts";
 
 const KEY = "omp-personality";
 
 export class OmpStatusView implements StatusView {
+  private offered: OfferedChips | undefined;
+  private watching = false;
+
   constructor(
     private readonly context: OmpContext,
     private readonly room: Room,
@@ -14,8 +18,20 @@ export class OmpStatusView implements StatusView {
   ) {}
 
   show({ labels, color }: StatusChip): void {
+    this.watchTheRoom();
     const { ui } = this.context.current();
-    ui.setStatus(KEY, ui.theme.fg(this.known(color), labels[0]!));
+    const shown = labels[0]!;
+    this.offered = { shown, chips: labels };
+    ui.setStatus(KEY, ui.theme.fg(this.known(color), shown));
+  }
+
+  private watchTheRoom(): void {
+    if (this.watching) return;
+    this.watching = true;
+    this.room.watch(
+      () => this.offered,
+      () => {},
+    );
   }
 
   private known(color: string): string {

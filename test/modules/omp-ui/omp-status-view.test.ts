@@ -34,6 +34,16 @@ test("draws the chip in accent, reporting it, when its colour is none of omp's t
   expect(problems.problems).toEqual([{ kind: "unknown colour", colour: "mauve" }]);
 });
 
+test("offers the room its labels and the one shown, watching the room only once", () => {
+  const { sut, room } = makeSUT();
+
+  sut.show({ labels: ["p: friendly"], color: "accent" });
+  sut.show({ labels: LABELS, color: "accent" });
+
+  expect(room.messages).toEqual(["watch"]);
+  expect(room.offeredChips()).toEqual({ shown: "personality: terse", chips: LABELS });
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
