@@ -67,6 +67,18 @@ test("leaves no half copy in the user's folder when the copy fails", async () =>
   expect(files.texts.has("/home/personalities/terse.md")).toBe(false);
 });
 
+test("reports a personality whose frontmatter is malformed, failing the check", () => {
+  const { sut, problems } = makeSUT();
+  files.texts.set("/home/personalities/terse.md", "---\na misplaced line\n---\nShort replies.\n");
+
+  const wellFormed = sut.check("/home/personalities/terse.md");
+
+  expect([wellFormed, problems.problems]).toEqual([
+    false,
+    [{ kind: "malformed file", path: "/home/personalities/terse.md", reason: "unexpected line: a misplaced line" }],
+  ]);
+});
+
 function makeSUT() {
   const problems = new ProblemReporterSpy();
   const sut = new FileEditablePersonalities(

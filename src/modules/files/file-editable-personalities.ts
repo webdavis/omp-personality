@@ -33,7 +33,13 @@ export class FileEditablePersonalities implements EditablePersonalities {
     }
   }
 
-  check(_path: string): boolean {
-    return true;
+  check(path: string): boolean {
+    try {
+      this.parser.parse(this.reads.read(path));
+      return true;
+    } catch (error) {
+      this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
+      return false;
+    }
   }
 }
