@@ -44,6 +44,15 @@ test("checks nothing and tells nothing more when the editor fails", async () => 
   expect([files.messages, output.messages]).toEqual([[{ editablePath: "terse" }], []]);
 });
 
+test("tells nothing more when the closed file is malformed", async () => {
+  const { sut, files, output } = makeSUT();
+  files.wellFormed = false;
+
+  await sut.run({ words: ["terse"], scope: undefined, usage: [] });
+
+  expect(output.messages).toEqual([]);
+});
+
 function makeSUT(files = new EditablePersonalitiesSpy(), editor = new EditorStub()) {
   const output = new EditOutputSpy();
   const sut = new EditSubcommand(new PersonalityListingStub([TERSE]), files, editor, output);
