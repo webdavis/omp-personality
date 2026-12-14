@@ -70,6 +70,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:omp": "HOME=\"$(mktemp -d)\" bun test test/omp --pass-with-no-tests",
+    "load:check": "scripts/check-load-in-omp.sh",
     "verify": "bun run test && bun run typechecker && bun run format:check",
     "workflows:check": "actionlint && GH_TOKEN=$(gh auth token) zizmor .github/workflows",
     "scripts:check": "shellcheck scripts/*.sh && shfmt -d -i 2 scripts/*.sh"
