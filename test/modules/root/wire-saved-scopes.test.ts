@@ -62,6 +62,23 @@ test("the session's personality beats the project's, which beats the user's", as
   ]);
 });
 
+test("/personality off gives omp's own personality, and /personality on gives back the one before", async () => {
+  aFile(user, "selected", "terse\n");
+  const omp = await aSession();
+
+  await omp.runCommand("personality", "off");
+  const off = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+  await omp.runCommand("personality", "on");
+  const on = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(omp.notifications).toEqual([
+    { text: "omp-personality: off. omp's own personality applies from your next message.", type: "info" },
+    { text: "omp-personality: terse applies again from your next message.", type: "info" },
+  ]);
+  expect(off).toBeUndefined();
+  expect(on).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }

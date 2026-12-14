@@ -1,6 +1,8 @@
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { ChooseSubcommand } from "../command/choose-subcommand.ts";
 import { CommandLine } from "../command/command-line.ts";
+import { OffSubcommand } from "../command/off-subcommand.ts";
+import { OnSubcommand } from "../command/on-subcommand.ts";
 import { PersonalityCommand } from "../command/personality-command.ts";
 import { ShowSubcommand } from "../command/show-subcommand.ts";
 import { SummarySubcommand } from "../command/summary-subcommand.ts";
@@ -17,6 +19,8 @@ import { OncePerSessionMessageView } from "../omp-ui/once-per-session-message-vi
 import { ChoosePresenter } from "../presentation/choose-presenter.ts";
 import { CommandHints } from "../presentation/command-hints.ts";
 import { CommandProblemPresenter } from "../presentation/command-problem-presenter.ts";
+import { OffPresenter } from "../presentation/off-presenter.ts";
+import { OnPresenter } from "../presentation/on-presenter.ts";
 import { ProblemPresenter } from "../presentation/problem-presenter.ts";
 import { ShowPresenter } from "../presentation/show-presenter.ts";
 import { SummaryPresenter } from "../presentation/summary-presenter.ts";
@@ -49,16 +53,15 @@ export function wirePersonality(
   const scopes = [sessionScope, projectScope, userScope].map((scope) => new FoundPersonalityScope(scope, store));
   const selector = new ScopedPersonalitySelector(new CompositePersonalityScope(scopes), store);
   new OmpPersonalityInjector(context, selector, problems).register(omp);
+  const setter = new PersonalitySetter(store, selector, sessionScope, projectScope, userScope);
+  const commandProblems = new CommandProblemPresenter(messages);
   const subcommands = [
     new SummarySubcommand(selector, listing, new SummaryPresenter(messages)),
     new ShowSubcommand(selector, new ShowPresenter(messages)),
+    new OffSubcommand(setter, new OffPresenter(messages), commandProblems),
+    new OnSubcommand(setter, new OnPresenter(messages), commandProblems),
   ];
-  const commandProblems = new CommandProblemPresenter(messages);
-  const fallback = new ChooseSubcommand(
-    new PersonalitySetter(store, selector, sessionScope, projectScope, userScope),
-    listing,
-    new ChoosePresenter(messages),
-  );
+  const fallback = new ChooseSubcommand(setter, listing, new ChoosePresenter(messages));
   const hints = new CommandHints();
   const command = new PersonalityCommand(subcommands, fallback, new CommandLine(), hints, commandProblems);
   new OmpPersonalityCommand(context, command, hints).register(omp);
