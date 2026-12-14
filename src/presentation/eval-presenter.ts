@@ -23,6 +23,10 @@ export class EvalPresenter implements EvalOutput {
     );
   }
 
+  badLimit(most: number): void {
+    this.view.warn(`omp-personality: --limit must be a whole number from 1 to ${most}, so the eval does not run.`);
+  }
+
   report(outcome: EvalOutcome): void {
     if ("problem" in outcome) {
       if (outcome.problem === "no model")
