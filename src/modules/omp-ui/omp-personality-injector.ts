@@ -10,14 +10,18 @@ export class OmpPersonalityInjector {
   ) {}
 
   register(omp: Pick<ExtensionAPI, "on">): void {
-    omp.on("before_agent_start", async ({ systemPrompt }): Promise<BeforeAgentStartEventResult | undefined> => {
-      const personality = await this.selector.select();
-      if (!personality) return undefined;
-      const { instructions, reminder } = personality;
-      return {
-        systemPrompt: withPersonality(systemPrompt, instructions),
-        ...(reminder && { message: { customType: "omp-personality-reminder", content: reminder, display: false } }),
-      };
-    });
+    omp.on(
+      "before_agent_start",
+      async ({ systemPrompt }, { agent }): Promise<BeforeAgentStartEventResult | undefined> => {
+        if (agent.kind !== "main") return undefined;
+        const personality = await this.selector.select();
+        if (!personality) return undefined;
+        const { instructions, reminder } = personality;
+        return {
+          systemPrompt: withPersonality(systemPrompt, instructions),
+          ...(reminder && { message: { customType: "omp-personality-reminder", content: reminder, display: false } }),
+        };
+      },
+    );
   }
 }

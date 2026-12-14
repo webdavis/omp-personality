@@ -40,6 +40,15 @@ test("leaves omp's instructions as they are when no personality is selected", as
   expect(result).toBeUndefined();
 });
 
+test("leaves a subagent's instructions to omp", async () => {
+  const { omp } = makeSUT({ ...TERSE, reminder: "Keep it short." });
+  omp.agentKind = "sub";
+
+  const result = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(result).toBeUndefined();
+});
+
 function makeSUT(selected: Personality | undefined) {
   const omp = new OmpFake();
   const reporter = new ProblemReporterSpy();
