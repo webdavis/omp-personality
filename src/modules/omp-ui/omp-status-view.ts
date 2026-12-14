@@ -21,8 +21,8 @@ export class OmpStatusView implements StatusView {
   ) {}
 
   register(omp: Pick<ExtensionAPI, "on">): void {
-    omp.on("session_shutdown", () => {
-      this.room.stopWatching();
+    omp.on("session_shutdown", (_event, ctx) => {
+      if (ctx.agent.kind === "main") this.room.stopWatching();
     });
   }
 

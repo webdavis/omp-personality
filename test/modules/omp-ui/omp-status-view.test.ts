@@ -91,6 +91,16 @@ test("gives omp's status line painters back when omp ends the session", async ()
   expect(room.messages).toEqual(["watch", "stopWatching"]);
 });
 
+test("keeps fitting the chip to omp's status line when a subagent's session ends", async () => {
+  const { sut, omp, room } = makeSUT();
+  sut.show({ labels: LABELS, color: "accent" });
+  omp.agentKind = "sub";
+
+  await omp.emit("session_shutdown");
+
+  expect(room.messages).toEqual(["watch"]);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
