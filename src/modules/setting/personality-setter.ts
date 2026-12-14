@@ -1,3 +1,5 @@
+import type { Change } from "../personality/change.ts";
+import type { PersonalitySelector } from "../personality/personality-selector.ts";
 import type { Scope } from "../personality/scope.ts";
 import type { PersonalityStore } from "../selection/personality-store.ts";
 import type { ClearablePersonalityScope } from "./clearable-personality-scope.ts";
@@ -7,6 +9,7 @@ import type { SettablePersonalityScope } from "./settable-personality-scope.ts";
 export class PersonalitySetter {
   constructor(
     private readonly store: PersonalityStore,
+    private readonly selector: PersonalitySelector,
     private readonly session: SettablePersonalityScope & PausablePersonalityScope,
     private readonly project: SettablePersonalityScope & ClearablePersonalityScope,
     private readonly user: SettablePersonalityScope & ClearablePersonalityScope,
@@ -15,6 +18,11 @@ export class PersonalitySetter {
   async choose(name: string, scope?: Scope): Promise<boolean> {
     if (!(await this.store.retrieve(name))) return false;
     return this.settable(scope).set(name);
+  }
+
+  async off(): Promise<Change> {
+    this.session.pause((await this.selector.select())?.name);
+    return "changed";
   }
 
   private settable(scope: Scope | undefined): SettablePersonalityScope {

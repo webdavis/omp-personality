@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import type { Personality } from "../../../src/modules/personality/personality.ts";
 import { PersonalitySetter } from "../../../src/modules/setting/personality-setter.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { PersonalitySelectorStub } from "../helpers/personality-selector-stub.ts";
 import { PersonalityStoreStub } from "../helpers/personality-store-stub.ts";
 import { ScopeWritesSpy } from "../helpers/scope-writes-spy.ts";
 
@@ -43,6 +44,7 @@ test("tells that nothing was chosen when saving the choice fails", async () => {
   const project = new ScopeWritesSpy("changed", undefined, false);
   const sut = new PersonalitySetter(
     new PersonalityStoreStub([TERSE]),
+    new PersonalitySelectorStub(TERSE),
     new ScopeWritesSpy(),
     project,
     new ScopeWritesSpy(),
@@ -53,11 +55,25 @@ test("tells that nothing was chosen when saving the choice fails", async () => {
   expect(chosen).toBe(false);
 });
 
+test("turns the session off, keeping the personality in use", async () => {
+  const { sut, session } = makeSUT();
+
+  const changed = await sut.off();
+
+  expect([changed, session.pauses]).toEqual(["changed", ["terse"]]);
+});
+
 function makeSUT() {
   const session = new ScopeWritesSpy();
   const project = new ScopeWritesSpy();
   const user = new ScopeWritesSpy();
-  const sut = new PersonalitySetter(new PersonalityStoreStub([TERSE]), session, project, user);
+  const sut = new PersonalitySetter(
+    new PersonalityStoreStub([TERSE]),
+    new PersonalitySelectorStub(TERSE),
+    session,
+    project,
+    user,
+  );
   trackForMemoryLeaks(sut, "PersonalitySetter");
   return { sut, session, project, user };
 }

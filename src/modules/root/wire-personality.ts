@@ -55,7 +55,7 @@ export function wirePersonality(
   ];
   const commandProblems = new CommandProblemPresenter(messages);
   const fallback = new ChooseSubcommand(
-    new PersonalitySetter(store, sessionScope, projectScope, userScope),
+    new PersonalitySetter(store, selector, sessionScope, projectScope, userScope),
     listing,
     new ChoosePresenter(messages),
   );
