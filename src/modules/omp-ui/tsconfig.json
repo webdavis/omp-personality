@@ -6,5 +6,10 @@
     "outDir": "../../../.tsbuild/omp-ui"
   },
   "include": ["."],
-  "references": [{ "path": "../omp-context" }, { "path": "../personality" }, { "path": "../presentation" }]
+  "references": [
+    { "path": "../omp-context" },
+    { "path": "../personality" },
+    { "path": "../presentation" },
+    { "path": "../command" }
+  ]
 }

@@ -1,0 +1,33 @@
+import { expect, test } from "bun:test";
+import { CommandLine } from "../../../src/modules/command/command-line.ts";
+import { PersonalityCommand } from "../../../src/modules/command/personality-command.ts";
+import { OmpContext } from "../../../src/modules/omp-context/omp-context.ts";
+import { OmpPersonalityCommand } from "../../../src/modules/omp-ui/omp-personality-command.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { CommandProblemOutputSpy } from "../helpers/command-problem-output-spy.ts";
+import { OmpFake } from "../helpers/omp-fake.ts";
+import { SubcommandSpy } from "../helpers/subcommand-spy.ts";
+
+test("runs /personality with the words typed after it", async () => {
+  const { omp, show } = makeSUT();
+
+  await omp.runCommand("personality", "show terse");
+
+  expect(show.inputs.map(({ words }) => words)).toEqual([["terse"]]);
+});
+
+function makeSUT() {
+  const omp = new OmpFake();
+  const context = new OmpContext();
+  const show = new SubcommandSpy("show", "Show the personality in use");
+  const command = new PersonalityCommand(
+    [show],
+    new SubcommandSpy(""),
+    new CommandLine(),
+    new CommandProblemOutputSpy(),
+  );
+  const sut = new OmpPersonalityCommand(context, command);
+  sut.register(omp as never);
+  trackForMemoryLeaks(sut, "OmpPersonalityCommand");
+  return { omp, context, show };
+}
