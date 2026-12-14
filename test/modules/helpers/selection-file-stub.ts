@@ -6,4 +6,8 @@ export class SelectionFileStub implements SelectionFile {
   async read(): Promise<string | undefined> {
     return this.name;
   }
+
+  async write(): Promise<boolean> {
+    return true;
+  }
 }

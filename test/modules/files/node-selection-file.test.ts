@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { NodeFileWrites } from "../../../src/modules/files/node-file-writes.ts";
 import { NodeSelectionFile } from "../../../src/modules/files/node-selection-file.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { PersonalityFoldersStub } from "../helpers/personality-folders-stub.ts";
@@ -54,6 +55,7 @@ test("reads the project's selected file in the current folder at each read", asy
     () => current,
     new PersonalityFoldersStub(folder),
     "project",
+    new NodeFileWrites(),
     new ProblemReporterSpy(),
   );
   writeIn(join(current, ".omp", "personalities"), "terse\n");
@@ -64,6 +66,14 @@ test("reads the project's selected file in the current folder at each read", asy
   const second = await sut.read();
 
   expect([first, second]).toEqual(["terse", "friendly"]);
+});
+
+test("saves the name in the folder's selected file, making the folder", async () => {
+  const { sut } = makeSUT();
+
+  const saved = await sut.write("terse");
+
+  expect([saved, readFileSync(join(folder, "selected"), "utf8")]).toEqual([true, "terse\n"]);
 });
 
 function writeIn(personalities: string, text: string): void {
@@ -78,7 +88,13 @@ function aSelectedFile(text: string): void {
 
 function makeSUT() {
   const problems = new ProblemReporterSpy();
-  const sut = new NodeSelectionFile(() => scratch, new PersonalityFoldersStub(folder), "user", problems);
+  const sut = new NodeSelectionFile(
+    () => scratch,
+    new PersonalityFoldersStub(folder),
+    "user",
+    new NodeFileWrites(),
+    problems,
+  );
   trackForMemoryLeaks(sut, "NodeSelectionFile");
   return { sut, problems };
 }
