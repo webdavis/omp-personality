@@ -28,6 +28,14 @@ test("records a name set for the session as the session's latest choice", () => 
   expect(history.choices).toEqual([{ name: "friendly" }, { name: "terse" }]);
 });
 
+test("records off, with the personality in use before, when the session is paused", () => {
+  const { sut, history } = makeSUT([{ name: "terse" }]);
+
+  sut.pause("terse");
+
+  expect(history.choices).toEqual([{ name: "terse" }, { off: true, previous: "terse" }]);
+});
+
 function makeSUT(choices: RecordedChoice[] = []) {
   const history = new SessionHistoryFake(choices);
   const sut = new SessionPersonalityScope(history);

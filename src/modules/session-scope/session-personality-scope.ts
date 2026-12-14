@@ -1,9 +1,10 @@
 import type { PersonalityScope } from "../selection/personality-scope.ts";
 import type { ScopeAnswer } from "../selection/scope-answer.ts";
+import type { PausablePersonalityScope } from "../setting/pausable-personality-scope.ts";
 import type { SettablePersonalityScope } from "../setting/settable-personality-scope.ts";
 import type { SessionHistory } from "./session-history.ts";
 
-export class SessionPersonalityScope implements PersonalityScope, SettablePersonalityScope {
+export class SessionPersonalityScope implements PersonalityScope, SettablePersonalityScope, PausablePersonalityScope {
   constructor(private readonly history: SessionHistory) {}
 
   async answer(): Promise<ScopeAnswer> {
@@ -14,5 +15,9 @@ export class SessionPersonalityScope implements PersonalityScope, SettablePerson
 
   set(name: string): void {
     this.history.record({ name });
+  }
+
+  pause(previous: string | undefined): void {
+    this.history.record({ off: true, previous });
   }
 }
