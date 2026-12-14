@@ -31,13 +31,26 @@ export class PersonalityCommand {
   }
 
   completions(prefix: string): Completion[] {
-    return [
-      ...(this.fallback.completions?.() ?? []),
-      ...this.subcommands
-        .filter(({ word }) => word !== "")
-        .map(({ word }) => ({ label: word, hint: this.hints.hint(word) })),
-      ...this.line.flags.map(({ flag }) => ({ label: flag, hint: this.hints.flagHint(flag) })),
-    ].filter(({ label }) => label.startsWith(prefix));
+    const typed = prefix.slice(prefix.lastIndexOf(" ") + 1);
+    const [word] = this.line.read(prefix.slice(0, prefix.length - typed.length)).words;
+    return this.candidatesAfter(word).filter(({ label }) => label.startsWith(typed));
+  }
+
+  private candidatesAfter(word: string | undefined): Completion[] {
+    if (word === undefined)
+      return [
+        ...(this.fallback.completions?.() ?? []),
+        ...this.subcommands
+          .filter(({ word }) => word !== "")
+          .map(({ word }) => ({ label: word, hint: this.hints.hint(word) })),
+        ...this.flagCompletions(),
+      ];
+    const target = this.subcommands.find((each) => each.word === word) ?? this.fallback;
+    return target.takesScope ? this.flagCompletions() : [];
+  }
+
+  private flagCompletions(): Completion[] {
+    return this.line.flags.map(({ flag }) => ({ label: flag, hint: this.hints.flagHint(flag) }));
   }
 
   private usage(): UsageEntry[] {
