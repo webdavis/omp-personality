@@ -118,6 +118,15 @@ test("gives how many test prompts there are to evaluate with", () => {
   expect(sut.size()).toBe(3);
 });
 
+test.each([0, 4])("runs nothing for a limit of %p, giving how many test prompts there are", async (limit) => {
+  const connection = new ModelConnectionFake();
+  const { sut, listener } = makeSUT(connection);
+
+  const outcome = await sut.run("terse", limit, listener);
+
+  expect([outcome, listener.started, connection.calls]).toEqual([{ problem: "bad limit", most: 3 }, [], []]);
+});
+
 function makeSUT(connection: ModelConnectionFake | ConnectProblem) {
   const listener = new EvalListenerSpy();
   const sut = new PersonalityEval(

@@ -24,9 +24,11 @@ export class PersonalityEval implements Evaluator {
   async run(name: string, limit: number, listener: EvalListener): Promise<EvalOutcome> {
     const personality = await this.store.retrieve(name);
     if (!personality) return { problem: "unavailable" };
+    const all = this.prompts.list();
+    if (limit < 1 || limit > all.length) return { problem: "bad limit", most: all.length };
+    const prompts = all.slice(0, limit);
     const connection = await this.model.connect();
     if ("problem" in connection) return connection;
-    const prompts = this.prompts.list().slice(0, limit);
     listener.starting(name, connection.model, 1 + 2 * prompts.length);
     const result: EvalResult = { name, model: connection.model, review: undefined, replies: [], stopped: undefined };
     try {
