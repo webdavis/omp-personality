@@ -38,14 +38,26 @@ export class FilePersonalityListing implements PersonalityListing {
         return [];
       }
       const path = join(folder, file);
+      const text = this.textOf(path);
+      if (text === undefined) return [];
       try {
-        const { fields } = this.parser.parse(readFileSync(path, "utf8"));
+        const { fields } = this.parser.parse(text);
         return [{ name, description: fields.description as string, place, path }];
       } catch (error) {
         this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
         return [];
       }
     });
+  }
+
+  private textOf(path: string): string | undefined {
+    try {
+      return readFileSync(path, "utf8");
+    } catch (error) {
+      const { code, message } = error as NodeJS.ErrnoException;
+      this.reporter.report({ kind: "unreadable file", path, reason: code ?? message });
+      return undefined;
+    }
   }
 }
 
