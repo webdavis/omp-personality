@@ -29,6 +29,19 @@ test("/personality <name> sets the personality for the session from the next tur
   });
 });
 
+test("the personality set for the session beats the one the user selected", async () => {
+  const { omp } = makeSUT();
+  aFile(shipped, "terse.md", "Short replies.\n");
+  aFile(user, "friendly.md", "Warm replies.\n");
+  aFile(user, "selected", "friendly\n");
+  await omp.emit("session_start");
+
+  await omp.runCommand("personality", "terse");
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nShort replies.")] });
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
