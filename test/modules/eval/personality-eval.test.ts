@@ -92,6 +92,17 @@ test("reports a call that fails because it was cancelled as cancelled", async ()
   expect(outcome).toMatchObject({ replies: [], stopped: "cancelled" });
 });
 
+test.each([
+  [{ problem: "no model" } as const],
+  [{ problem: "no auth", model: "anthropic/claude-opus-4-5", reason: "No API key" } as const],
+])("runs nothing when the model cannot be reached: %p", async (problem) => {
+  const { sut, listener } = makeSUT(problem);
+
+  const outcome = await sut.run("terse", 3, listener);
+
+  expect([outcome, listener.started]).toEqual([problem, []]);
+});
+
 function makeSUT(connection: ModelConnectionFake | ConnectProblem) {
   const listener = new EvalListenerSpy();
   const sut = new PersonalityEval(
