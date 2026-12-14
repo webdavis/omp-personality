@@ -8,6 +8,7 @@ import type { EvalOutcome } from "./eval-outcome.ts";
 import type { EvalResult } from "./eval-result.ts";
 import type { ModelCall } from "./model-call.ts";
 import type { ModelConnection } from "./model-connection.ts";
+import type { ScoredReply } from "./scored-reply.ts";
 import type { TestPrompts } from "./test-prompts.ts";
 
 const DEFAULT_LIMIT = 5;
@@ -62,16 +63,14 @@ export class PersonalityEval implements Evaluator {
     for (const prompt of prompts) {
       if (connection.cancelled()) return void (result.stopped = "cancelled");
       const reply = await connection.askAs(personality, prompt);
-      const words = wordsIn(reply);
-      if (connection.cancelled()) {
-        result.replies.push({ prompt, words, score: undefined, reason: "" });
-        return void (result.stopped = "cancelled");
-      }
+      const scored: ScoredReply = { prompt, reply, words: wordsIn(reply), score: undefined, reason: "" };
+      result.replies.push(scored);
+      if (connection.cancelled()) return void (result.stopped = "cancelled");
       const verdict = await connection.ask(
         SCORE_INSTRUCTIONS,
         `${describe(personality)}\n\n# Prompt\n${prompt}\n\n# Reply\n${reply}`,
       );
-      result.replies.push({ prompt, words, ...scoreOf(verdict) });
+      Object.assign(scored, scoreOf(verdict));
     }
   }
 }

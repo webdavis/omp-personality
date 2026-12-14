@@ -13,8 +13,20 @@ test("reports the eval as a document: the model, a different judge, the review, 
     judge: "openai/gpt-5",
     review: { reminder: true, instructionWords: 120, findings: "- Line 3 is vague." },
     replies: [
-      { prompt: "What is a closure?", words: 30, score: 4, reason: "Short | plain." },
-      { prompt: "How do I rename a branch?", words: 11, score: 5, reason: "Exactly right." },
+      {
+        prompt: "What is a closure?",
+        reply: "A function that keeps its scope.",
+        words: 30,
+        score: 4,
+        reason: "Short | plain.",
+      },
+      {
+        prompt: "How do I rename a branch?",
+        reply: "```sh\ngit branch -m new-name\n```",
+        words: 11,
+        score: 5,
+        reason: "Exactly right.",
+      },
     ],
     stopped: undefined,
   });
@@ -69,7 +81,15 @@ test("averages only the words when no reply has a score", () => {
     model: "anthropic/claude-opus-4-5",
     judge: "anthropic/claude-opus-4-5",
     review: { reminder: false, instructionWords: 120, findings: "No findings." },
-    replies: [{ prompt: "What is a closure?", words: 30, score: undefined, reason: "" }],
+    replies: [
+      {
+        prompt: "What is a closure?",
+        reply: "A function that keeps its scope.",
+        words: 30,
+        score: undefined,
+        reason: "",
+      },
+    ],
     stopped: "cancelled",
   });
 

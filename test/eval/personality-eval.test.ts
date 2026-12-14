@@ -12,7 +12,7 @@ import { TestPromptsStub } from "../helpers/test-prompts-stub.ts";
 const TERSE = { name: "terse", instructions: "Short replies.", reminder: "Keep it short." };
 const PROMPTS = ["What is a closure?", "How do I rename a branch?", "Explain the event loop."];
 
-test("announces the model, the judge and the n prompts, then reviews the personality and asks and scores each of the first n prompts in turn", async () => {
+test("announces the model, the judge and the n prompts, then reviews the personality and asks and scores each, keeping each reply of the first n prompts in turn", async () => {
   const connection = new ModelConnectionFake();
   const { sut, listener } = makeSUT(connection);
 
@@ -32,8 +32,14 @@ test("announces the model, the judge and the n prompts, then reviews the persona
     judge: "openai/gpt-5",
     review: { reminder: true, instructionWords: 2, findings: "- No findings." },
     replies: [
-      { prompt: "What is a closure?", words: 3, score: 4, reason: "Short and plain." },
-      { prompt: "How do I rename a branch?", words: 3, score: 4, reason: "Short and plain." },
+      { prompt: "What is a closure?", reply: "Renamed it here.", words: 3, score: 4, reason: "Short and plain." },
+      {
+        prompt: "How do I rename a branch?",
+        reply: "Renamed it here.",
+        words: 3,
+        score: 4,
+        reason: "Short and plain.",
+      },
     ],
     stopped: undefined,
   });
@@ -48,7 +54,7 @@ test("keeps a verdict it cannot read a score from as the reason, with no score",
   const outcome = await sut.run("terse", 1, listener);
 
   expect("replies" in outcome && outcome.replies).toEqual([
-    { prompt: "What is a closure?", words: 3, score: undefined, reason: "Mostly fine." },
+    { prompt: "What is a closure?", reply: "Renamed it here.", words: 3, score: undefined, reason: "Mostly fine." },
   ]);
 });
 
@@ -92,6 +98,26 @@ test("reports a call that fails because it was cancelled as cancelled", async ()
 
   expect(outcome).toMatchObject({ replies: [], stopped: "cancelled" });
 });
+
+test.each([
+  [Infinity, "overloaded"],
+  [3, "cancelled"],
+])(
+  "keeps a reply with no score when asking for its score fails or is cancelled: cancelled after %p calls",
+  async (cancelAfter, stopped) => {
+    const connection = new ModelConnectionFake();
+    connection.failAt = 3;
+    connection.cancelAfter = cancelAfter;
+    const { sut, listener } = makeSUT(connection);
+
+    const outcome = await sut.run("terse", 3, listener);
+
+    expect(outcome).toMatchObject({
+      replies: [{ prompt: "What is a closure?", reply: "Renamed it here.", words: 3, score: undefined, reason: "" }],
+      stopped,
+    });
+  },
+);
 
 test.each([
   [{ problem: "no model" } as const],
