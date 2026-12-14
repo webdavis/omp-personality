@@ -88,6 +88,23 @@ test("passes over a session choice that is both off and named, keeping the one b
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
 });
 
+test("/personality with an unknown name warns with the names to choose from and changes nothing", async () => {
+  const { omp } = makeSUT();
+  aFile(shipped, "terse.md", "Short replies.\n");
+  aFile(user, "friendly.md", "Warm replies.\n");
+  aFile(user, "selected", "friendly\n");
+  await omp.emit("session_start");
+
+  await omp.runCommand("personality", "gone");
+  const turn = await omp.emit("before_agent_start", { systemPrompt: OMP_PROMPT });
+
+  expect(omp.notifications).toEqual([
+    { text: 'omp-personality: there is no personality named "gone". Choose one of: friendly, terse.', type: "warning" },
+  ]);
+  expect(omp.entries).toEqual([]);
+  expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
