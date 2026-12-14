@@ -4,12 +4,13 @@ import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
 import { DocumentViewSpy } from "../helpers/document-view-spy.ts";
 import { MessageViewSpy } from "../helpers/message-view-spy.ts";
 
-test("reports the eval as a document: the model, the review, a table of the replies and the averages", () => {
+test("reports the eval as a document: the model, a different judge, the review, a table of the replies and the averages", () => {
   const { sut, documents } = makeSUT();
 
   sut.report({
     name: "terse",
     model: "anthropic/claude-opus-4-5",
+    judge: "openai/gpt-5",
     review: { reminder: true, instructionWords: 120, findings: "- Line 3 is vague." },
     replies: [
       { prompt: "What is a closure?", words: 30, score: 4, reason: "Short | plain." },
@@ -21,7 +22,7 @@ test("reports the eval as a document: the model, the review, a table of the repl
   expect(documents.documents).toEqual([
     [
       "# Eval: terse",
-      "Model: `anthropic/claude-opus-4-5`.",
+      "Model: `anthropic/claude-opus-4-5`. Judge: `openai/gpt-5`.",
       "## Review",
       "Reminder: present. Instructions: 120 words.",
       "- Line 3 is vague.",
@@ -43,6 +44,7 @@ test("reports an eval that stopped early with the parts that finished, and why i
   sut.report({
     name: "terse",
     model: "anthropic/claude-opus-4-5",
+    judge: "anthropic/claude-opus-4-5",
     review: undefined,
     replies: [],
     stopped: "cancelled",
@@ -65,6 +67,7 @@ test("averages only the words when no reply has a score", () => {
   sut.report({
     name: "terse",
     model: "anthropic/claude-opus-4-5",
+    judge: "anthropic/claude-opus-4-5",
     review: { reminder: false, instructionWords: 120, findings: "No findings." },
     replies: [{ prompt: "What is a closure?", words: 30, score: undefined, reason: "" }],
     stopped: "cancelled",

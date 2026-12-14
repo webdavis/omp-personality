@@ -29,6 +29,7 @@ test("announces the model, the judge and the n prompts, then reviews the persona
   expect(outcome).toEqual({
     name: "terse",
     model: "anthropic/claude-opus-4-5",
+    judge: "openai/gpt-5",
     review: { reminder: true, instructionWords: 2, findings: "- No findings." },
     replies: [
       { prompt: "What is a closure?", words: 3, score: 4, reason: "Short and plain." },

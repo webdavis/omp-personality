@@ -45,10 +45,10 @@ export class EvalPresenter implements EvalOutput {
   }
 }
 
-function documentOf({ name, model, review, replies, stopped }: EvalResult): string {
+function documentOf({ name, model, judge, review, replies, stopped }: EvalResult): string {
   return [
     `# Eval: ${name}`,
-    `Model: \`${model}\`.`,
+    model === judge ? `Model: \`${model}\`.` : `Model: \`${model}\`. Judge: \`${judge}\`.`,
     ...(stopped ? [`Stopped early: ${stopped}. Only the parts that finished are here.`] : []),
     "## Review",
     ...(review
