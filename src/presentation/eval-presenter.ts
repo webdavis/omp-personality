@@ -21,6 +21,8 @@ export class EvalPresenter implements EvalOutput {
     if ("problem" in outcome) {
       if (outcome.problem === "no model")
         this.view.warn("omp-personality: omp has no model in use, so the eval cannot run.");
+      if (outcome.problem === "no auth")
+        this.view.warn(`omp-personality: omp cannot reach ${outcome.model}, so the eval cannot run: ${outcome.reason}`);
       return;
     }
     this.documents.show(documentOf(outcome));

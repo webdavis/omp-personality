@@ -93,6 +93,16 @@ test("warns that the eval cannot run while omp has no model in use", () => {
   expect(view.messages).toEqual([{ warn: "omp-personality: omp has no model in use, so the eval cannot run." }]);
 });
 
+test("warns that the eval cannot run when omp cannot reach the model", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ problem: "no auth", model: "anthropic/claude-opus-4-5", reason: "No API key" });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: omp cannot reach anthropic/claude-opus-4-5, so the eval cannot run: No API key" },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const documents = new DocumentViewSpy();
