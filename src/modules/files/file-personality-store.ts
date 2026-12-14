@@ -21,26 +21,29 @@ export class FilePersonalityStore implements PersonalityStore {
       this.reporter.report({ kind: "invalid name", name });
       return undefined;
     }
+    let skipped = false;
     for (const folder of [this.folders.project(this.currentFolder()), this.folders.user(), this.shippedFolder]) {
       const path = join(folder, `${name}.md`);
-      const text = await this.textOf(path);
-      if (text === undefined) continue;
+      const read = await readFile(path, "utf8").then(
+        (text) => ({ text }),
+        (error: NodeJS.ErrnoException) => ({ error }),
+      );
+      if ("error" in read) {
+        if (read.error.code === "ENOENT") continue;
+        this.reporter.report({ kind: "unreadable file", path, reason: read.error.code ?? read.error.message });
+        skipped = true;
+        continue;
+      }
       try {
-        const { fields, body } = this.parser.parse(text);
+        const { fields, body } = this.parser.parse(read.text);
         return { name, path, instructions: body.trim(), reminder: reminderOf(fields) };
       } catch (error) {
         this.reporter.report({ kind: "malformed file", path, reason: (error as Error).message });
+        skipped = true;
       }
     }
+    if (!skipped) this.reporter.report({ kind: "missing name", name });
     return undefined;
-  }
-
-  private textOf(path: string): Promise<string | undefined> {
-    return readFile(path, "utf8").catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== "ENOENT")
-        this.reporter.report({ kind: "unreadable file", path, reason: error.code ?? error.message });
-      return undefined;
-    });
   }
 }
 

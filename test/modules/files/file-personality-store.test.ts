@@ -134,6 +134,14 @@ test("retrieves nothing when no folder holds a personality file of that name", a
   expect(personality).toBeUndefined();
 });
 
+test("reports a valid name no folder holds as missing", async () => {
+  const { sut, problems } = makeSUT();
+
+  await sut.retrieve("terse");
+
+  expect(problems.problems).toEqual([{ kind: "missing name", name: "terse" }]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, name), text);
