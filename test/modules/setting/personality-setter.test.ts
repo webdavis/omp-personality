@@ -63,6 +63,21 @@ test("turns the session off, keeping the personality in use", async () => {
   expect([changed, session.pauses]).toEqual(["changed", ["terse"]]);
 });
 
+test("clears the project's saved personality, telling what changed", async () => {
+  const session = new ScopeWritesSpy();
+  const sut = new PersonalitySetter(
+    new PersonalityStoreStub([TERSE]),
+    new PersonalitySelectorStub(TERSE),
+    session,
+    new ScopeWritesSpy("unchanged"),
+    new ScopeWritesSpy(),
+  );
+
+  const changed = await sut.off("project");
+
+  expect([changed, session.pauses]).toEqual(["unchanged", []]);
+});
+
 function makeSUT() {
   const session = new ScopeWritesSpy();
   const project = new ScopeWritesSpy();
