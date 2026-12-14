@@ -88,5 +88,5 @@ export function wirePersonality(
   const fallback = new ChooseSubcommand(setter, listing, new ChoosePresenter(messages));
   const hints = new CommandHints();
   const command = new PersonalityCommand(subcommands, fallback, new CommandLine(), hints, commandProblems);
-  new OmpPersonalityCommand(context, command, hints).register(omp);
+  new OmpPersonalityCommand(context, command, hints, status).register(omp);
 }

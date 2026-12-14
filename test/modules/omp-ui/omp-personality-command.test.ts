@@ -7,6 +7,7 @@ import { CommandHints } from "../../../src/modules/presentation/command-hints.ts
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { CommandProblemOutputSpy } from "../helpers/command-problem-output-spy.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
+import { StatusRefreshSpy } from "../helpers/status-refresh-spy.ts";
 import { SubcommandSpy } from "../helpers/subcommand-spy.ts";
 
 test("runs /personality with the words typed after it", async () => {
@@ -44,6 +45,14 @@ test("keeps the text before the completed word in what omp puts on the line", ()
   ]);
 });
 
+test("refreshes the status chip after /personality runs", async () => {
+  const { omp, status } = makeSUT();
+
+  await omp.runCommand("personality", "show");
+
+  expect(status.refreshes).toBe(1);
+});
+
 function makeSUT() {
   const omp = new OmpFake();
   const context = new OmpContext();
@@ -55,8 +64,9 @@ function makeSUT() {
     new CommandHints(),
     new CommandProblemOutputSpy(),
   );
-  const sut = new OmpPersonalityCommand(context, command, new CommandHints());
+  const status = new StatusRefreshSpy();
+  const sut = new OmpPersonalityCommand(context, command, new CommandHints(), status);
   sut.register(omp as never);
   trackForMemoryLeaks(sut, "OmpPersonalityCommand");
-  return { omp, context, show };
+  return { omp, context, show, status };
 }
