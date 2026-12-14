@@ -4,10 +4,8 @@ import type { ListedPersonality } from "../../../src/modules/command/listed-pers
 export class EditablePersonalitiesSpy implements EditablePersonalities {
   readonly messages: unknown[] = [];
 
-  constructor(
-    private readonly editable: string | undefined = "/home/terse.md",
-    private readonly wellFormed = true,
-  ) {}
+  editable: string | undefined = "/home/terse.md";
+  wellFormed = true;
 
   async editablePath(listed: ListedPersonality): Promise<string | undefined> {
     this.messages.push({ editablePath: listed.name });

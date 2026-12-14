@@ -27,6 +27,15 @@ test("warns that there is no personality of that name to edit, opening nothing",
   expect(output.messages).toEqual([{ unknown: "tersse", names: ["terse"] }]);
 });
 
+test("opens no editor when the personality cannot be made editable", async () => {
+  const { sut, files, editor, output } = makeSUT();
+  files.editable = undefined;
+
+  await sut.run({ words: ["terse"], scope: undefined, usage: [] });
+
+  expect([editor.opened, output.messages]).toEqual([[], []]);
+});
+
 function makeSUT(files = new EditablePersonalitiesSpy(), editor = new EditorStub()) {
   const output = new EditOutputSpy();
   const sut = new EditSubcommand(new PersonalityListingStub([TERSE]), files, editor, output);
