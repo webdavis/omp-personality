@@ -53,6 +53,15 @@ test("the status chip counts no subagent's reply", async () => {
   expect(omp.status).toBe("<accent>personality: terse</accent>");
 });
 
+test("the status chip stays hidden when omp's plugin settings set showStatus to false", async () => {
+  pluginSettings.settings.set("@webdavis/omp-personality in /repo", { showStatus: false });
+  const omp = await aSession();
+
+  await omp.runCommand("personality", "terse");
+
+  expect(omp.status).toBeUndefined();
+});
+
 function aReply(text: string) {
   return { role: "assistant", content: [{ type: "text", text }] };
 }
