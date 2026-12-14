@@ -130,6 +130,16 @@ test("a save that fails halfway leaves the saved personality whole, with one war
   expect(turn).toMatchObject({ systemPrompt: [expect.stringContaining("# Personality\nWarm replies.")] });
 });
 
+test("/personality completes the scope flags after a name and after off, but not after on", async () => {
+  const omp = await aSession();
+
+  const labels = ["terse --", "off --", "on --"].map((prefix) =>
+    (omp.completionsFor("personality", prefix) as { label: string }[]).map(({ label }) => label),
+  );
+
+  expect(labels).toEqual([["--project", "--user"], ["--project", "--user"], []]);
+});
+
 function aFile(folder: string, name: string, text: string): void {
   files.texts.set(join(folder, name), text);
 }
