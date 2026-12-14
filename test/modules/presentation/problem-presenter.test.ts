@@ -33,6 +33,18 @@ test("warns that a personality file is skipped when it is malformed", () => {
   ]);
 });
 
+test("warns that a personality name is skipped when it breaks the name rule", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "invalid name", name: "../../x" });
+
+  expect(view.messages).toEqual([
+    {
+      warn: 'omp-personality: "../../x" is no valid personality name, so it is skipped. A name is lowercase letters, digits and dashes, and starts with a letter or digit.',
+    },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ProblemPresenter(view);
