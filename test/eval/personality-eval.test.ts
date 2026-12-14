@@ -127,12 +127,23 @@ test.each([0, 4])("runs nothing for a limit of %p, giving how many test prompts 
   expect([outcome, listener.started, connection.calls]).toEqual([{ problem: "bad limit", most: 3 }, [], []]);
 });
 
-function makeSUT(connection: ModelConnectionFake | ConnectProblem) {
+test.each([
+  [PROMPTS, 3],
+  [[...PROMPTS, ...PROMPTS], 5],
+])("asks 5 test prompts when given no limit, or every one when there are fewer", async (prompts, asked) => {
+  const { sut, listener } = makeSUT(new ModelConnectionFake(), prompts);
+
+  const outcome = await sut.run("terse", undefined, listener);
+
+  expect("replies" in outcome && outcome.replies.length).toBe(asked);
+});
+
+function makeSUT(connection: ModelConnectionFake | ConnectProblem, prompts = PROMPTS) {
   const listener = new EvalListenerSpy();
   const sut = new PersonalityEval(
     new PersonalityStoreStub([TERSE]),
     new ModelCallStub(connection),
-    new TestPromptsStub(PROMPTS),
+    new TestPromptsStub(prompts),
   );
   trackForMemoryLeaks(sut, "PersonalityEval");
   return { sut, listener };
