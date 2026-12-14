@@ -5,7 +5,7 @@ export class OmpCurrentModel implements CurrentModel {
   constructor(private readonly context: OmpContext) {}
 
   current(): string | undefined {
-    const model = this.context.current().model!;
-    return `${model.provider}/${model.id}`;
+    const { model } = this.context.current();
+    return model && `${model.provider}/${model.id}`;
   }
 }

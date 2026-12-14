@@ -13,6 +13,12 @@ test("gives the model in use as its provider and id", () => {
   expect(model).toBe("anthropic/claude-opus-4-5");
 });
 
+test("gives nothing while omp has no model in use", () => {
+  const model = makeSUT(new OmpFake()).current();
+
+  expect(model).toBeUndefined();
+});
+
 function makeSUT(omp: OmpFake) {
   const context = new OmpContext();
   context.update(omp.context() as never);
