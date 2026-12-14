@@ -1,3 +1,4 @@
+import type { Change } from "../../../src/modules/personality/change.ts";
 import type { SelectionFile } from "../../../src/modules/saved-scope/selection-file.ts";
 
 export class SelectionFileStub implements SelectionFile {
@@ -9,5 +10,9 @@ export class SelectionFileStub implements SelectionFile {
 
   async write(): Promise<boolean> {
     return true;
+  }
+
+  async remove(): Promise<Change> {
+    return "changed";
   }
 }

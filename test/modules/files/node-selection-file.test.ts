@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NodeFileWrites } from "../../../src/modules/files/node-file-writes.ts";
@@ -92,6 +92,15 @@ test("leaves the saved name whole, reporting it, when writing the new one fails 
 
   expect([saved, readFileSync(join(folder, "selected"), "utf8")]).toEqual([false, "friendly\n"]);
   expect(problems.problems).toEqual([{ kind: "unwritable file", path: join(folder, "selected"), reason: "ENOSPC" }]);
+});
+
+test("removes the folder's selected file", async () => {
+  const { sut } = makeSUT();
+  aSelectedFile("terse\n");
+
+  const removed = await sut.remove();
+
+  expect([removed, existsSync(join(folder, "selected"))]).toEqual(["changed", false]);
 });
 
 function writeIn(personalities: string, text: string): void {

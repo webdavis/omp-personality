@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { Change } from "../personality/change.ts";
 import type { ProblemReporter } from "../personality/problem-reporter.ts";
 import type { Scope } from "../personality/scope.ts";
 import type { SelectionFile } from "../saved-scope/selection-file.ts";
@@ -40,6 +41,11 @@ export class NodeSelectionFile implements SelectionFile {
       await this.writes.remove(temporary).catch(() => undefined);
       return false;
     }
+  }
+
+  async remove(): Promise<Change> {
+    await this.writes.remove(join(this.folder(), "selected"));
+    return "changed";
   }
 
   private folder(): string {
