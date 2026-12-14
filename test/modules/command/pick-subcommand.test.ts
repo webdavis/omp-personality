@@ -37,6 +37,14 @@ test("gives the summary when omp has no screen to open the picker on", async () 
   expect([summary.inputs, choose.inputs, off.inputs]).toEqual([[INPUT], [], []]);
 });
 
+test("changes nothing when the picker is cancelled", async () => {
+  const { sut, summary, choose, off } = makeSUT("cancelled");
+
+  await sut.run(INPUT);
+
+  expect([summary.inputs, choose.inputs, off.inputs]).toEqual([[], [], []]);
+});
+
 function makeSUT(picked: Picked) {
   const rows = new PickerRowsSpy();
   const picker = new PickerStub(picked);
