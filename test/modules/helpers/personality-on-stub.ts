@@ -1,9 +1,12 @@
 import type { PersonalityOn } from "../../../src/modules/command/personality-on.ts";
 
 export class PersonalityOnStub implements PersonalityOn {
-  constructor(private readonly resumed: string | undefined) {}
+  calls = 0;
 
-  async on(): Promise<string | undefined> {
+  constructor(private readonly resumed: string | undefined | false) {}
+
+  async on(): Promise<string | undefined | false> {
+    this.calls++;
     return this.resumed;
   }
 }

@@ -1,3 +1,3 @@
 export interface PersonalityOn {
-  on(): Promise<string | undefined>;
+  on(): Promise<string | undefined | false>;
 }

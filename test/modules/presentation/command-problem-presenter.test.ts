@@ -47,6 +47,16 @@ test("warns that only one scope flag can be used, with the usage", () => {
   ]);
 });
 
+test("warns that a subcommand takes no words after it, with the usage", () => {
+  const { sut, view } = makeSUT();
+
+  sut.report({ kind: "words not taken", word: "show", words: ["--usr", "now"], usage: USAGE });
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: /personality show takes no --usr now. Usage: /personality, /personality show." },
+  ]);
+});
+
 test("names the choice of a personality by its name in the usage", () => {
   const { sut, view } = makeSUT();
 

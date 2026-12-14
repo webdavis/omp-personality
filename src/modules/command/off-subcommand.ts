@@ -1,3 +1,4 @@
+import type { CommandProblemOutput } from "../presentation/command-problem-output.ts";
 import type { OffOutput } from "../presentation/off-output.ts";
 import type { PersonalityOff } from "./personality-off.ts";
 import type { Subcommand } from "./subcommand.ts";
@@ -10,9 +11,11 @@ export class OffSubcommand implements Subcommand {
   constructor(
     private readonly personality: PersonalityOff,
     private readonly output: OffOutput,
+    private readonly problems: CommandProblemOutput,
   ) {}
 
-  async run({ scope }: SubcommandInput): Promise<void> {
+  async run({ words, scope, usage }: SubcommandInput): Promise<void> {
+    if (words.length > 0) return this.problems.report({ kind: "words not taken", word: this.word, words, usage });
     const change = await this.personality.off(scope);
     if (!scope) return this.output.off();
     if (change === "changed") return this.output.cleared(scope);
