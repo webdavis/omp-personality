@@ -271,6 +271,7 @@ GitHub API, as CI does.
 ```bash
 bun run test               # runs the unit and integration tests, which load nothing from omp
 bun run test:omp           # runs the contract tests, which load omp, with the settings saved in test/fixtures
+bun run load:check         # loads the extension, packed as npm publishes it, in the compiled omp program on your PATH
 bun run typechecker        # runs the TypeScript type-checker on src/ and test/
 bun run format             # formats the files with Prettier
 bun run format:check       # checks the format and changes no file
