@@ -18,6 +18,14 @@ test("evaluates the named personality over 5 test prompts, telling progress and 
   expect(output.messages).toEqual([{ report: OUTCOME }]);
 });
 
+test("evaluates over as many test prompts as --limit gives", async () => {
+  const { sut, evaluator } = makeSUT();
+
+  await sut.run({ words: ["terse", "--limit", "8"], scope: undefined, usage: [] });
+
+  expect(evaluator.runs.map(([, limit]) => limit)).toEqual([8]);
+});
+
 function makeSUT() {
   const evaluator = new EvaluatorStub(8, OUTCOME);
   const output = new EvalOutputSpy();

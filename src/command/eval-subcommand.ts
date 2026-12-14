@@ -17,7 +17,7 @@ export class EvalSubcommand implements Subcommand {
   ) {}
 
   async run({ words }: SubcommandInput): Promise<void> {
-    const [name = ""] = words;
-    this.output.report(await this.evaluator.run(name, 5, this.output));
+    const [name = "", , limit = "5"] = words;
+    this.output.report(await this.evaluator.run(name, Number(limit), this.output));
   }
 }
