@@ -127,7 +127,8 @@ go to the agent. The extension does these steps, one call at a time:
    `evals/prompts.json`.
 3. For each reply, the model gives a score from 1 to 5 and a reason.
 
-The report shows the review, the number of words and the score of each reply, and the averages. `--limit <n>` sets the
+The report shows the review, the number of words and the score of each reply, and the averages. Below them, a section
+for each test prompt shows the prompt, the full reply and the reason for the score. `--limit <n>` sets the
 number of test prompts, from 1 to 8. Before the first call, the extension tells you the number of calls. Press Esc to
 stop the calls. The report then shows the steps that are complete.
 
