@@ -7,6 +7,7 @@ import type { PersonalityListing } from "./personality-listing.ts";
 import type { SubcommandInput } from "./subcommand-input.ts";
 
 const NEW_NAME = /^[a-z0-9][a-z0-9-]*$/;
+const RESERVED = ["off", "on", "show", "edit", "eval"];
 
 export class ChooseSubcommand implements Fallback {
   readonly takesScope = true;
@@ -22,6 +23,7 @@ export class ChooseSubcommand implements Fallback {
     const name = words.join(" ");
     const names = this.listing.list().map((listed) => listed.name);
     if (!names.includes(name)) {
+      if (RESERVED.includes(name)) return this.output.reserved(name);
       if (NEW_NAME.test(name) && (await this.creator.create(name, scope))) return;
       return this.output.unknown(name, names);
     }
