@@ -39,6 +39,20 @@ test("gives no average before any reply", () => {
   expect(sut.average(5)).toBeUndefined();
 });
 
+test.each([
+  ["Run this:\n```bash\nbun run verify\n```\nThen commit.", 4],
+  ["Run this:\n~~~\nbun run verify\n~~~", 2],
+  ["Two:\n```\none two\n```\nand\n````md\n```\nthree\n```\n````\ndone.", 3],
+  ["Unclosed:\n```\nbun run verify", 1],
+  ["A:\n```\none\n```js\ntwo three\n```  \nB.", 2],
+])("leaves fenced code out of a reply's words: %p has %p", (reply, words) => {
+  const sut = makeSUT();
+
+  sut.count(reply);
+
+  expect(sut.average(5)).toBe(words);
+});
+
 function makeSUT() {
   const sut = new ReplyLengthMeter();
   trackForMemoryLeaks(sut, "ReplyLengthMeter");
