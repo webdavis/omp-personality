@@ -9,6 +9,7 @@ export class OmpFake {
   readonly notifications: { text: string; type: string | undefined }[] = [];
   agentKind: "main" | "sub" = "main";
   cwd = "/repo";
+  model: { provider: string; id: string } | undefined = undefined;
   readonly entries: { type: string; customType?: string; data?: unknown }[] = [];
   private readonly handlers = new Map<string, Handler>();
   private readonly commands = new Map<string, CommandOptions>();
@@ -40,6 +41,7 @@ export class OmpFake {
   context() {
     return {
       cwd: this.cwd,
+      model: this.model,
       agent: { kind: this.agentKind, id: "Main", name: "main" },
       sessionManager: { getBranch: () => this.entries },
       ui: {

@@ -6,5 +6,5 @@
     "outDir": "../../../.tsbuild/omp-session"
   },
   "include": ["."],
-  "references": [{ "path": "../omp-context" }, { "path": "../session-scope" }]
+  "references": [{ "path": "../omp-context" }, { "path": "../session-scope" }, { "path": "../model-scope" }]
 }
