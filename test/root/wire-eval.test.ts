@@ -73,6 +73,21 @@ test("/personality eval terse gives one warning, and calls no model, for a test 
   expect(omp.notifications).toEqual([{ text: expect.stringContaining(prompts), type: "warning" }]);
 });
 
+test("/personality eval terse completes --limit, with a hint", async () => {
+  const omp = aSession();
+  await omp.emit("session_start");
+
+  const completions = omp.completionsFor("personality", "eval terse ");
+
+  expect(completions).toEqual([
+    {
+      value: "eval terse --limit ",
+      label: "--limit",
+      description: "How many test prompts to use; 5 if not given",
+    },
+  ]);
+});
+
 function aSession(): OmpFake {
   const omp = new OmpFake();
   wirePersonality(
