@@ -4,16 +4,22 @@ import { wirePersonality } from "../../src/root/wire-personality.ts";
 import { rootPorts } from "../helpers/root-ports.ts";
 import { MemoryFiles } from "../helpers/memory-files.ts";
 import { ModelCompleterSpy } from "../helpers/model-completer-spy.ts";
+import { PluginSettingsLoaderStub } from "../helpers/plugin-settings-loader-stub.ts";
 import { OmpFake } from "../helpers/omp-fake.ts";
+import { UserPluginSettingsStub } from "../helpers/user-plugin-settings-stub.ts";
 
 const shipped = "/package/personalities";
 const prompts = "/package/evals/prompts.json";
 let files = new MemoryFiles();
 let completer = new ModelCompleterSpy();
+let settings = new PluginSettingsLoaderStub();
+let userSettings = new UserPluginSettingsStub();
 
 beforeEach(() => {
   files = new MemoryFiles();
   completer = new ModelCompleterSpy();
+  settings = new PluginSettingsLoaderStub();
+  userSettings = new UserPluginSettingsStub();
   files.texts.set(join(shipped, "terse.md"), "Short replies.\n");
   files.texts.set(prompts, '["What is a closure?", "How do I rename a branch?"]');
 });
@@ -88,11 +94,53 @@ test("/personality eval terse completes --limit, with a hint", async () => {
   ]);
 });
 
+test("/personality eval terse replies with the model in use and judges with the evalJudgeModel setting's model", async () => {
+  const omp = aSession();
+  omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
+  omp.knownModels.push({ provider: "openai", id: "gpt-5" });
+  userSettings.settings.set("@webdavis/omp-personality", { evalJudgeModel: "openai/gpt-5" });
+
+  await omp.runCommand("personality", "eval terse");
+
+  expect(completer.calls.map(({ model }) => model.provider)).toEqual([
+    "openai",
+    "anthropic",
+    "openai",
+    "anthropic",
+    "openai",
+  ]);
+  expect(omp.notifications).toEqual([
+    {
+      text: "omp-personality: evaluating terse with 2 calls to anthropic/claude-opus-4-5, 3 calls to openai/gpt-5, one at a time. Press Esc to stop.",
+      type: "info",
+    },
+  ]);
+});
+
+test("/personality eval terse judges with the model in use when only the project's plugin settings name a judge", async () => {
+  const omp = aSession();
+  omp.model = { provider: "anthropic", id: "claude-opus-4-5" };
+  omp.knownModels.push({ provider: "openai", id: "gpt-5" });
+  settings.settings.set("@webdavis/omp-personality in /repo", { evalJudgeModel: "openai/gpt-5" });
+
+  await omp.runCommand("personality", "eval terse --limit 1");
+
+  expect(completer.calls.map(({ model }) => model.provider)).toEqual(["anthropic", "anthropic", "anthropic"]);
+});
+
 function aSession(): OmpFake {
   const omp = new OmpFake();
   wirePersonality(
     omp as never,
-    rootPorts({ user: "/home/personalities", shipped, files, ai: completer, evalPrompts: prompts }),
+    rootPorts({
+      user: "/home/personalities",
+      shipped,
+      files,
+      ai: completer,
+      evalPrompts: prompts,
+      pluginSettings: settings,
+      userPluginSettings: userSettings,
+    }),
   );
   return omp;
 }
