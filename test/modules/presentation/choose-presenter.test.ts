@@ -37,6 +37,16 @@ test("tells that the personality is now the user's in every project", () => {
   expect(view.messages).toEqual([{ info: "omp-personality: terse is now your personality in every project." }]);
 });
 
+test("warns that a subcommand word cannot name a personality", () => {
+  const { sut, view } = makeSUT();
+
+  sut.reserved("eval");
+
+  expect(view.messages).toEqual([
+    { warn: "omp-personality: eval is a /personality subcommand, so it cannot name a personality." },
+  ]);
+});
+
 function makeSUT() {
   const view = new MessageViewSpy();
   const sut = new ChoosePresenter(view);
