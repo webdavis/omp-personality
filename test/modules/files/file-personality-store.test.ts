@@ -78,6 +78,18 @@ test("reports a personality file whose reminder is not text as malformed", async
   ]);
 });
 
+test("reports a personality file whose reminder runs over more than one line as malformed", async () => {
+  const { sut, problems } = makeSUT();
+  aFile(user, "terse.md", "---\nreminder: Keep it short.\\nAnd plain.\n---\nThe user's terse.");
+
+  const personality = await sut.retrieve("terse");
+
+  expect(personality).toBeUndefined();
+  expect(problems.problems).toEqual([
+    { kind: "malformed file", path: join(user, "terse.md"), reason: "reminder must be one line of text" },
+  ]);
+});
+
 test("retrieves nothing when no folder holds a personality file of that name", async () => {
   const { sut } = makeSUT();
 

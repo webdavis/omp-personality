@@ -39,6 +39,6 @@ function textOf(path: string): Promise<string | undefined> {
 }
 
 function reminderOf({ reminder }: Record<string, unknown>): string | undefined {
-  if (reminder === undefined || typeof reminder === "string") return reminder;
+  if (reminder === undefined || (typeof reminder === "string" && !reminder.includes("\n"))) return reminder;
   throw new Error("reminder must be one line of text");
 }
