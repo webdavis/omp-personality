@@ -6,6 +6,8 @@ import type { PersonalityStore } from "../selection/personality-store.ts";
 import type { FrontmatterParser } from "./frontmatter-parser.ts";
 import type { PersonalityFolders } from "./personality-folders.ts";
 
+const PERSONALITY_NAME = /^[a-z0-9][a-z0-9-]*$/;
+
 export class FilePersonalityStore implements PersonalityStore {
   constructor(
     private readonly currentFolder: () => string,
@@ -16,6 +18,10 @@ export class FilePersonalityStore implements PersonalityStore {
   ) {}
 
   async retrieve(name: string): Promise<Personality | undefined> {
+    if (!PERSONALITY_NAME.test(name)) {
+      this.reporter.report({ kind: "invalid name", name });
+      return undefined;
+    }
     for (const folder of [this.folders.project(this.currentFolder()), this.folders.user(), this.shippedFolder]) {
       const path = join(folder, `${name}.md`);
       const text = await this.textOf(path);

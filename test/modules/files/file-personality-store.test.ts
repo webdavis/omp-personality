@@ -101,6 +101,16 @@ test("skips a personality file it cannot read, reporting it, and looks in the ne
   expect(problems.problems).toEqual([{ kind: "unreadable file", path: join(user, "terse.md"), reason: "EISDIR" }]);
 });
 
+test("retrieves nothing for a name that breaks the name rule, reporting it, so no file outside the folders is read", async () => {
+  const { sut, problems } = makeSUT();
+  aFile(scratch, "outside.md", "Not a personality.");
+
+  const personality = await sut.retrieve("../outside");
+
+  expect(personality).toBeUndefined();
+  expect(problems.problems).toEqual([{ kind: "invalid name", name: "../outside" }]);
+});
+
 test("retrieves nothing when no folder holds a personality file of that name", async () => {
   const { sut } = makeSUT();
 
